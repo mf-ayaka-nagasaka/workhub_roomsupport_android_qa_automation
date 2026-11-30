@@ -231,17 +231,17 @@ td.msg { font-weight: 500; }
       <rect class="step" x="840" y="200" width="180" height="64" rx="8"/>
       <text class="t-name" x="930" y="224" text-anchor="middle">③ 誰かを特定する</text>
       <text class="t-sub" x="930" y="242" text-anchor="middle">人の情報も取り出す</text>
-      <text class="err" x="840" y="292">✕ その人に解錠の権限がない</text>
-      <text class="err" x="840" y="308">→ 解錠権限がありません</text>
+      <text class="lbl" x="840" y="292">※ 権限だけが無いQRは作れないため扱わない</text>
     </g>
     <g class="hit" data-key="R" tabindex="0" role="button" aria-label="受付用のQRか調べる">
       <rect class="step" x="620" y="320" width="220" height="48" rx="8"/>
       <text class="t-name" x="730" y="350" text-anchor="middle">受付用のQRか調べる</text>
-      <text class="err" x="860" y="332">✕ 受付用だった → 受付が未完了です</text>
-      <text class="err" x="860" y="348">✕ どれでもない → QRコードが不正です</text>
-      <text class="err" x="860" y="364">✕ 通信できない → インターネットに接続されていません</text>
-      <text class="err" x="860" y="380">✕ 時間切れ → もう一度かざしてください</text>
-      <text class="err" x="860" y="396">✕ カギの有効時間の外 → 前なら「まだ使えない」／後なら「時間が終わった」と出し分ける</text>
+      <text class="err" x="860" y="332">✕ 受付用だった → 受付の案内になる</text>
+      <text class="err" x="860" y="348">✕ どれでもない → 不正なQRコードとして失敗する</text>
+      <text class="err" x="860" y="364">✕ 通信できない → 通信の失敗として扱われる</text>
+      <text class="err" x="860" y="380">✕ 時間切れ → 確認できなかった失敗として扱われる（通信の失敗とは分ける）</text>
+      <text class="err" x="860" y="396">✕ カギの有効時間の外 → 前も後もエラーが出て特定されない</text>
+      <text class="lbl" x="860" y="416">※ 画面に出る言葉そのものはチケット⑭が持つ</text>
     </g>
   </svg>
   </div>
@@ -270,11 +270,10 @@ td.msg { font-weight: 500; }
   <div class="group">
     <h3>ルール② QRの中身で、出る言葉が変わる</h3>
     <div class="cards">
-      <div class="card" data-keys="2,3"><div class="ttl"><i class="dot ng"></i>解錠の権限がない人のQR → 解錠権限がありません</div><div class="chips"></div></div>
-      <div class="card" data-keys="2,R"><div class="ttl"><i class="dot ng"></i>受付がまだのゲストのQR → 受付が未完了です</div><div class="chips"></div></div>
-      <div class="card" data-keys="2,R"><div class="ttl"><i class="dot ng"></i>この部屋で使えないQR（受付用でもない） → QRコードが不正です</div><div class="chips"></div></div>
-      <div class="card" data-keys="2,R"><div class="ttl"><i class="dot ng"></i>受付用か調べられない（通信できない） → インターネットに接続されていません</div><div class="chips"></div></div>
-      <div class="card" data-keys="2,R"><div class="ttl"><i class="dot ng"></i>受付用か調べるのが時間切れ → もう一度かざしてください（通信できないときとは別の言葉。文言は確定待ち）</div><div class="chips"></div></div>
+      <div class="card" data-keys="2,R"><div class="ttl"><i class="dot ng"></i>受付がまだのゲストのQR → 受付の案内になる</div><div class="chips"></div></div>
+      <div class="card" data-keys="2,R"><div class="ttl"><i class="dot ng"></i>この部屋で使えないQR（受付用でもない） → 不正なQRコードとして失敗する</div><div class="chips"></div></div>
+      <div class="card" data-keys="2,R"><div class="ttl"><i class="dot ng"></i>受付用か調べられない（通信できない） → 通信の失敗として扱われる</div><div class="chips"></div></div>
+      <div class="card" data-keys="2,R"><div class="ttl"><i class="dot ng"></i>受付用か調べるのが時間切れ → 確認できなかった失敗として扱われる（通信の失敗とは分ける）</div><div class="chips"></div></div>
     </div>
   </div>
 
@@ -282,7 +281,6 @@ td.msg { font-weight: 500; }
     <h3>ルール③ 二重に進まない</h3>
     <div class="cards">
       <div class="card" data-keys="1,2,3,D"><div class="ttl"><i class="dot ok"></i>照会している間は読み取らない（同じQR・別の人のQR・顔で照会中）</div><div class="chips"></div></div>
-      <div class="card" data-keys="1,2,3,D"><div class="ttl"><i class="dot ok"></i>失敗して待ちに戻った後は、もう一度読み取れる</div><div class="chips"></div></div>
     </div>
   </div>
 
@@ -298,10 +296,10 @@ td.msg { font-weight: 500; }
   <div class="group">
     <h3>ルール⑤ カギの有効時間の内側でだけ使える</h3>
     <div class="cards">
-      <div class="card" data-keys="2,R"><div class="ttl"><i class="dot ng"></i>有効時間の開始前（入室の導線は出ているが、カギはまだ有効でない） → まだ使えないことが分かる言葉が出る</div><div class="chips"></div></div>
+      <div class="card" data-keys="2,R"><div class="ttl"><i class="dot ng"></i>有効時間の開始前（入室の導線は出ているが、カギはまだ有効でない） → エラーが出て特定されない</div><div class="chips"></div></div>
       <div class="card" data-keys="2,3,D"><div class="ttl"><i class="dot ok"></i>予約の開始前でも、有効時間に入っていれば操作の画面へ進む</div><div class="chips"></div></div>
-      <div class="card" data-keys="2,R"><div class="ttl"><i class="dot ng"></i>有効時間の終了後（予約の後） → 使える時間が終わったことが分かる言葉が出る</div><div class="chips"></div></div>
-      <div class="card" data-keys="2,R"><div class="ttl"><i class="dot ng"></i>※ いまのiOSはどちらも「QRコードが不正です」。Android版で出し分ける方針（言葉そのものは⑭）</div><div class="chips"></div></div>
+      <div class="card" data-keys="2,3,D"><div class="ttl"><i class="dot ok"></i>予約の終了後でも、有効時間に入っていれば操作の画面へ進む</div><div class="chips"></div></div>
+      <div class="card" data-keys="2,R"><div class="ttl"><i class="dot ng"></i>有効時間の終了後（猶予も過ぎた） → エラーが出て特定されない（どの言葉を出すかは⑭）</div><div class="chips"></div></div>
     </div>
   </div>
 
@@ -316,18 +314,16 @@ td.msg { font-weight: 500; }
 
 <section>
   <div style="display:grid;gap:10px">
-  <h2>エラーの言葉で、止まった場所がわかる</h2>
+  <h2>どの失敗になるかで、止まった場所がわかる</h2>
+  <p class="hint">画面に出る言葉そのものは、チケット⑭（認証失敗・顔未登録をハンドリングできる）が持ちます。ここでは「どのQRコードがどの失敗になるか」までを扱います。</p>
   <div class="tbl-wrap">
   <table>
-    <tr><th>画面に出る言葉</th><th>止まった場所</th></tr>
+    <tr><th>どうなるか</th><th>止まった場所</th></tr>
     <tr><td class="msg">照会中です...</td><td>読み取りの演出が終わった後（失敗するときは必ず一度出る。成功が早いと出ないまま次の画面へ進む）</td></tr>
-    <tr><td class="msg">解錠権限がありません</td><td>③ 誰かを特定する（QRは使えたが、その人に解錠の権限がないとき）</td></tr>
-    <tr><td class="msg">受付が未完了です</td><td>受付用のQRか調べる（受付がまだのゲストのQRだったとき）</td></tr>
-    <tr><td class="msg">QRコードが不正です</td><td>受付用のQRか調べる（この部屋で使えないQRで、受付用でもないとき）</td></tr>
-    <tr><td class="msg">インターネットに接続されていません。(CODE: ◯◯)</td><td>受付用のQRか調べる（通信できないとき）／画面に入った後にネットワークが切れ、端末に控えが無いとき</td></tr>
-    <tr><td class="msg">もう一度かざすよう促す言葉（文言は確定待ち）</td><td>受付用のQRか調べるのが時間切れになったとき（通信できないときとは分ける）</td></tr>
-    <tr><td class="msg">まだ使えないことが分かる言葉（文言は確定待ち）</td><td>② 使えるQRか（カギの有効時間の開始前。いまのiOSは「QRコードが不正です」）</td></tr>
-    <tr><td class="msg">使える時間が終わったことが分かる言葉（文言は確定待ち）</td><td>② 使えるQRか（カギの有効時間の終了後。いまのiOSは「QRコードが不正です」）</td></tr>
+    <tr><td class="msg">受付の案内になる</td><td>受付用のQRか調べる（受付がまだのゲストのQRだったとき）</td></tr>
+    <tr><td class="msg">不正なQRコードとして失敗する</td><td>受付用のQRか調べる（この部屋で使えないQRで、受付用でもないとき）</td></tr>
+    <tr><td class="msg">通信の失敗として扱われる</td><td>受付用のQRか調べる（通信できないとき）／画面に入った後にネットワークが切れ、端末に控えが無いとき</td></tr>
+    <tr><td class="msg">確認できなかった失敗として扱われる</td><td>受付用のQRか調べるのが時間切れになったとき（通信の失敗とは分ける）</td></tr>
   </table>
   </div>
   </div>
