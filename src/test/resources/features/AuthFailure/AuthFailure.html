@@ -228,14 +228,15 @@ td.msg { font-weight: 500; }
     </g>
 
     <!-- 裏側 -->
-    <g class="hit" data-key="6" tabindex="0" role="button" aria-label="解錠する機器とのつながりを見張る">
+    <g class="hit" data-key="6" tabindex="0" role="button" aria-label="ExSGアダプタとのつながりを見張る">
       <rect class="step" x="30" y="200" width="180" height="64" rx="8"/>
       <text class="t-name" x="120" y="224" text-anchor="middle">⑥ つながりを見張る</text>
-      <text class="t-sub" x="120" y="242" text-anchor="middle">解錠する機器との接続</text>
+      <text class="t-sub" x="120" y="242" text-anchor="middle">ExSGアダプタとの接続だけ</text>
       <text class="err" x="30" y="292">✕ つながっていない</text>
       <text class="err" x="30" y="308">→ 画面全体がお知らせになる</text>
       <text class="err" x="30" y="324">→ 顔もQRも受け付けない</text>
       <text class="lbl" x="30" y="346">？ 入った直後は確認が届くまで最大10秒</text>
+      <text class="lbl" x="30" y="366">※ 他の解錠する機器は見ていない（認証は通り、解錠で失敗する）</text>
     </g>
     <g class="hit" data-key="1" tabindex="0" role="button" aria-label="失敗の種類が決まる">
       <rect class="step" x="270" y="200" width="180" height="64" rx="8"/>
@@ -290,9 +291,8 @@ td.msg { font-weight: 500; }
   <div class="group">
     <h3>ルール① 失敗の種類ごとに、出る言葉が変わる</h3>
     <div class="cards">
-      <div class="card" data-keys="CAM,1,3,F"><div class="ttl"><i class="dot ng"></i>失敗の種類ごとに違う言葉の失敗の表示になる（顔が未登録／解錠権限がない／QRが不正／通信／取得の失敗）</div><div class="chips"></div></div>
-      <div class="card" data-keys="CAM,1,3,F"><div class="ttl"><i class="dot ng"></i>カギの使える時間の外は、始まる前か終わった後かが分かる言葉になる</div><div class="chips"></div></div>
-      <div class="card" data-keys="CAM,1,3,F"><div class="ttl"><i class="dot ng"></i>受付用かどうかを調べるのが時間切れになると、もう一度かざすよう促す言葉になる</div><div class="chips"></div></div>
+      <div class="card" data-keys="CAM,1,3,F"><div class="ttl"><i class="dot ng"></i>失敗の種類ごとに違う言葉の失敗の表示になる（顔が未登録／QRが不正／通信／取得の失敗）</div><div class="chips"></div></div>
+      <div class="card" data-keys="CAM,1,3,F"><div class="ttl"><i class="dot ng"></i>カギの使える時間の外は、始まる前でも終わった後でも同じ「QRコードが不正です」になる</div><div class="chips"></div></div>
       <div class="card" data-keys="CAM,1,3,RC"><div class="ttl"><i class="dot ng"></i>受付がまだのゲストには、失敗の表示ではなく専用の受付の案内が出る</div><div class="chips"></div></div>
     </div>
   </div>
@@ -306,13 +306,12 @@ td.msg { font-weight: 500; }
   </div>
 
   <div class="group">
-    <h3>ルール③ 出ている間は受け付けず、待ちに戻ればやり直せる</h3>
+    <h3>ルール③ 出ている間は受け付けず、時間が過ぎるかタップで待ちに戻る</h3>
     <div class="cards">
       <div class="card" data-keys="F,4"><div class="ttl"><i class="dot ng"></i>失敗の表示が出ている間は、顔もQRも受け付けない</div><div class="chips"></div></div>
       <div class="card" data-keys="F,4,CAM"><div class="ttl"><i class="dot ok"></i>言葉を読み終えられる長さだけ出てから、待ちに戻る（長い言葉ほど長い）</div><div class="chips"></div></div>
       <div class="card" data-keys="F,4,CAM"><div class="ttl"><i class="dot ok"></i>失敗の表示をタップすると、待たずに待ちに戻る</div><div class="chips"></div></div>
       <div class="card" data-keys="RC,4,CAM"><div class="ttl"><i class="dot ok"></i>受付の案内は5秒出てから戻り、タップしても早まらない</div><div class="chips"></div></div>
-      <div class="card" data-keys="CAM,P"><div class="ttl"><i class="dot ok"></i>待ちに戻った後は、もう一度かざせば「照会中です...」に進む</div><div class="chips"></div></div>
     </div>
   </div>
 
@@ -325,13 +324,13 @@ td.msg { font-weight: 500; }
   </div>
 
   <div class="group">
-    <h3>ルール⑤ 解錠する機器とつながっていないとき</h3>
+    <h3>ルール⑤ ExSGアダプタとつながっていないとき</h3>
     <div class="cards">
       <div class="card" data-keys="6,U"><div class="ttl"><i class="dot ng"></i>つながっていない間は、画面全体がお知らせに差し替わる</div><div class="chips"></div></div>
       <div class="card" data-keys="6,U"><div class="ttl"><i class="dot ng"></i>その間は顔もQRも受け付けない（確認が届く前の数秒も含む）</div><div class="chips"></div></div>
       <div class="card" data-keys="6,U,CAM"><div class="ttl"><i class="dot ok"></i>つながりが戻るとお知らせは消えて、認証待ちに戻る</div><div class="chips"></div></div>
       <div class="card" data-keys="4,6,U"><div class="ttl"><i class="dot ng"></i>失敗の表示が出ている間につながりが切れると、待ちに戻ったときにお知らせが出ている</div><div class="chips"></div></div>
-      <div class="card" data-keys="6,CAM"><div class="ttl"><i class="dot ok"></i>解錠する機器を1台も登録していない端末では、お知らせは出ない</div><div class="chips"></div></div>
+      <div class="card" data-keys="6,CAM"><div class="ttl"><i class="dot ok"></i>ExSGアダプタを使わない構成では、他の機器とつながっていなくても認証は通る（解錠で失敗する）</div><div class="chips"></div></div>
     </div>
   </div>
 
@@ -352,18 +351,15 @@ td.msg { font-weight: 500; }
     <tr><th>画面に出る言葉</th><th>止まった場所</th></tr>
     <tr><td class="msg">照会中です...</td><td>② 演出を待つ（失敗のときは必ず一度は出る）</td></tr>
     <tr><td class="msg">顔情報が未登録です</td><td>① 端末の中の顔の情報と、顔を見る部品の登録がずれているとき</td></tr>
-    <tr><td class="msg">解錠権限がありません</td><td>① その人に解錠の権限がない／開けられる扉が1つも無い（言葉が同じなので画面では区別できない）</td></tr>
     <tr><td class="msg">QRコードが不正です</td><td>① この部屋で使えず、受付用でもないQRだったとき</td></tr>
     <tr><td class="msg">受付が未完了です／このQRコードを受付端末にかざしてください</td><td>③ 受付が必要（専用の受付の案内。5秒出る）</td></tr>
     <tr><td class="msg">インターネットに接続されていません。(CODE: ◯◯)</td><td>① 受付用かどうかを調べるのが通信できなかったとき</td></tr>
     <tr><td class="msg">アカウント情報の取得に失敗しました</td><td>① 人の情報を取り出せなかったとき</td></tr>
-    <tr><td class="msg">解錠権限の取得に失敗しました</td><td>① 解錠の権限を調べるのが5秒で返らない／失敗したとき</td></tr>
-    <tr><td class="msg">組織情報の取得に失敗しました</td><td>① 組織の設定を取り出せなかったとき</td></tr>
+    <tr><td class="msg">組織情報の取得に失敗しました</td><td>① 組織の設定を取り出せなかったとき（つながらない・時間切れのときは出ない）</td></tr>
     <tr><td class="msg">データ参照に失敗しました</td><td>① 上のどれにも当てはまらない失敗だったとき</td></tr>
-    <tr><td class="msg">もう一度かざすよう促す言葉（文言は確定待ち）</td><td>① 受付用かどうかを調べるのが時間切れ（通信できないときとは分ける）</td></tr>
-    <tr><td class="msg">まだ使えないことが分かる言葉／使える時間が終わったことが分かる言葉（いずれも文言は確定待ち）</td><td>① カギの使える時間の外（前と後で出し分ける）</td></tr>
+    <tr><td class="msg">QRコードが不正です（カギの使える時間の外のとき）</td><td>① カギの使える時間の外。始まる前でも終わった後でも同じ言葉になるため、画面からは区別できない（言葉の見直しを議題にしている）</td></tr>
     <tr><td class="msg">カメラ再起動中・・・</td><td>⑤ 顔を見る部品のエラー（失敗の表示は出ず、ホーム画面に戻る）</td></tr>
-    <tr><td class="msg">申し訳ございません、問題が発生しました／デバイスと接続が切れています／管理者にお問い合わせください</td><td>⑥ 解錠する機器とつながっていないとき（画面全体がこのお知らせになる）</td></tr>
+    <tr><td class="msg">申し訳ございません、問題が発生しました／デバイスと接続が切れています／管理者にお問い合わせください</td><td>⑥ ExSGアダプタとつながっていないとき（画面全体がこのお知らせになる。他の解錠する機器は対象外）</td></tr>
   </table>
   </div>
   </div>
