@@ -488,7 +488,7 @@ td.path code { background: none; padding: 0; font-size: 11.5px; white-space: nor
     <tr data-keys="CAM"><td class="no">⑫</td><td class="nm">QR コードで利用者を特定できる</td><td><span class="scr">カメラ認証</span></td><td><span class="pill p-done">成果物あり</span></td><td>QrAuth</td></tr>
     <tr data-keys="CAM"><td class="no">⑬</td><td class="nm">個人コードで本人確認できる</td><td><span class="scr">カメラ認証</span><br><span class="hint">この画面の上に<b>個人コードの入力画面</b>と<b>登録案内</b>が出る（独立した画面としては登録していない）。入力画面で「トップに戻る」と<b>ホーム画面</b>へ、確認が済むと<b>操作ごとの画面</b>（予約作成・延長など）へ進む</span></td><td><span class="pill p-done">成果物あり</span></td><td>PersonalCode</td></tr>
     <tr data-keys="CAM"><td class="no">⑲</td><td class="nm">カード認証で利用者を特定できる</td><td><span class="scr">カメラ認証</span></td><td><span class="pill p-todo">未着手</span></td><td>—</td></tr>
-    <tr data-keys="CAM"><td class="no">⑭</td><td class="nm">認証失敗・顔未登録をハンドリングできる</td><td><span class="scr">カメラ認証</span></td><td><span class="pill p-todo">未着手</span></td><td>—</td></tr>
+    <tr data-keys="CAM"><td class="no">⑭</td><td class="nm">認証失敗・顔未登録をハンドリングできる</td><td><span class="scr">カメラ認証</span><br><span class="hint">この画面の上に<b>失敗の表示</b>・<b>受付の案内</b>・<b>デバイス未連携の案内</b>が出る（独立した画面としては登録していない）。顔SDKのエラーのときだけ<b>ホーム画面</b>へ戻る</span></td><td><span class="pill p-done">成果物あり</span></td><td>AuthFailure</td></tr>
     <tr data-keys="CAM"><td class="no">⑰</td><td class="nm">なりすまし防止を行える</td><td><span class="scr">カメラ認証</span></td><td><span class="pill p-todo">未着手</span></td><td>—</td></tr>
     <tr data-keys="CAM"><td class="no">⑯</td><td class="nm">オペレーターを呼び出せる</td><td><span class="scr">カメラ認証</span></td><td><span class="pill p-todo">未着手</span></td><td>—</td></tr>
     <tr data-keys="CAM"><td class="no">⑮</td><td class="nm">無操作でカメラ画面から自動復帰できる</td><td><span class="scr">カメラ認証</span></td><td><span class="pill p-todo">未着手</span></td><td>—</td></tr>
@@ -616,6 +616,7 @@ td.path code { background: none; padding: 0; font-size: 11.5px; white-space: nor
     <tr data-keys="CAM"><td class="nm">カード認証</td><td>認証時</td><td class="path"><code>未調査</code></td><td>⑲</td></tr>
     <tr data-keys="CAM"><td class="nm">認証失敗時の表示と認証待ちへの復帰</td><td>認証に失敗したとき</td><td class="path"><code>onFailed() → waitForChangeToProcessing() → .failed</code></td><td>⑭</td></tr>
     <tr data-keys="CAM"><td class="nm">解錠デバイスの接続状態の監視</td><td>画面表示時</td><td class="path"><code>setUpdateExsgAdapterStatusHandler()</code></td><td>⑭</td></tr>
+    <tr data-keys="CAM"><td class="nm">顔SDKのエラーでのカメラ再起動</td><td>顔の検出結果にSDKのエラーが入ったとき</td><td class="path"><code>handleBadConditionError() → refreshCamera() → RefreshRoute</code></td><td>⑭（台帳 #41・#61）</td></tr>
     <tr data-keys="CAM"><td class="nm">なりすまし防止の方式の判定と自動切り替え</td><td>顔を検出したとき</td><td class="path"><code>extractFaceWithTwoDAntiSpoofing… / handleSwitchToTwoDinteraction()</code></td><td>⑰</td></tr>
     <tr data-keys="CAM"><td class="nm">オペレーター呼び出しボタンの表示</td><td>顔の検出エラーが5秒続いたとき</td><td class="path"><code>willHandleFaceDetectionResult()</code></td><td>⑯</td></tr>
     <tr data-keys="CAM"><td class="nm">「ステータスのみ変更」</td><td>ボタン操作時</td><td class="path"><code>onClickOnlyChangeStatus()</code></td><td>⑳</td></tr>
@@ -1048,7 +1049,7 @@ td.path code { background: none; padding: 0; font-size: 11.5px; white-space: nor
       <td class="nm">QRコードに起因する認証失敗を、どの失敗の種類に振り分けるかはどこで見るか</td>
       <td>⑫ ⑭</td>
       <td><span class="pill p-done">読み取ったQRの中身と失敗の種類の対応は⑫ ／ 各失敗の表示そのものの見え方・処理中の演出の完了後に切り替わること・認証待ちへの復帰は⑭（台帳 #40）</span></td>
-      <td>振り分けは読み取ったQRの中身で決まり、QRの読み取りと不可分なため（権限の無いQR＝<code>ReservationCameraAuthenticationViewModel.swift:686-690</code>、受付用のQR＝<code>:741-770</code>、不正なQR＝<code>:780-785</code>、通信エラー＝<code>:787-788</code>）。一方、⑭の受け入れ条件①は失敗の種類ごとの表示への遷移を宣言しており、種類を決める入力までは含まないため、表示側は⑭に残す。</td>
+      <td>振り分けは読み取ったQRの中身で決まり、QRの読み取りと不可分なため（権限の無いQR＝<code>ReservationCameraAuthenticationViewModel.swift:686-690</code>、受付用のQR＝<code>:741-770</code>、不正なQR＝<code>:780-785</code>、通信エラー＝<code>:787-788</code>）。一方、⑭の受け入れ条件①は失敗の種類ごとの表示への遷移を宣言しており、種類を決める入力までは含まないため、表示側は⑭に残す。<b>2026-11-30 追記：エラー文言の正本は⑭のルール①とする。</b>同じ文言が⑫の成果物（<code>QrAuth/scenarios.md</code>）にも実値で入っており二重管理になっているため、文言を変えるときは⑭を直してから⑫へ反映する（⑫側の書き換えは⑫の次回更新時／セルフレビュー R1-1-6）。</td>
       <td class="no">2026-11-16</td>
     </tr>
     <tr>
@@ -1088,7 +1089,7 @@ td.path code { background: none; padding: 0; font-size: 11.5px; white-space: nor
       <td class="nm">個人コードが一致しなかったときの扱いは⑬と⑭のどちらで見るか</td>
       <td>⑬ ⑭</td>
       <td><span class="pill p-done">照合して一致・不一致を決めること＝⑬ ／ 失敗表示そのものの見え方・認証待ちへの復帰＝⑭</span></td>
-      <td>実装は入力画面を閉じたうえで <code>onFailed(message: .personalCodeError)</code> を呼び、⑭が扱う失敗表示の経路に合流するため（<code>ReservationCameraAuthenticationViewModel.swift:424-441</code>）。台帳 #51（QRの失敗の振り分けは⑫、表示は⑭）と同じ切り分け。なお仕様書 <code>legacy_camera-auth.md</code> 3-7 は「ダイアログは閉じない／再入力を促す」と記載しており実装と食い違うため、再入力を許すかどうかは⑬の赤カードとして残す。<b>この決定は⑬の赤カード①の結論に依存する</b>：「再入力を促す」で決着した場合、エラーメッセージは個人コードの入力画面の中に出るため⑭には合流せず、本決定の見直しが要る（2026-11-25 追記）。</td>
+      <td>実装は入力画面を閉じたうえで <code>onFailed(message: .personalCodeError)</code> を呼び、⑭が扱う失敗表示の経路に合流するため（<code>ReservationCameraAuthenticationViewModel.swift:424-441</code>）。台帳 #51（QRの失敗の振り分けは⑫、表示は⑭）と同じ切り分け。なお仕様書 <code>legacy_camera-auth.md</code> 3-7 は「ダイアログは閉じない／再入力を促す」と記載しており実装と食い違うため、再入力を許すかどうかは⑬の赤カードとして残す。<b>この決定は⑬の赤カード①の結論に依存する</b>：「再入力を促す」で決着した場合、エラーメッセージは個人コードの入力画面の中に出るため⑭には合流せず、本決定の見直しが要る（2026-11-25 追記）。<b>2026-11-26 追記：Android版で個人コードを実装するかが未確定となり⑬がスキップになったため、不一致時の失敗表示は⑭でも扱わない。</b>実装の方針が決まった時点で本決定を見直す。</td>
       <td class="no">2026-11-24</td>
     </tr>
     <tr>
@@ -1123,13 +1124,21 @@ td.path code { background: none; padding: 0; font-size: 11.5px; white-space: nor
       <td>ヒントの2項目（顔登録・パーソナルコード）は<b>固定文言で、個人コードを要求する設定にも登録の有無にも連動せず無条件に描画される</b>（<code>ReservationFaceAuthPreparationPage.swift:77-86</code>）。⑬が「登録案内」を持つのは、それが個人コードの照会結果（登録なし）に応じて出し分けられるからであり（⑬ルール④）、出し分けの無い固定文言は⑬の判定対象にならない。加えて台帳 #57 で⑬はカメラ認証画面で人物特定が成立した後だけを扱うと決めており、この案内はその手前（ホーム画面の上）に出る。なお「トップに戻る」はローカライズキーを⑬の入力画面と共有しているが（<code>CameraAuthenticationOverwritePersonalCodeCheckContent.swift:32</code>）、文言の共有は責務の共有を意味しない。</td>
       <td class="no">2026-11-25</td>
     </tr>
+    <tr>
+      <td class="no">61</td>
+      <td class="nm">顔SDKのエラーでのカメラ再起動を、失敗の表示と同じルールで扱うか</td>
+      <td>⑭ ⑪</td>
+      <td><span class="pill p-done">⑭ で別ルールとして扱う（失敗の表示＝照会中の演出の後に出て認証待ちへ戻る ／ 顔SDKのエラー＝失敗の表示を出さず「カメラ再起動中・・・」を経てホーム画面へ戻る）</span></td>
+      <td>前提（照会に進んだ後か／進む前に弾かれるか）・戻り先（認証待ち／ホーム画面）・再現手段（実機で作れる／SDKのエラーを注入する単体テスト）がいずれも違い、シナリオアウトラインの例として並べられないため。<code>CameraAuthenticationable.swift:473-489</code> → <code>ReservationCameraAuthenticationViewModel.swift:978</code> → <code>RefreshViewModel.swift:74-78</code>（カメラ復帰後に <code>moveToTop()</code>）。深度データ由来の分岐は台帳 #41 のとおりAndroid版では発生しない扱い。</td>
+      <td class="no">2026-11-26</td>
+    </tr>
   </table>
   </div>
 </section>
 
 <section>
   <h2>カバレッジ</h2>
-  <div class="cov"><b>13 / 31</b><span class="hint">チケット（42%）に成果物あり。</span></div>
+  <div class="cov"><b>14 / 31</b><span class="hint">チケット（45%）に成果物あり。</span></div>
   <div class="tbl-wrap">
   <table>
     <tr><th>チケット</th><th>成果物</th><th>ルール</th><th>シナリオ</th><th>状態</th></tr>
@@ -1143,10 +1152,11 @@ td.path code { background: none; padding: 0; font-size: 11.5px; white-space: nor
     <tr><td class="nm">⑧ 当日の予約タイムラインを表示できる</td><td>ReservationTimeline</td><td>10本</td><td>28件</td><td><span class="pill p-done">成果物あり</span></td></tr>
     <tr><td class="nm">⑨ 予約の参加者情報を表示できる</td><td>ParticipantInfo</td><td>10本</td><td>28件</td><td><span class="pill p-done">成果物あり</span></td></tr>
     <tr><td class="nm">⑩ 利用不可・利用時間外を表示できる</td><td>Unavailable</td><td>5本</td><td>14件</td><td><span class="pill p-done">成果物あり</span></td></tr>
-    <tr><td class="nm">⑪ 顔認証で利用者を特定できる</td><td>FaceAuth</td><td>9本</td><td>20件</td><td><span class="pill p-done">成果物あり</span></td></tr>
+    <tr><td class="nm">⑪ 顔認証で利用者を特定できる</td><td>FaceAuth</td><td>9本</td><td>22件</td><td><span class="pill p-done">成果物あり</span></td></tr>
     <tr><td class="nm">⑫ QR コードで利用者を特定できる</td><td>QrAuth</td><td>5本</td><td>11件</td><td><span class="pill p-done">成果物あり</span></td></tr>
-    <tr><td class="nm">⑬ 個人コードで本人確認できる</td><td>PersonalCode</td><td>6本</td><td>11件</td><td><span class="pill p-done">成果物あり</span></td></tr>
-    <tr><td class="nm">残り18チケット</td><td>—</td><td>—</td><td>—</td><td><span class="pill p-todo">未着手</span></td></tr>
+    <tr><td class="nm">⑬ 個人コードで本人確認できる</td><td>PersonalCode</td><td>7本</td><td>15件</td><td><span class="pill p-done">成果物あり</span></td></tr>
+    <tr><td class="nm">⑭ 認証失敗・顔未登録をハンドリングできる</td><td>AuthFailure</td><td>5本</td><td>19件</td><td><span class="pill p-done">成果物あり</span></td></tr>
+    <tr><td class="nm">残り17チケット</td><td>—</td><td>—</td><td>—</td><td><span class="pill p-todo">未着手</span></td></tr>
   </table>
   </div>
 </section>
