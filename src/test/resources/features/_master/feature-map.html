@@ -1152,8 +1152,8 @@ td.path code { background: none; padding: 0; font-size: 11.5px; white-space: nor
       <td class="no">64</td>
       <td class="nm">照会の打ち切りの表示と、認証待ちに戻った後の再試行を⑫⑭のどちらで見るか</td>
       <td>⑫ ⑭</td>
-      <td><span class="pill p-done">どちらも⑫に一本化する（⑭からはシナリオ・実例ともに外す）</span></td>
-      <td>台帳 #51（振り分け＝⑫／表示＝⑭）の具体化。①<b>照会の打ち切り</b>は「受付用かどうかの照会」の結果そのもので、⑫ルール②の分岐の一部として既にシナリオがある（<code>QrAuth/scenarios.md:95</code>）。文言が未確定である点も⑫の赤カード③で持っている。②<b>認証待ちに戻った後の再試行</b>も⑫ルール③に実例・シナリオがある（<code>QrAuth/scenarios.md:126</code>）。⑭が持つのは「失敗の表示が出ている<b>間</b>は受け付けない」までで、戻った後に再度かざせることは⑫の読み取り再開と同じ事象。</td>
+      <td><span class="pill p-done">照会の打ち切り＝⑫ ／ 認証待ちに戻った後の再試行＝⑭（⑫ルール③は二重処理の防止に絞る）</span></td>
+      <td>台帳 #51（振り分け＝⑫／表示＝⑭）の具体化。①<b>照会の打ち切り</b>は「受付用かどうかの照会」の結果そのもので、⑫ルール②の分岐の一部として既にシナリオがある（<code>QrAuth/scenarios.md:95</code>）。文言が未確定である点も⑫の赤カード③で持っている。②<b>認証待ちに戻った後の再試行</b>は⑭の<b>受け入れ条件④「失敗後は waiting へ戻り再試行できる」そのもの</b>のため⑭で見る。⑫ルール③が見るのは「照会の間は読み取らない」＝<b>二重処理の防止</b>で、事象が異なる（同じQRの連続・2人目の割り込み・顔の照会中のQR）。<b>2026-11-30 訂正：</b>当初は文面の重なりだけで「どちらも⑫へ一本化」としたが、受け入れ条件の所在を見ていなかったため再試行を⑭へ戻した。<b>⑫への申し送り</b>：⑫ルール③の実例・シナリオに残る「失敗の表示が消えて認証待ちに戻った後、有効なQRコードをかざす」（<code>QrAuth/scenarios.md:126</code>）を次回更新時に外す。</td>
       <td class="no">2026-11-30</td>
     </tr>
     <tr>
@@ -1187,7 +1187,7 @@ td.path code { background: none; padding: 0; font-size: 11.5px; white-space: nor
     <tr><td class="nm">⑪ 顔認証で利用者を特定できる</td><td>FaceAuth</td><td>9本</td><td>22件</td><td><span class="pill p-done">成果物あり</span></td></tr>
     <tr><td class="nm">⑫ QR コードで利用者を特定できる</td><td>QrAuth</td><td>5本</td><td>11件</td><td><span class="pill p-done">成果物あり</span></td></tr>
     <tr><td class="nm">⑬ 個人コードで本人確認できる</td><td>PersonalCode</td><td>7本</td><td>15件</td><td><span class="pill p-done">成果物あり</span></td></tr>
-    <tr><td class="nm">⑭ 認証失敗・顔未登録をハンドリングできる</td><td>AuthFailure</td><td>5本</td><td>17件</td><td><span class="pill p-done">成果物あり</span></td></tr>
+    <tr><td class="nm">⑭ 認証失敗・顔未登録をハンドリングできる</td><td>AuthFailure</td><td>5本</td><td>18件</td><td><span class="pill p-done">成果物あり</span></td></tr>
     <tr><td class="nm">残り17チケット</td><td>—</td><td>—</td><td>—</td><td><span class="pill p-todo">未着手</span></td></tr>
   </table>
   </div>
