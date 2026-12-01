@@ -1172,13 +1172,21 @@ td.path code { background: none; padding: 0; font-size: 11.5px; white-space: nor
       <td><b>参照元(iOS)と異なる Android版の決定</b>（2026-12-01 のリファインメントで確定。フロー図で合意）。QRの照会は ①アクセス権の照会 → ②受付用かどうかの照会 → ③どちらでもなければ不正、の順に進む（<code>ReservationCameraAuthenticationViewModel.swift:673-683</code> → <code>:741-785</code>）。参照元は①の<b>通信エラー</b>も①の<b>0件</b>も同じ <code>FailedToLoadQr</code> に合流させて②まで進めるため（<code>:679</code> / <code>:683</code> → <code>:741</code>）、通信エラーでも「QRコードが不正です」と出てしまい、通信起因の文言は1種類しか無い（<code>:788</code> <code>networkConnectionFailed</code>）。Android版では<b>①で通信エラーになり端末内の控え（ローカルキャッシュ）にも該当が無い場合は、②へ進まず専用の文言で止める</b>。控えに該当があれば認証は成立する（<code>AccessControlV1Service.swift:158-163</code>）。文言を段階ごとに分ける目的は<b>問い合わせを受けたときにエラー文言で切り分けられるようにするため</b>。暫定の文言は「QR照会中にネットワークエラーが発生しました」（①）/「受付照会中にネットワークエラーが発生しました」（②）/「ネットワークに接続されていません」（オフラインモード）で、<b>確定は次回のリファインメント</b>（⑭の赤カード⑭）。<b>⑫への申し送り</b>：⑫ルール②に「①が通信エラーのときは②へ進まない」行が必要。<b>㉛への申し送り</b>：オフラインモードは切断から約1分のタイマーを経て切り替わるため（<code>SwitchNetworkModeService.swift:187-190</code>）、切断直後の約1分間は①の通信エラーの経路に落ちて文言が変わる。</td>
       <td class="no">2026-12-01</td>
     </tr>
+    <tr>
+      <td class="no">67</td>
+      <td class="nm">カメラ認証画面の無操作による自動復帰を、どこまで⑮で見るか</td>
+      <td>⑮ ⑪ ⑦ ㉒</td>
+      <td><span class="pill p-done">①無操作タイマー（30秒→確認ダイアログ→10秒→ホーム）＝⑮ ／ ②確認ダイアログの2ボタン＝⑮ ／ ③ホーム画面上の3ページの60秒タイマー＝各チケット ／ ④復帰時のスリープ無効化の解除＝対象外（観測できない） ／ ⑤カメラ・タイマーの停止そのもの＝対象外（ホワイトボックス）</span></td>
+      <td>①②は <code>ReservationCameraAuthenticationViewModel.refreshIdlingTimer()</code>（<code>:525-551</code>）が1つの無操作タイマーとして抱えており、ダイアログのボタン（「トップページに戻る」<code>:533-536</code>／「認証を続ける」<code>:538-540</code>）もその一部。台帳 #43 の「戻るボタン＝⑪」は<b>認証待ちのときだけ出る別の導線</b>（<code>:521-523</code>）で、事象が異なる。③は <code>MainMenuView.swift:139 / :163 / :177</code> の <code>IdlingTimerModifier</code>（60秒）で、画面・秒数・タイムアウト後の挙動（ページ更新／画面を閉じる）がいずれも異なるため各チケットで見る（予約延長・予約作成・⑪の顔認証の準備ページ）。④は <code>terminate()</code> で <code>isIdleTimerDisabled = false</code> に戻すが、戻り先のホームが <code>MainMenuViewModel:228</code> で再び無効化するため<b>実行の有無で画面の挙動が変わらない</b>。⑤は <code>.onDisappear</code>（<code>ReservationCameraAuthenticationView.swift:166</code>）から画面を離れる理由を問わず走るので⑮固有ではなく、カメラが止まったこと自体もアプリの画面では判定できない（OSのカメラ使用中インジケータに依存するため対象外）。<b>タイマーが停止したことは「ホームへ戻った後、ホーム画面にタイムアウトのダイアログが出ない」という観測可能な形で見る</b>（止め忘れればホームの上にダイアログが出るため失敗が目に見える）。<b>品質判定基準</b>：⑮は担保先なし。消費電力・発熱は非機能テストの別計画（CLAUDE.md のスコープ外規定）であり、チケットの責務配分の問題ではない。</td>
+      <td class="no">2026-12-01</td>
+    </tr>
   </table>
   </div>
 </section>
 
 <section>
   <h2>カバレッジ</h2>
-  <div class="cov"><b>14 / 31</b><span class="hint">チケット（45%）に成果物あり。</span></div>
+  <div class="cov"><b>15 / 31</b><span class="hint">チケット（48%）に成果物あり。</span></div>
   <div class="tbl-wrap">
   <table>
     <tr><th>チケット</th><th>成果物</th><th>ルール</th><th>シナリオ</th><th>状態</th></tr>
@@ -1196,7 +1204,8 @@ td.path code { background: none; padding: 0; font-size: 11.5px; white-space: nor
     <tr><td class="nm">⑫ QR コードで利用者を特定できる</td><td>QrAuth</td><td>5本</td><td>10件</td><td><span class="pill p-done">成果物あり</span></td></tr>
     <tr><td class="nm">⑬ 個人コードで本人確認できる</td><td>PersonalCode</td><td>7本</td><td>15件</td><td><span class="pill p-done">成果物あり</span></td></tr>
     <tr><td class="nm">⑭ 認証失敗・顔未登録をハンドリングできる</td><td>AuthFailure</td><td>5本</td><td>20件</td><td><span class="pill p-done">成果物あり</span></td></tr>
-    <tr><td class="nm">残り17チケット</td><td>—</td><td>—</td><td>—</td><td><span class="pill p-todo">未着手</span></td></tr>
+    <tr><td class="nm">⑮ 無操作でカメラ画面から自動復帰できる</td><td>IdleTimeout</td><td>8本</td><td>18件</td><td><span class="pill p-done">成果物あり</span></td></tr>
+    <tr><td class="nm">残り16チケット</td><td>—</td><td>—</td><td>—</td><td><span class="pill p-todo">未着手</span></td></tr>
   </table>
   </div>
 </section>
