@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>認証失敗・顔未登録をハンドリングできる</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: light;
+  --bg: #F4F6F9;
+  --lane: #EAEEF3;
+  --surface: #FFFFFF;
+  --ink: #1B2430;
+  --muted: #5E6B7A;
+  --line: #D3DAE3;
+  --flow: #0F7C7B;
+  --flow-soft: #DCF0EE;
+  --save: #3B57C4;
+  --save-soft: #E4E9FA;
+  --err: #C43C3C;
+  --err-soft: #FBE5E5;
+  --hot: #D98E04;
+  --hot-ink: #7E5300;
+  --hot-soft: #FCEFD3;
+  --ok: #2E8B57;
+  --font-display: "Zen Kaku Gothic New", "Noto Sans JP", "Hiragino Sans", "Yu Gothic", sans-serif;
+  --font-body: "Noto Sans JP", "Hiragino Sans", "Yu Gothic", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #11161D; --lane: #181F28; --surface: #1F2732; --ink: #E7ECF2; --muted: #9DA9B7; --line: #2E3843;
+    --flow: #4FC3C0; --flow-soft: #163A39; --save: #93A6F5; --save-soft: #232D52;
+    --err: #F08080; --err-soft: #4A2424; --hot: #F2B441; --hot-ink: #F2B441; --hot-soft: #4A3A14; --ok: #6CCB8C;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #11161D; --lane: #181F28; --surface: #1F2732; --ink: #E7ECF2; --muted: #9DA9B7; --line: #2E3843;
+  --flow: #4FC3C0; --flow-soft: #163A39; --save: #93A6F5; --save-soft: #232D52;
+  --err: #F08080; --err-soft: #4A2424; --hot: #F2B441; --hot-ink: #F2B441; --hot-soft: #4A3A14; --ok: #6CCB8C;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.6;
+  padding-inline: 16px;
+  padding-block: 24px 48px;
+}
+.wrap { max-width: 1400px; margin: 0 auto; display: grid; gap: 28px; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; line-height: 1.3; }
+h1 { font-size: 26px; font-weight: 700; }
+h2 { font-size: 18px; font-weight: 700; }
+h3 { font-size: 14px; font-weight: 700; }
+p { margin: 0; }
+.eyebrow { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+.lead { color: var(--muted); max-width: 60ch; }
+
+header { display: grid; gap: 8px; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 6px; }
+.controls label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-size: 13px; }
+.controls input { accent-color: var(--flow); width: 16px; height: 16px; }
+#status { font-size: 13px; color: var(--muted); }
+button.link {
+  font: inherit; font-size: 13px; color: var(--flow); background: none; border: 1px solid var(--flow);
+  border-radius: 999px; padding: 3px 12px; cursor: pointer;
+}
+button.link:hover { background: var(--flow-soft); }
+button.link:focus-visible, .hit:focus-visible, .card:focus-visible { outline: 2px solid var(--hot); outline-offset: 2px; }
+
+/* ---- map ---- */
+figure { margin: 0; display: grid; gap: 10px; }
+.scroll { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px; }
+svg.map { display: block; min-width: 1100px; width: 100%; height: auto; }
+figcaption { color: var(--muted); font-size: 13px; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 12px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 26px; height: 0; border-top: 3px solid; border-radius: 2px; }
+.sw.flow { border-color: var(--flow); }
+.sw.save { border-color: var(--save); border-top-style: dashed; }
+.sw.err { border-color: var(--err); }
+
+.lane { fill: var(--lane); stroke: var(--line); }
+.lane-label { font: 700 12px var(--font-display); fill: var(--muted); }
+.screen { fill: var(--surface); stroke: var(--ink); stroke-width: 1.5; }
+.screen-bar { fill: var(--ink); opacity: .85; }
+.step { fill: var(--surface); stroke: var(--flow); stroke-width: 1.6; }
+.step-diamond { fill: var(--flow-soft); stroke: var(--flow); stroke-width: 1.6; }
+.t-name { font: 700 13px var(--font-body); fill: var(--ink); }
+.t-sub { font: 400 11px var(--font-body); fill: var(--muted); }
+.t-screen { font: 700 13px var(--font-display); fill: var(--ink); }
+.flow { fill: none; stroke: var(--flow); stroke-width: 2; }
+.lbl { font: 500 11px var(--font-body); fill: var(--flow); }
+.save { fill: none; stroke: var(--save); stroke-width: 1.6; stroke-dasharray: 5 4; }
+.save-box { fill: var(--save-soft); stroke: var(--save); stroke-width: 1.5; }
+.t-save { font: 700 12px var(--font-body); fill: var(--ink); }
+.t-save-note { font: 500 11px var(--font-body); fill: var(--save); }
+.err { font: 500 11px var(--font-body); fill: var(--err); }
+.err-line { fill: none; stroke: var(--err); stroke-width: 1.6; }
+.arw-flow { fill: var(--flow); }
+.arw-save { fill: var(--save); }
+.arw-err { fill: var(--err); }
+
+.hit { cursor: pointer; transition: opacity .15s; }
+.hit:hover .step, .hit:hover .screen, .hit:hover .step-diamond, .hit:hover .save-box { stroke-width: 2.5; }
+.hit.active .step, .hit.active .screen, .hit.active .step-diamond, .hit.active .save-box { stroke: var(--hot); stroke-width: 3.5; }
+.has-sel .hit:not(.active) { opacity: .38; }
+@media (prefers-reduced-motion: reduce) { .hit, .card { transition: none; } }
+
+/* ---- test index ---- */
+.index { display: grid; gap: 14px; }
+.hint { font-size: 13px; color: var(--muted); }
+.group { display: grid; gap: 8px; }
+.group h3 { color: var(--muted); font-size: 12px; letter-spacing: .06em; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
+.card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px;
+  display: grid; gap: 6px; cursor: pointer; transition: opacity .15s, border-color .15s;
+}
+.card:hover { border-color: var(--flow); }
+.card .ttl { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; font-weight: 500; line-height: 1.4; }
+.dot { flex: 0 0 auto; width: 10px; height: 10px; border-radius: 50%; margin-top: 5px; }
+.dot.ok { background: var(--ok); }
+.dot.ng { background: var(--err); }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; align-items: flex-start; align-content: flex-start; }
+.card { align-content: start; }
+.chip { font-size: 11px; padding: 1px 8px; border-radius: 999px; background: var(--flow-soft); color: var(--flow); font-weight: 500; white-space: nowrap; }
+.chip[data-k="A"], .chip[data-k="B"], .chip[data-k="C"] { background: var(--save-soft); color: var(--save); }
+.chip[data-k="H"], .chip[data-k="CAM"], .chip[data-k="D"] { background: var(--lane); color: var(--ink); border: 1px solid var(--line); }
+.has-sel .card:not(.match) { opacity: .3; }
+.has-sel .card.match { border-color: var(--hot); box-shadow: 0 0 0 2px var(--hot-soft); }
+
+/* ---- message table ---- */
+table { border-collapse: collapse; width: 100%; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; font-size: 13px; }
+th, td { text-align: left; padding: 8px 12px; border-top: 1px solid var(--line); vertical-align: top; }
+th { background: var(--lane); color: var(--muted); font-size: 12px; font-weight: 700; }
+tr:first-child th { border-top: 0; }
+td.msg { font-weight: 500; }
+.tbl-wrap { overflow-x: auto; }
+
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <p class="eyebrow">AuthFailure ／ 全体マップ</p>
+  <h1>認証失敗・顔未登録をハンドリングできる</h1>
+  <p class="lead">カメラの画面で顔やQRをかざしたあと、うまくいかなかったときに何が出て、どうやって元の待ちの状態に戻るかを1枚にしたもの。どの入力がどの失敗になるかは別の機能の担当で、ここでは失敗が決まった後の見せ方と戻り方を扱います。図の箱やテストケースをクリックすると、対応する場所が光ります。</p>
+  <div class="controls">
+    <button class="link" id="clearBtn" type="button">選択を解除</button>
+    <span id="status">箱をクリックすると、その場所に関係するテストだけが残ります</span>
+  </div>
+</header>
+
+<section>
+<figure>
+  <div class="scroll">
+  <svg class="map" viewBox="0 0 1440 440" role="img" aria-label="認証がうまくいかなかったときの流れ。上段は利用者が見るもの、下段は裏側で起きること。失敗の種類が決まり、照会中の演出が終わるのを待ってから、失敗の表示か受付の案内が出て、決まった長さだけ出たあと待ちの状態に戻る。顔を見る仕組みが動かないときだけはカメラを入れ直してホーム画面に戻る。解錠する機器とつながっていないときは、画面全体がお知らせに差し替わる。">
+    <defs>
+      <marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arw-flow"/></marker>
+      <marker id="arwS" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arw-save"/></marker>
+      <marker id="arwE" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arw-err"/></marker>
+    </defs>
+
+    <rect class="lane" x="0" y="16" width="1440" height="128" rx="12"/>
+    <rect class="lane" x="0" y="156" width="1440" height="260" rx="12"/>
+    <text class="lane-label" x="16" y="38">画面（利用者が見るもの）</text>
+    <text class="lane-label" x="16" y="178">裏側で起きていること</text>
+
+    <!-- flow -->
+    <path class="flow" marker-end="url(#arw)" d="M300 116 V194"/>
+    <text class="lbl" x="296" y="140" text-anchor="end">かざす</text>
+    <path class="flow" marker-end="url(#arw)" d="M450 232 H520"/>
+    <path class="flow" marker-end="url(#arw)" d="M670 232 H740"/>
+    <text class="lbl" x="736" y="222" text-anchor="end">演出が終わった</text>
+    <path class="flow" marker-end="url(#arw)" d="M860 210 V116"/>
+    <text class="lbl" x="868" y="170">失敗の表示／受付の案内を出す</text>
+    <path class="flow" marker-end="url(#arw)" d="M900 232 H1000"/>
+    <path class="flow" marker-end="url(#arw)" d="M1100 264 V330 H330 V264"/>
+    <text class="lbl" x="700" y="348" text-anchor="middle">時間が過ぎた／失敗の表示をタップした → 待ちに戻ってやり直せる</text>
+    <path class="flow" marker-end="url(#arw)" d="M1230 200 V130 H1300 V116"/>
+
+    <!-- 画面 -->
+    <g class="hit" data-key="U" tabindex="0" role="button" aria-label="デバイス未連携の案内">
+      <rect class="screen" x="30" y="52" width="180" height="64" rx="10"/>
+      <rect class="screen-bar" x="105" y="58" width="30" height="3" rx="1.5"/>
+      <text class="t-screen" x="120" y="82" text-anchor="middle">デバイス未連携の案内</text>
+      <text class="t-sub" x="120" y="102" text-anchor="middle">画面全体が差し替わる</text>
+    </g>
+    <g class="hit" data-key="CAM" tabindex="0" role="button" aria-label="カメラ認証画面（認証待ち）">
+      <rect class="screen" x="230" y="52" width="180" height="64" rx="10"/>
+      <rect class="screen-bar" x="305" y="58" width="30" height="3" rx="1.5"/>
+      <text class="t-screen" x="320" y="82" text-anchor="middle">カメラ認証画面</text>
+      <text class="t-sub" x="320" y="102" text-anchor="middle">認証待ち（かざすのを待つ）</text>
+    </g>
+    <g class="hit" data-key="P" tabindex="0" role="button" aria-label="照会中です">
+      <rect class="screen" x="500" y="52" width="160" height="64" rx="10"/>
+      <rect class="screen-bar" x="565" y="58" width="30" height="3" rx="1.5"/>
+      <text class="t-screen" x="580" y="82" text-anchor="middle">照会中です...</text>
+      <text class="t-sub" x="580" y="102" text-anchor="middle">失敗でも必ず一度は出る</text>
+    </g>
+    <g class="hit" data-key="F" tabindex="0" role="button" aria-label="失敗の表示">
+      <rect class="screen" x="750" y="52" width="150" height="64" rx="10"/>
+      <rect class="screen-bar" x="810" y="58" width="30" height="3" rx="1.5"/>
+      <text class="t-screen" x="825" y="82" text-anchor="middle">失敗の表示</text>
+      <text class="t-sub" x="825" y="102" text-anchor="middle">赤い円と✕と言葉</text>
+    </g>
+    <g class="hit" data-key="RC" tabindex="0" role="button" aria-label="受付の案内">
+      <rect class="screen" x="930" y="52" width="150" height="64" rx="10"/>
+      <rect class="screen-bar" x="990" y="58" width="30" height="3" rx="1.5"/>
+      <text class="t-screen" x="1005" y="82" text-anchor="middle">受付の案内</text>
+      <text class="t-sub" x="1005" y="102" text-anchor="middle">受付用のQRの絵つき</text>
+    </g>
+    <g class="hit" data-key="H" tabindex="0" role="button" aria-label="ホーム画面">
+      <rect class="screen" x="1230" y="52" width="150" height="64" rx="10"/>
+      <rect class="screen-bar" x="1290" y="58" width="30" height="3" rx="1.5"/>
+      <text class="t-screen" x="1305" y="82" text-anchor="middle">ホーム画面</text>
+      <text class="t-sub" x="1305" y="102" text-anchor="middle">入り直せば認証待ちに戻る</text>
+    </g>
+
+    <!-- 裏側 -->
+    <g class="hit" data-key="6" tabindex="0" role="button" aria-label="ExSGアダプタとのつながりを見張る">
+      <rect class="step" x="30" y="200" width="180" height="64" rx="8"/>
+      <text class="t-name" x="120" y="224" text-anchor="middle">⑥ つながりを見張る</text>
+      <text class="t-sub" x="120" y="242" text-anchor="middle">ExSGアダプタとの接続だけ</text>
+      <text class="err" x="30" y="292">✕ つながっていない</text>
+      <text class="err" x="30" y="308">→ 画面全体がお知らせになる</text>
+      <text class="err" x="30" y="324">→ 顔もQRも受け付けない</text>
+      <text class="lbl" x="30" y="346">？ 入った直後は確認が届くまで最大10秒</text>
+      <text class="lbl" x="30" y="366">※ 他の解錠する機器は見ていない（認証は通り、解錠で失敗する）</text>
+    </g>
+    <g class="hit" data-key="1" tabindex="0" role="button" aria-label="失敗の種類が決まる">
+      <rect class="step" x="270" y="200" width="180" height="64" rx="8"/>
+      <text class="t-name" x="360" y="224" text-anchor="middle">① 失敗の種類が決まる</text>
+      <text class="t-sub" x="360" y="242" text-anchor="middle">顔・QR・システム側</text>
+      <text class="err" x="270" y="292">✕ 種類ごとに出す言葉が変わる</text>
+      <text class="err" x="270" y="308">→ 下の表のとおり</text>
+    </g>
+    <g class="hit" data-key="2" tabindex="0" role="button" aria-label="照会中の演出が終わるのを待つ">
+      <rect class="step" x="520" y="200" width="150" height="64" rx="8"/>
+      <text class="t-name" x="595" y="224" text-anchor="middle">② 演出を待つ</text>
+      <text class="t-sub" x="595" y="242" text-anchor="middle">終わるまで切り替えない</text>
+      <text class="err" x="520" y="292">✕ 先に失敗が決まっても</text>
+      <text class="err" x="520" y="308">→ 演出が終わるまで変わらない</text>
+    </g>
+    <g class="hit" data-key="3" tabindex="0" role="button" aria-label="出す表示を決める">
+      <polygon class="step-diamond" points="820,190 900,232 820,274 740,232"/>
+      <text class="t-name" x="820" y="229" text-anchor="middle">③ 受付が</text>
+      <text class="t-name" x="820" y="245" text-anchor="middle">必要？</text>
+      <text class="lbl" x="820" y="292" text-anchor="middle">必要なら受付の案内／それ以外は失敗の表示</text>
+    </g>
+    <g class="hit" data-key="4" tabindex="0" role="button" aria-label="決まった長さだけ出して待ちに戻す">
+      <rect class="step" x="1000" y="200" width="200" height="64" rx="8"/>
+      <text class="t-name" x="1100" y="224" text-anchor="middle">④ 出して待ちに戻す</text>
+      <text class="t-sub" x="1100" y="242" text-anchor="middle">言葉が長いほど長く出る</text>
+      <text class="err" x="1000" y="292">✕ 出ている間は顔もQRも受け付けない</text>
+      <text class="err" x="1000" y="308">→ 受付の案内は5秒。タップでは早まらない</text>
+    </g>
+    <g class="hit" data-key="5" tabindex="0" role="button" aria-label="カメラを入れ直す">
+      <rect class="step" x="1230" y="330" width="180" height="56" rx="8"/>
+      <text class="t-name" x="1320" y="354" text-anchor="middle">⑤ カメラを入れ直す</text>
+      <text class="t-sub" x="1320" y="372" text-anchor="middle">「カメラ再起動中・・・」</text>
+      <text class="err" x="1000" y="372" text-anchor="end">✕ 顔を見る仕組みが動かないときだけ、失敗の表示を出さずにここへ</text>
+    </g>
+    <path class="err-line" marker-end="url(#arwE)" d="M450 240 H1230 V330"/>
+    <path class="flow" marker-end="url(#arw)" d="M1320 330 V130 H1310 V118"/>
+  </svg>
+  </div>
+  <figcaption>緑の線が「うまくいく道（＝きちんと伝えて待ちに戻るまで）」。赤の ✕ は「ここで止まると、どうなるか」。失敗しても画面は閉じず、待ちに戻ればもう一度かざせます。</figcaption>
+  <div class="legend">
+    <span><i class="sw flow"></i>伝えて待ちに戻るまでの道</span>
+    <span><i class="sw err"></i>失敗する場所とその理由</span>
+  </div>
+</figure>
+</section>
+
+
+<section class="index">
+  <h2>テストケースは、図のどこの話？</h2>
+  <p class="hint">カードをクリックすると図の該当箇所が光ります。図の箱をクリックすると、その箱に関係するカードだけが残ります。● 緑＝うまくいく確認、● 赤＝失敗したときの確認。</p>
+
+  <div class="group">
+    <h3>ルール① 失敗の種類ごとに、出る言葉が変わる</h3>
+    <div class="cards">
+      <div class="card" data-keys="CAM,1,3,F"><div class="ttl"><i class="dot ng"></i>失敗の種類ごとに違う言葉の失敗の表示になる（顔が未登録／QRが不正／通信／取得の失敗）</div><div class="chips"></div></div>
+      <div class="card" data-keys="CAM,1,3,F"><div class="ttl"><i class="dot ng"></i>カギの使える時間の外は、始まる前でも終わった後でも同じ「QRコードが不正です」になる</div><div class="chips"></div></div>
+      <div class="card" data-keys="CAM,1,3,F"><div class="ttl"><i class="dot ng"></i>受付用かどうかを調べるのが時間切れになると、もう一度かざすよう促す言葉になる</div><div class="chips"></div></div>
+      <div class="card" data-keys="CAM,1,3,RC"><div class="ttl"><i class="dot ng"></i>受付がまだのゲストには、失敗の表示ではなく専用の受付の案内が出る</div><div class="chips"></div></div>
+    </div>
+  </div>
+
+  <div class="group">
+    <h3>ルール② 照会中の演出が終わってから切り替わる</h3>
+    <div class="cards">
+      <div class="card" data-keys="P,1,2,F,RC"><div class="ttl"><i class="dot ng"></i>失敗のときは必ず一度「照会中です...」になってから切り替わる</div><div class="chips"></div></div>
+      <div class="card" data-keys="P,2"><div class="ttl"><i class="dot ng"></i>演出より先に失敗が決まっても、演出が終わるまで切り替わらない</div><div class="chips"></div></div>
+    </div>
+  </div>
+
+  <div class="group">
+    <h3>ルール③ 出ている間は受け付けず、待ちに戻ればやり直せる</h3>
+    <div class="cards">
+      <div class="card" data-keys="F,4"><div class="ttl"><i class="dot ng"></i>失敗の表示が出ている間は、顔もQRも受け付けない</div><div class="chips"></div></div>
+      <div class="card" data-keys="F,4,CAM"><div class="ttl"><i class="dot ok"></i>言葉を読み終えられる長さだけ出てから、待ちに戻る（長い言葉ほど長い）</div><div class="chips"></div></div>
+      <div class="card" data-keys="F,4,CAM"><div class="ttl"><i class="dot ok"></i>失敗の表示をタップすると、待たずに待ちに戻る</div><div class="chips"></div></div>
+      <div class="card" data-keys="RC,4,CAM"><div class="ttl"><i class="dot ok"></i>受付の案内は5秒出てから戻り、タップしても早まらない</div><div class="chips"></div></div>
+      <div class="card" data-keys="CAM,P"><div class="ttl"><i class="dot ok"></i>待ちに戻った後は、もう一度かざせば「照会中です...」に進む</div><div class="chips"></div></div>
+    </div>
+  </div>
+
+  <div class="group">
+    <h3>ルール④ 顔を見る仕組みが動かなくなったら、カメラを入れ直す</h3>
+    <div class="cards">
+      <div class="card" data-keys="1,5,H"><div class="ttl"><i class="dot ng"></i>失敗の表示を出さずに「カメラ再起動中・・・」を経てホーム画面に戻る</div><div class="chips"></div></div>
+      <div class="card" data-keys="H,5,CAM"><div class="ttl"><i class="dot ok"></i>ホーム画面に戻った後、もう一度入れば認証待ちになる</div><div class="chips"></div></div>
+    </div>
+  </div>
+
+  <div class="group">
+    <h3>ルール⑤ ExSGアダプタとつながっていないとき</h3>
+    <div class="cards">
+      <div class="card" data-keys="6,U"><div class="ttl"><i class="dot ng"></i>つながっていない間は、画面全体がお知らせに差し替わる</div><div class="chips"></div></div>
+      <div class="card" data-keys="6,U"><div class="ttl"><i class="dot ng"></i>その間は顔もQRも受け付けない（確認が届く前の数秒も含む）</div><div class="chips"></div></div>
+      <div class="card" data-keys="6,U,CAM"><div class="ttl"><i class="dot ok"></i>つながりが戻るとお知らせは消えて、認証待ちに戻る</div><div class="chips"></div></div>
+      <div class="card" data-keys="4,6,U"><div class="ttl"><i class="dot ng"></i>失敗の表示が出ている間につながりが切れると、待ちに戻ったときにお知らせが出ている</div><div class="chips"></div></div>
+      <div class="card" data-keys="6,CAM"><div class="ttl"><i class="dot ok"></i>ExSGアダプタを使わない構成では、他の機器とつながっていなくても認証は通る（解錠で失敗する）</div><div class="chips"></div></div>
+    </div>
+  </div>
+
+  <div class="group">
+    <h3>通し（E2E）</h3>
+    <div class="cards">
+      <div class="card" data-keys="CAM,1,2,3,F,4,H"><div class="ttl"><i class="dot ok"></i>失敗しても何が起きたか伝わり、待ちに戻ってやり直せば入室できる</div><div class="chips"></div></div>
+    </div>
+  </div>
+
+</section>
+
+<section>
+  <div style="display:grid;gap:10px">
+  <h2>エラーの言葉で、止まった場所がわかる</h2>
+  <div class="tbl-wrap">
+  <table>
+    <tr><th>画面に出る言葉</th><th>止まった場所</th></tr>
+    <tr><td class="msg">照会中です...</td><td>② 演出を待つ（失敗のときは必ず一度は出る）</td></tr>
+    <tr><td class="msg">顔情報が未登録です</td><td>① 端末の中の顔の情報と、顔を見る部品の登録がずれているとき</td></tr>
+    <tr><td class="msg">QRコードが不正です</td><td>① この部屋で使えず、受付用でもないQRだったとき</td></tr>
+    <tr><td class="msg">受付が未完了です／このQRコードを受付端末にかざしてください</td><td>③ 受付が必要（専用の受付の案内。5秒出る）</td></tr>
+    <tr><td class="msg">インターネットに接続されていません。(CODE: ◯◯)</td><td>① 受付用かどうかを調べるのが通信できなかったとき</td></tr>
+    <tr><td class="msg">アカウント情報の取得に失敗しました</td><td>① 人の情報を取り出せなかったとき</td></tr>
+    <tr><td class="msg">組織情報の取得に失敗しました</td><td>① 組織の設定を取り出せなかったとき（つながらない・時間切れのときは出ない）</td></tr>
+    <tr><td class="msg">データ参照に失敗しました</td><td>① 上のどれにも当てはまらない失敗だったとき</td></tr>
+    <tr><td class="msg">もう一度かざすよう促す言葉（文言は確定待ち）</td><td>① 受付用かどうかを調べるのが時間切れ（通信できないときとは分ける。どの入力が時間切れに落ちるかは⑫）</td></tr>
+    <tr><td class="msg">QRコードが不正です（カギの使える時間の外のとき）</td><td>① カギの使える時間の外。始まる前でも終わった後でも同じ言葉になるため、画面からは区別できない（言葉の見直しを議題にしている）</td></tr>
+    <tr><td class="msg">カメラ再起動中・・・</td><td>⑤ 顔を見る仕組みが動かなくなったとき（照合まで進んでいないので、未登録などの言葉は出ない）</td></tr>
+    <tr><td class="msg">申し訳ございません、問題が発生しました／デバイスと接続が切れています／管理者にお問い合わせください</td><td>⑥ ExSGアダプタとつながっていないとき（画面全体がこのお知らせになる。他の解錠する機器は対象外）</td></tr>
+  </table>
+  </div>
+  </div>
+</section>
+
+
+</div>
+
+<script>
+(function () {
+  var LABEL = {
+    U: "デバイス未連携の案内", CAM: "カメラ認証画面", P: "照会中です...", F: "失敗の表示",
+    RC: "受付の案内", H: "ホーム画面", 1: "① 失敗の種類が決まる", 2: "② 演出を待つ",
+    3: "③ 受付が必要？", 4: "④ 出して待ちに戻す", 5: "⑤ カメラを入れ直す", 6: "⑥ つながりを見張る"
+  };
+  var root = document.documentElement;
+  var hits = Array.prototype.slice.call(document.querySelectorAll(".hit"));
+  var cards = Array.prototype.slice.call(document.querySelectorAll(".card"));
+  var status = document.getElementById("status");
+
+  cards.forEach(function (c) {
+    var keys = c.getAttribute("data-keys").split(",");
+    var box = c.querySelector(".chips");
+    keys.forEach(function (k) {
+      var s = document.createElement("span");
+      s.className = "chip"; s.setAttribute("data-k", k); s.textContent = LABEL[k] || k;
+      box.appendChild(s);
+    });
+    c.setAttribute("tabindex", "0");
+    c.addEventListener("click", function () { selectCard(c, keys); });
+    c.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectCard(c, keys); } });
+  });
+
+  hits.forEach(function (h) {
+    var k = h.getAttribute("data-key");
+    h.addEventListener("click", function () { selectKey(k); });
+    h.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectKey(k); } });
+  });
+
+  function clear() {
+    root.classList.remove("has-sel");
+    hits.forEach(function (h) { h.classList.remove("active"); });
+    cards.forEach(function (c) { c.classList.remove("match"); });
+    status.textContent = "箱をクリックすると、その場所に関係するテストだけが残ります";
+  }
+  var lastKey = null, lastCard = null;
+  function selectKey(k) {
+    if (lastKey === k && !lastCard) { clear(); lastKey = null; return; }
+    clear(); lastKey = k; lastCard = null;
+    root.classList.add("has-sel");
+    var n = 0;
+    hits.forEach(function (h) { if (h.getAttribute("data-key") === k) h.classList.add("active"); });
+    cards.forEach(function (c) {
+      if (c.getAttribute("data-keys").split(",").indexOf(k) >= 0) { c.classList.add("match"); n++; }
+    });
+    status.textContent = "「" + (LABEL[k] || k) + "」に関係するテスト：" + n + " 件";
+  }
+  function selectCard(c, keys) {
+    if (lastCard === c) { clear(); lastCard = null; lastKey = null; return; }
+    clear(); lastCard = c; lastKey = null;
+    root.classList.add("has-sel");
+    c.classList.add("match");
+    hits.forEach(function (h) { if (keys.indexOf(h.getAttribute("data-key")) >= 0) h.classList.add("active"); });
+    status.textContent = "このテストが通る場所：" + keys.map(function (k) { return LABEL[k] || k; }).join(" → ");
+    var fig = document.querySelector("figure");
+    if (fig && fig.getBoundingClientRect().top < 0) fig.scrollIntoView({ block: "start" });
+  }
+  document.getElementById("clearBtn").addEventListener("click", function () { clear(); lastKey = null; lastCard = null; });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") { clear(); lastKey = null; lastCard = null; } });
+
+})();
+</script>
+</body>
+</html>
