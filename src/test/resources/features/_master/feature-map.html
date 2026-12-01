@@ -1164,6 +1164,14 @@ td.path code { background: none; padding: 0; font-size: 11.5px; white-space: nor
       <td>台帳 #40 の「解錠デバイス未連携」の読み替え。監視しているのは <code>ExsgAdapterStatus</code> 1種のみで（<code>GetDeviceInfoForExsgAdapterResponse</code> 由来。<code>ExsgAdapterConnection.LINKED / UNLINKED</code>）、<code>isConnectionMissingForExsgAdapter</code>（<code>ReservationCameraAuthenticationViewModel.swift:510-512</code>）が true のときだけ <code>CameraAuthenticationOverwriteExsgAdapterUnlinked</code> を重ねる（<code>ReservationCameraAuthenticationView.swift:110-115</code>）。ExSGアダプタが無い端末は <code>.noDevice</code> となり案内は出ない。ExSGアダプタは制御盤設定の3種（<code>MitsubishiMelsafetyIdc</code> / <code>ExsgCloud</code> / <code>ExsgAdapter</code>）の1つ（<code>ControlPanelSetting.swift:19-23</code>）。</td>
       <td class="no">2026-11-30</td>
     </tr>
+    <tr>
+      <td class="no">66</td>
+      <td class="nm">QRの照会が段階ごとに失敗したときの文言と、後続の照会へ進むかどうか</td>
+      <td>⑫ ⑭ ㉛</td>
+      <td><span class="pill p-done">段階ごとに文言を分け、失敗した段階で止めて後続の照会へ進まない。<b>どの段階で止まるかの判定＝⑫</b> ／ <b>各段階の文言＝⑭</b> ／ <b>オフラインモードの経路＝㉛</b></span></td>
+      <td><b>参照元(iOS)と異なる Android版の決定</b>（2026-12-01 のリファインメントで確定。フロー図で合意）。QRの照会は ①アクセス権の照会 → ②受付用かどうかの照会 → ③どちらでもなければ不正、の順に進む（<code>ReservationCameraAuthenticationViewModel.swift:673-683</code> → <code>:741-785</code>）。参照元は①の<b>通信エラー</b>も①の<b>0件</b>も同じ <code>FailedToLoadQr</code> に合流させて②まで進めるため（<code>:679</code> / <code>:683</code> → <code>:741</code>）、通信エラーでも「QRコードが不正です」と出てしまい、通信起因の文言は1種類しか無い（<code>:788</code> <code>networkConnectionFailed</code>）。Android版では<b>①で通信エラーになり端末内の控え（ローカルキャッシュ）にも該当が無い場合は、②へ進まず専用の文言で止める</b>。控えに該当があれば認証は成立する（<code>AccessControlV1Service.swift:158-163</code>）。文言を段階ごとに分ける目的は<b>問い合わせを受けたときにエラー文言で切り分けられるようにするため</b>。暫定の文言は「QR照会中にネットワークエラーが発生しました」（①）/「受付照会中にネットワークエラーが発生しました」（②）/「ネットワークに接続されていません」（オフラインモード）で、<b>確定は次回のリファインメント</b>（⑭の赤カード⑭）。<b>⑫への申し送り</b>：⑫ルール②に「①が通信エラーのときは②へ進まない」行が必要。<b>㉛への申し送り</b>：オフラインモードは切断から約1分のタイマーを経て切り替わるため（<code>SwitchNetworkModeService.swift:187-190</code>）、切断直後の約1分間は①の通信エラーの経路に落ちて文言が変わる。</td>
+      <td class="no">2026-12-01</td>
+    </tr>
   </table>
   </div>
 </section>
@@ -1187,7 +1195,7 @@ td.path code { background: none; padding: 0; font-size: 11.5px; white-space: nor
     <tr><td class="nm">⑪ 顔認証で利用者を特定できる</td><td>FaceAuth</td><td>9本</td><td>22件</td><td><span class="pill p-done">成果物あり</span></td></tr>
     <tr><td class="nm">⑫ QR コードで利用者を特定できる</td><td>QrAuth</td><td>5本</td><td>10件</td><td><span class="pill p-done">成果物あり</span></td></tr>
     <tr><td class="nm">⑬ 個人コードで本人確認できる</td><td>PersonalCode</td><td>7本</td><td>15件</td><td><span class="pill p-done">成果物あり</span></td></tr>
-    <tr><td class="nm">⑭ 認証失敗・顔未登録をハンドリングできる</td><td>AuthFailure</td><td>5本</td><td>19件</td><td><span class="pill p-done">成果物あり</span></td></tr>
+    <tr><td class="nm">⑭ 認証失敗・顔未登録をハンドリングできる</td><td>AuthFailure</td><td>5本</td><td>20件</td><td><span class="pill p-done">成果物あり</span></td></tr>
     <tr><td class="nm">残り17チケット</td><td>—</td><td>—</td><td>—</td><td><span class="pill p-todo">未着手</span></td></tr>
   </table>
   </div>
