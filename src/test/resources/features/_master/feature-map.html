@@ -1,0 +1,1386 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>workhub Room Support 全体マップ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: light;
+  --bg: #F4F6F9;
+  --lane: #EAEEF3;
+  --surface: #FFFFFF;
+  --ink: #1B2430;
+  --muted: #5E6B7A;
+  --line: #D3DAE3;
+  --flow: #0F7C7B;
+  --flow-soft: #DCF0EE;
+  --save: #3B57C4;
+  --save-soft: #E4E9FA;
+  --err: #C43C3C;
+  --err-soft: #FBE5E5;
+  --hot: #D98E04;
+  --hot-ink: #7E5300;
+  --hot-soft: #FCEFD3;
+  --ok: #2E8B57;
+  --font-display: "Zen Kaku Gothic New", "Noto Sans JP", "Hiragino Sans", "Yu Gothic", sans-serif;
+  --font-body: "Noto Sans JP", "Hiragino Sans", "Yu Gothic", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #11161D; --lane: #181F28; --surface: #1F2732; --ink: #E7ECF2; --muted: #9DA9B7; --line: #2E3843;
+    --flow: #4FC3C0; --flow-soft: #163A39; --save: #93A6F5; --save-soft: #232D52;
+    --err: #F08080; --err-soft: #4A2424; --hot: #F2B441; --hot-ink: #F2B441; --hot-soft: #4A3A14; --ok: #6CCB8C;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #11161D; --lane: #181F28; --surface: #1F2732; --ink: #E7ECF2; --muted: #9DA9B7; --line: #2E3843;
+  --flow: #4FC3C0; --flow-soft: #163A39; --save: #93A6F5; --save-soft: #232D52;
+  --err: #F08080; --err-soft: #4A2424; --hot: #F2B441; --hot-ink: #F2B441; --hot-soft: #4A3A14; --ok: #6CCB8C;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.6;
+  padding-inline: 16px;
+  padding-block: 24px 48px;
+}
+.wrap { max-width: 1400px; margin: 0 auto; display: grid; gap: 28px; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; line-height: 1.3; }
+h1 { font-size: 26px; font-weight: 700; }
+h2 { font-size: 19px; font-weight: 700; }
+h3 { font-size: 15px; font-weight: 700; }
+p { margin: 0; }
+.eyebrow { font-size: 12px; letter-spacing: .08em; color: var(--muted); font-weight: 700; }
+.lead { color: var(--muted); max-width: 90ch; }
+header { display: grid; gap: 8px; }
+section { display: grid; gap: 12px; }
+figure { margin: 0; display: grid; gap: 10px; }
+.scroll { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 8px; }
+svg.map { display: block; min-width: 1200px; width: 100%; height: auto; }
+figcaption { font-size: 12px; color: var(--muted); }
+.controls { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.link { background: none; border: 1px solid var(--line); border-radius: 999px; padding: 4px 14px; color: var(--ink); font: inherit; font-size: 12px; cursor: pointer; }
+.link:hover { background: var(--lane); }
+#status { font-size: 12px; color: var(--muted); }
+
+.lane { fill: var(--lane); }
+.lane-label { fill: var(--muted); font-size: 12px; font-weight: 700; font-family: var(--font-body); }
+.screen { fill: var(--surface); stroke: var(--line); stroke-width: 1.5; }
+.screen-bar { fill: var(--line); }
+.step { fill: var(--flow-soft); stroke: var(--flow); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.t-name { fill: var(--ink); font-size: 11.5px; font-weight: 500; font-family: var(--font-body); }
+.hit.on .step, .hit:hover .step { stroke-width: 2.5; stroke-dasharray: none; }
+.t-screen { fill: var(--ink); font-size: 13px; font-weight: 700; font-family: var(--font-display); }
+.t-sub { fill: var(--muted); font-size: 10.5px; font-family: var(--font-body); }
+.flow { fill: none; stroke: var(--flow); stroke-width: 2; }
+.bus { fill: none; stroke: var(--flow); stroke-width: 2; stroke-dasharray: 5 4; opacity: .7; }
+.arw-flow { fill: var(--flow); }
+.lbl { fill: var(--muted); font-size: 10.5px; font-family: var(--font-body); }
+.hit { cursor: pointer; }
+.hit:focus { outline: none; }
+.hit.on .screen, .hit:hover .screen { stroke: var(--flow); stroke-width: 2.5; fill: var(--flow-soft); }
+.hit.dim { opacity: .3; }
+
+table { border-collapse: collapse; width: 100%; font-size: 13px; background: var(--surface); }
+.tbl-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { background: var(--lane); font-weight: 700; font-size: 12px; white-space: nowrap; }
+tr:last-child td { border-bottom: none; }
+tr.dim { opacity: .28; }
+#tickets tr[data-keys] { cursor: pointer; }
+#tickets tr[data-keys]:hover td { background: var(--lane); }
+tr.sel td { background: var(--hot-soft); }
+tr.flag td:first-child { box-shadow: inset 3px 0 0 var(--hot); }
+td.no { white-space: nowrap; color: var(--muted); font-variant-numeric: tabular-nums; }
+td.nm { font-weight: 500; min-width: 22ch; }
+
+.pill { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 9px; border-radius: 999px; white-space: nowrap; }
+.p-done { background: var(--flow-soft); color: var(--flow); }
+.p-wip  { background: var(--hot-soft); color: var(--hot-ink); }
+.p-todo { background: var(--lane); color: var(--muted); }
+.p-open { background: var(--err-soft); color: var(--err); }
+.scr { display: inline-block; font-size: 11px; padding: 1px 8px; border-radius: 6px; background: var(--lane); color: var(--muted); margin-right: 4px; white-space: nowrap; }
+
+.grp { font-family: var(--font-display); font-weight: 700; background: var(--lane); }
+.hint { font-size: 12px; color: var(--muted); }
+.note { background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--hot); border-radius: 10px; padding: 12px 16px; display: grid; gap: 6px; }
+.note h3 { font-size: 14px; }
+ol, ul { margin: 0; padding-left: 1.3em; }
+li { margin: 2px 0; }
+.legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+.sw { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+.sw.flow { background: var(--flow); }
+.sw.bus { background: var(--flow); opacity: .5; }
+.cov { display: flex; gap: 10px; align-items: baseline; }
+.cov b { font-size: 30px; font-family: var(--font-display); }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; background: var(--lane); padding: 1px 5px; border-radius: 4px; white-space: nowrap; }
+td.path code { background: none; padding: 0; font-size: 11.5px; white-space: normal; word-break: break-all; }
+.unk { color: var(--muted); font-style: italic; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <p class="eyebrow">workhub Room Support ／ Android QA 全体マップ</p>
+  <h1>どのチケットが、どの画面の、どこまでを見るのか</h1>
+  <p class="lead">Androidの全チケット31件と、「どの画面で何の処理が走り、どこへ進むか」を1枚にしたもの。破線の箱が内部処理です。Gherkinシナリオを作り始める前にこのマップで責務の範囲を決め、決めた内容をここへ書き戻していきます。図の画面をクリックすると、その画面に関わるチケットだけが残ります。</p>
+  <div class="controls">
+    <button class="link" id="clearBtn" type="button">選択を解除</button>
+    <span id="status">画面をクリックすると、その画面に関係するチケットだけが残ります</span>
+  </div>
+</header>
+
+<section>
+  <h2>このマップの使い方</h2>
+  <div class="note">
+    <h3>Gherkinシナリオを作り始める前に、責務を決める</h3>
+    <ol>
+      <li><strong>決定台帳を読む</strong> … 着手するチケットが、すでに決まっている境界に触れていないか確認する。</li>
+      <li><strong>受け入れ条件を分解する</strong> … 1項目ずつに切り分ける。1項目に複数の分岐が入っていることが多い。</li>
+      <li><strong>各項目の担当を判定する</strong> … 仕様書とソースで「その処理がどの画面にあるか」を確かめ、対象／対象外／要判断に仕分ける。</li>
+      <li><strong>重なる項目を論点として提示し、合意する</strong> … 既存チケットと重なるものは必ず確認を取る。</li>
+      <li><strong>決定台帳に追記する</strong> … 決まった内容と根拠をこのマップへ書き戻す。</li>
+    </ol>
+    <p class="hint"><strong>常時認証モードに関する画面・処理は、このマップの対象外です。</strong>本プロダクトは予約認証モードのみを対象とするため、常時認証画面（<code>AlwaysCameraAuthenticationView</code>）とアイドル画面（<code>IdlingRoute</code>・常時認証画面からのみ遷移）は載せていません。</p>
+    <p class="hint">ここまで終えてから、ルールの洗い出し → Gherkin作成 → 観点抽出 へ進みます。チケット完了時には、一覧の状態と成果物の欄も更新します。決めきれなかった論点は「赤カード」として台帳に残し、開発チームとの確認に持ち込みます。</p>
+  </div>
+</section>
+
+<section>
+<figure>
+  <div class="scroll">
+  <svg class="map" viewBox="0 0 1440 1250" role="img" aria-label="画面と、その画面で走る内部処理と、遷移先の流れ。実線の箱が画面、破線の箱が内部処理で、どちらにも担当チケットを記載している。ブート画面からログイン画面、組織選択画面を経て設定読み込み画面へ進む。設定読み込み画面で端末設定を取得し、未登録なら再インストール画面、初期設定が未完了なら初期設定画面、解決済みなら起動準備画面へ進む。起動準備画面で名前と空間を確認し、不備があれば設定画面、なければホーム画面へ進む。ホーム画面では利用時間外を判定して画面内の表示を切り替える。ホーム画面から認証が必要な操作でカメラ認証画面へ進む。ただし今すぐ入室でサードプレイスのエリア設定が有効なときは、間に「ご利用手続きの前に」（顔認証準備画面）がホーム画面に重ねて表示される。その再判定で利用時間外画面へ進む。カメラ認証画面では、個人コードが必須のとき入力画面と登録案内をこの画面に重ねて表示し、戻るとホーム画面、確認が済むと操作ごとの画面へ進む。ホーム画面に着いたあとは7つの処理が裏側で動き続ける。常時認証モード専用の画面は対象外のため含まない。">
+    <defs>
+      <marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arw-flow"/></marker>
+    </defs>
+    <rect class="lane" x="0" y="16" width="1440" height="180" rx="12"/>
+    <text class="lane-label" x="16" y="38">起動してログインする</text>
+    <rect class="lane" x="0" y="208" width="1440" height="248" rx="12"/>
+    <text class="lane-label" x="16" y="230">端末の設定を解決する</text>
+    <rect class="lane" x="0" y="468" width="1440" height="220" rx="12"/>
+    <text class="lane-label" x="16" y="490">起動準備してホーム画面へ</text>
+    <rect class="lane" x="0" y="700" width="1440" height="184" rx="12"/>
+    <text class="lane-label" x="16" y="722">ホーム画面から先</text>
+    <rect class="lane" x="0" y="896" width="1440" height="158" rx="12"/>
+    <text class="lane-label" x="16" y="918">裏側で動き続ける処理</text>
+    <path class="bus" d="M705 654 V756"/>
+    <path class="bus" d="M145 756 H1208"/>
+    <path class="bus" d="M745 654 V716 H1093 V928"/>
+    <path class="bus" d="M258 928 H1248"/>
+    <path class="flow" marker-end="url(#arw)" d="M310 94 H334"/>
+    <path class="flow" marker-end="url(#arw)" d="M544 94 H568"/>
+    <path class="flow" marker-end="url(#arw)" d="M721 94 H745"/>
+    <path class="flow" marker-end="url(#arw)" d="M869 94 H893"/>
+    <path class="flow" marker-end="url(#arw)" d="M1055 94 H1079"/>
+    <path class="flow" marker-end="url(#arw)" d="M1203 94 H1227"/>
+    <path class="flow" marker-end="url(#arw)" d="M316 338 H340"/>
+    <path class="flow" marker-end="url(#arw)" d="M564 338 H656"/>
+    <path class="flow" marker-end="url(#arw)" d="M310 622 H334"/>
+    <path class="flow" marker-end="url(#arw)" d="M765 622 H789"/>
+    <path class="flow" marker-end="url(#arw)" d="M219 828 H239"/>
+    <path class="flow" marker-end="url(#arw)" d="M443 828 H463"/>
+    <path class="flow" marker-end="url(#arw)" d="M594 828 H614"/>
+    <path class="flow" marker-end="url(#arw)" d="M868 828 H888"/>
+    <path class="flow" marker-end="url(#arw)" d="M1271 828 H1291"/>
+    <path class="flow" marker-end="url(#arw)" d="M1291 126 V160 H253 V302"/>
+    <text class="lbl" x="1271" y="154" text-anchor="end">設定の読み込みへ</text>
+    <path class="flow" marker-end="url(#arw)" d="M564 338 H608 V254 H656"/>
+    <text class="lbl" x="602" y="244" text-anchor="end">端末が未登録</text>
+    <path class="flow" marker-end="url(#arw)" d="M564 338 H656"/>
+    <text class="lbl" x="652" y="296" text-anchor="end">初期設定が未完了</text>
+    <path class="flow" marker-end="url(#arw)" d="M564 338 H608 V414 H250 V586"/>
+    <text class="lbl" x="616" y="408" text-anchor="start">解決済み</text>
+    <path class="flow" marker-end="url(#arw)" d="M549 622 H641"/>
+    <text class="lbl" x="597" y="578" text-anchor="middle">不備なし</text>
+    <path class="flow" marker-end="url(#arw)" d="M549 622 H593 V514 H641"/>
+    <text class="lbl" x="587" y="504" text-anchor="end">名前・空間に不備</text>
+    <path class="flow" marker-end="url(#arw)" d="M705 546 V586"/>
+    <text class="lbl" x="773" y="572" text-anchor="start">保存するとホームへ</text>
+    <path class="flow" marker-end="url(#arw)" d="M956 622 H1000 V514 H1048"/>
+    <path class="flow" marker-end="url(#arw)" d="M956 622 H1048"/>
+    <path class="flow" marker-end="url(#arw)" d="M145 756 V792"/>
+    <path class="flow" marker-end="url(#arw)" d="M1208 756 V792"/>
+    <path class="flow" marker-end="url(#arw)" d="M258 928 V952"/>
+    <path class="flow" marker-end="url(#arw)" d="M423 928 V952"/>
+    <path class="flow" marker-end="url(#arw)" d="M588 928 V952"/>
+    <path class="flow" marker-end="url(#arw)" d="M753 928 V952"/>
+    <path class="flow" marker-end="url(#arw)" d="M918 928 V952"/>
+    <path class="flow" marker-end="url(#arw)" d="M1083 928 V952"/>
+    <path class="flow" marker-end="url(#arw)" d="M1248 928 V952"/>
+    <g class="hit" data-key="BOOT" tabindex="0" role="button" aria-label="ブート画面（担当 ⑥ ⑱）">
+      <rect class="screen" x="190" y="62" width="120" height="64" rx="10"/>
+      <rect class="screen-bar" x="235" y="70" width="30" height="3" rx="1.5"/>
+      <text class="t-screen" x="250" y="96" text-anchor="middle">ブート画面</text>
+      <text class="t-sub" x="250" y="115" text-anchor="middle">⑥ ⑱</text>
+    </g>
+    <g class="hit" data-key="BOOT" tabindex="0" role="button" aria-label="保存済みログイン状態の確認認証情報の更新と遷移先の振り分け（担当 ⑥）">
+      <rect class="step" x="338" y="62" width="206" height="64" rx="8"/>
+      <text class="t-name" x="441" y="84" text-anchor="middle">保存済みログイン状態の確認</text>
+      <text class="t-name" x="441" y="100" text-anchor="middle">認証情報の更新と遷移先の振り分け</text>
+      <text class="t-sub" x="441" y="117" text-anchor="middle">⑥</text>
+    </g>
+    <g class="hit" data-key="BOOT" tabindex="0" role="button" aria-label="ネットワーク接続の確認オフライン起動の判定（担当 ⑥）">
+      <rect class="step" x="572" y="62" width="149" height="64" rx="8"/>
+      <text class="t-name" x="646" y="84" text-anchor="middle">ネットワーク接続の確認</text>
+      <text class="t-name" x="646" y="100" text-anchor="middle">オフライン起動の判定</text>
+      <text class="t-sub" x="646" y="117" text-anchor="middle">⑥</text>
+    </g>
+    <g class="hit" data-key="LOGIN" tabindex="0" role="button" aria-label="ログイン画面（担当 ①）">
+      <rect class="screen" x="749" y="62" width="120" height="64" rx="10"/>
+      <rect class="screen-bar" x="794" y="70" width="30" height="3" rx="1.5"/>
+      <text class="t-screen" x="809" y="96" text-anchor="middle">ログイン画面</text>
+      <text class="t-sub" x="809" y="115" text-anchor="middle">①</text>
+    </g>
+    <g class="hit" data-key="LOGIN" tabindex="0" role="button" aria-label="Firebase認証とログイン所属組織数の判定（担当 ①）">
+      <rect class="step" x="897" y="62" width="158" height="64" rx="8"/>
+      <text class="t-name" x="976" y="84" text-anchor="middle">Firebase認証とログイン</text>
+      <text class="t-name" x="976" y="100" text-anchor="middle">所属組織数の判定</text>
+      <text class="t-sub" x="976" y="117" text-anchor="middle">①</text>
+    </g>
+    <g class="hit" data-key="ORG" tabindex="0" role="button" aria-label="組織選択画面（担当 ①）">
+      <rect class="screen" x="1083" y="62" width="120" height="64" rx="10"/>
+      <rect class="screen-bar" x="1128" y="70" width="30" height="3" rx="1.5"/>
+      <text class="t-screen" x="1143" y="96" text-anchor="middle">組織選択画面</text>
+      <text class="t-sub" x="1143" y="115" text-anchor="middle">①</text>
+    </g>
+    <g class="hit" data-key="ORG" tabindex="0" role="button" aria-label="組織の切り替え再ログイン（担当 ①）">
+      <rect class="step" x="1231" y="62" width="120" height="64" rx="8"/>
+      <text class="t-name" x="1291" y="84" text-anchor="middle">組織の切り替え</text>
+      <text class="t-name" x="1291" y="100" text-anchor="middle">再ログイン</text>
+      <text class="t-sub" x="1291" y="117" text-anchor="middle">①</text>
+    </g>
+    <g class="hit" data-key="SL" tabindex="0" role="button" aria-label="設定読み込み画面（担当 ⑥）">
+      <rect class="screen" x="190" y="306" width="126" height="64" rx="10"/>
+      <rect class="screen-bar" x="238" y="314" width="30" height="3" rx="1.5"/>
+      <text class="t-screen" x="253" y="340" text-anchor="middle">設定読み込み画面</text>
+      <text class="t-sub" x="253" y="359" text-anchor="middle">⑥</text>
+    </g>
+    <g class="hit" data-key="SL" tabindex="0" role="button" aria-label="組織→タブレットID→端末設定の取得初期設定の完了判定（担当 ⑥）">
+      <rect class="step" x="344" y="306" width="220" height="64" rx="8"/>
+      <text class="t-name" x="454" y="328" text-anchor="middle">組織→タブレットID→端末設定の取得</text>
+      <text class="t-name" x="454" y="344" text-anchor="middle">初期設定の完了判定</text>
+      <text class="t-sub" x="454" y="361" text-anchor="middle">⑥</text>
+    </g>
+    <g class="hit" data-key="IS" tabindex="0" role="button" aria-label="初期設定画面（担当 ②）">
+      <rect class="screen" x="660" y="306" width="120" height="64" rx="10"/>
+      <rect class="screen-bar" x="705" y="314" width="30" height="3" rx="1.5"/>
+      <text class="t-screen" x="720" y="340" text-anchor="middle">初期設定画面</text>
+      <text class="t-sub" x="720" y="359" text-anchor="middle">②</text>
+    </g>
+    <g class="hit" data-key="RI" tabindex="0" role="button" aria-label="再インストール画面（担当 担当チケットなし）">
+      <rect class="screen" x="660" y="222" width="139" height="64" rx="10"/>
+      <rect class="screen-bar" x="714" y="230" width="30" height="3" rx="1.5"/>
+      <text class="t-screen" x="729" y="256" text-anchor="middle">再インストール画面</text>
+      <text class="t-sub" x="729" y="275" text-anchor="middle">担当チケットなし</text>
+    </g>
+    <g class="hit" data-key="PREP" tabindex="0" role="button" aria-label="起動準備画面（担当 ③）">
+      <rect class="screen" x="190" y="590" width="120" height="64" rx="10"/>
+      <rect class="screen-bar" x="235" y="598" width="30" height="3" rx="1.5"/>
+      <text class="t-screen" x="250" y="624" text-anchor="middle">起動準備画面</text>
+      <text class="t-sub" x="250" y="643" text-anchor="middle">③</text>
+    </g>
+    <g class="hit" data-key="PREP" tabindex="0" role="button" aria-label="リスナー配線→名前・空間の確認→並列取得（顔情報の同期を除く全件がそろうまで待機）（担当 ③）">
+      <rect class="step" x="338" y="590" width="211" height="64" rx="8"/>
+      <text class="t-name" x="443" y="612" text-anchor="middle">リスナー配線→名前・空間の確認</text>
+      <text class="t-name" x="443" y="628" text-anchor="middle">→並列取得（全件そろうまで待機）</text>
+      <text class="t-sub" x="443" y="645" text-anchor="middle">③</text>
+    </g>
+    <g class="hit" data-key="HOME" tabindex="0" role="button" aria-label="ホーム画面（担当 ⑦ ⑧ ⑨ ⑩）">
+      <rect class="screen" x="645" y="590" width="120" height="64" rx="10"/>
+      <rect class="screen-bar" x="690" y="598" width="30" height="3" rx="1.5"/>
+      <text class="t-screen" x="705" y="624" text-anchor="middle">ホーム画面</text>
+      <text class="t-sub" x="705" y="643" text-anchor="middle">⑦ ⑧ ⑨ ⑩</text>
+    </g>
+    <g class="hit" data-key="HOME" tabindex="0" role="button" aria-label="利用時間外の判定（isUnavailableTime）（担当 ⑩）">
+      <rect class="step" x="793" y="590" width="163" height="64" rx="8"/>
+      <text class="t-name" x="874" y="612" text-anchor="middle">利用時間外の判定</text>
+      <text class="t-name" x="874" y="628" text-anchor="middle">（isUnavailableTime）</text>
+      <text class="t-sub" x="874" y="645" text-anchor="middle">⑩</text>
+    </g>
+    <g class="hit" data-key="HOME" tabindex="0" role="button" aria-label="ホーム画面内で表示切替操作ボタンを出さない（担当 ⑩）">
+      <rect class="step" x="1052" y="590" width="149" height="64" rx="8"/>
+      <text class="t-name" x="1126" y="612" text-anchor="middle">ホーム画面内で表示切替</text>
+      <text class="t-name" x="1126" y="628" text-anchor="middle">操作ボタンを出さない</text>
+      <text class="t-sub" x="1126" y="645" text-anchor="middle">⑩</text>
+    </g>
+    <g class="hit" data-key="SET" tabindex="0" role="button" aria-label="設定画面（担当 ② ④ ㉚）">
+      <rect class="screen" x="645" y="482" width="120" height="64" rx="10"/>
+      <rect class="screen-bar" x="690" y="490" width="30" height="3" rx="1.5"/>
+      <text class="t-screen" x="705" y="516" text-anchor="middle">設定画面</text>
+      <text class="t-sub" x="705" y="535" text-anchor="middle">② ④ ㉚</text>
+    </g>
+    <g class="hit" data-key="OUT" tabindex="0" role="button" aria-label="利用時間外画面（担当 ⑩）">
+      <rect class="screen" x="1052" y="482" width="120" height="64" rx="10"/>
+      <rect class="screen-bar" x="1097" y="490" width="30" height="3" rx="1.5"/>
+      <text class="t-screen" x="1112" y="516" text-anchor="middle">利用時間外画面</text>
+      <text class="t-sub" x="1112" y="535" text-anchor="middle">⑩</text>
+    </g>
+    <g class="hit" data-key="HOME" tabindex="0" role="button" aria-label="認証が必要な操作入室・退室・延長・予約（担当 判定⑪／実行 ⑳ ㉑ ㉓ ㉔）">
+      <rect class="step" x="70" y="796" width="149" height="64" rx="8"/>
+      <text class="t-name" x="145" y="818" text-anchor="middle">認証が必要な操作</text>
+      <text class="t-name" x="145" y="834" text-anchor="middle">入室・退室・延長・予約</text>
+      <text class="t-sub" x="145" y="851" text-anchor="middle">判定⑪／実行⑳㉑㉓㉔</text>
+    </g>
+    <g class="hit" data-key="HOME" tabindex="0" role="button" aria-label="ご利用手続きの前に（顔認証準備画面）／今すぐ入室かつサードプレイス有効時（担当 ㉙）">
+      <rect class="step" x="243" y="796" width="200" height="64" rx="8"/>
+      <text class="t-name" x="343" y="818" text-anchor="middle">ご利用手続きの前に</text>
+      <text class="t-name" x="343" y="834" text-anchor="middle">今すぐ入室×サードプレイス有効時</text>
+      <text class="t-sub" x="343" y="851" text-anchor="middle">㉙</text>
+    </g>
+    <g class="hit" data-key="CAM" tabindex="0" role="button" aria-label="カメラ認証画面（担当 予約認証用／⑪⑫⑬⑲）">
+      <rect class="screen" x="467" y="796" width="127" height="64" rx="10"/>
+      <rect class="screen-bar" x="516" y="804" width="30" height="3" rx="1.5"/>
+      <text class="t-screen" x="531" y="830" text-anchor="middle">カメラ認証画面</text>
+      <text class="t-sub" x="531" y="849" text-anchor="middle">予約認証用／⑪⑫⑬⑲</text>
+    </g>
+    <g class="hit" data-key="CAM" tabindex="0" role="button" aria-label="個人コードの入力画面・登録案内／戻るとホーム画面、確認後は操作ごとの画面へ（担当 ⑬）">
+      <rect class="step" x="618" y="796" width="250" height="64" rx="8"/>
+      <text class="t-name" x="743" y="818" text-anchor="middle">個人コードの入力画面・登録案内</text>
+      <text class="t-name" x="743" y="834" text-anchor="middle">戻るとホーム画面／確認後は操作ごとの画面へ</text>
+      <text class="t-sub" x="743" y="851" text-anchor="middle">⑬</text>
+    </g>
+    <g class="hit" data-key="CAM" tabindex="0" role="button" aria-label="無操作を検知するとホーム画面へ戻る（利用時間外の再判定は二重のガード）（担当 ⑮）">
+      <rect class="step" x="892" y="796" width="229" height="64" rx="8"/>
+      <text class="t-name" x="1007" y="818" text-anchor="middle">無操作を検知するとホーム画面へ戻る</text>
+      <text class="t-name" x="1007" y="834" text-anchor="middle">（利用時間外の再判定は二重のガード）</text>
+      <text class="t-sub" x="1007" y="851" text-anchor="middle">⑮</text>
+    </g>
+    <g class="hit" data-key="ADMIN" tabindex="0" role="button" aria-label="管理パスワード／顔認証による確認（担当 ⑤）">
+      <rect class="step" x="1145" y="796" width="126" height="64" rx="8"/>
+      <text class="t-name" x="1208" y="818" text-anchor="middle">管理パスワード</text>
+      <text class="t-name" x="1208" y="834" text-anchor="middle">／顔認証による確認</text>
+      <text class="t-sub" x="1208" y="851" text-anchor="middle">⑤</text>
+    </g>
+    <g class="hit" data-key="ADMIN" tabindex="0" role="button" aria-label="管理者メニュー（担当 ⑤）">
+      <rect class="screen" x="1295" y="796" width="120" height="64" rx="10"/>
+      <rect class="screen-bar" x="1340" y="804" width="30" height="3" rx="1.5"/>
+      <text class="t-screen" x="1355" y="830" text-anchor="middle">管理者メニュー</text>
+      <text class="t-sub" x="1355" y="849" text-anchor="middle">⑤</text>
+    </g>
+    <g class="hit" data-key="BG1" tabindex="0" role="button" aria-label="予約データのリアルタイム反映（担当 ⑦）">
+      <rect class="step" x="190" y="956" width="137" height="64" rx="8"/>
+      <text class="t-name" x="258" y="978" text-anchor="middle">予約データの</text>
+      <text class="t-name" x="258" y="994" text-anchor="middle">リアルタイム反映</text>
+      <text class="t-sub" x="258" y="1011" text-anchor="middle">⑦</text>
+    </g>
+    <g class="hit" data-key="BG2" tabindex="0" role="button" aria-label="チェックインの無い予約の自動キャンセル（担当 ㉖）">
+      <rect class="step" x="355" y="956" width="137" height="64" rx="8"/>
+      <text class="t-name" x="423" y="978" text-anchor="middle">チェックインの無い</text>
+      <text class="t-name" x="423" y="994" text-anchor="middle">予約の自動キャンセル</text>
+      <text class="t-sub" x="423" y="1011" text-anchor="middle">㉖</text>
+    </g>
+    <g class="hit" data-key="BG3" tabindex="0" role="button" aria-label="入室中の予約の自動延長（担当 ㉗）">
+      <rect class="step" x="520" y="956" width="137" height="64" rx="8"/>
+      <text class="t-name" x="588" y="978" text-anchor="middle">入室中の予約の</text>
+      <text class="t-name" x="588" y="994" text-anchor="middle">自動延長</text>
+      <text class="t-sub" x="588" y="1011" text-anchor="middle">㉗</text>
+    </g>
+    <g class="hit" data-key="BG4" tabindex="0" role="button" aria-label="予約終了リマインドの通知（担当 ㉘）">
+      <rect class="step" x="685" y="956" width="137" height="64" rx="8"/>
+      <text class="t-name" x="753" y="978" text-anchor="middle">予約終了リマインドの</text>
+      <text class="t-name" x="753" y="994" text-anchor="middle">通知</text>
+      <text class="t-sub" x="753" y="1011" text-anchor="middle">㉘</text>
+    </g>
+    <g class="hit" data-key="BG5" tabindex="0" role="button" aria-label="解錠デバイスのBLE接続維持（担当 ⑳ ㉕）">
+      <rect class="step" x="850" y="956" width="137" height="64" rx="8"/>
+      <text class="t-name" x="918" y="978" text-anchor="middle">解錠デバイスの</text>
+      <text class="t-name" x="918" y="994" text-anchor="middle">BLE接続維持</text>
+      <text class="t-sub" x="918" y="1011" text-anchor="middle">⑳ ㉕</text>
+    </g>
+    <g class="hit" data-key="BG6" tabindex="0" role="button" aria-label="低電力モードの制御（担当 ㉚）">
+      <rect class="step" x="1015" y="956" width="137" height="64" rx="8"/>
+      <text class="t-name" x="1083" y="978" text-anchor="middle">低電力モードの</text>
+      <text class="t-name" x="1083" y="994" text-anchor="middle">制御</text>
+      <text class="t-sub" x="1083" y="1011" text-anchor="middle">㉚</text>
+    </g>
+    <g class="hit" data-key="BG7" tabindex="0" role="button" aria-label="ネットワークモードの切替（担当 ㉛）">
+      <rect class="step" x="1180" y="956" width="137" height="64" rx="8"/>
+      <text class="t-name" x="1248" y="978" text-anchor="middle">ネットワークモードの</text>
+      <text class="t-name" x="1248" y="994" text-anchor="middle">切替</text>
+      <text class="t-sub" x="1248" y="1011" text-anchor="middle">㉛</text>
+    </g>
+    <rect class="lane" x="0" y="1070" width="1440" height="166" rx="12"/>
+    <text class="lane-label" x="16" y="1092">ホーム画面の中身（担当チケット別）</text>
+    <g class="hit" data-key="HOME" tabindex="0" role="button" aria-label="予約状況の表示（担当 ⑦）">
+      <rect class="step" x="190" y="1116" width="185" height="86" rx="8"/>
+      <text class="t-name" x="282" y="1140" text-anchor="middle">予約状況の表示</text>
+      <text class="t-sub" x="282" y="1158" text-anchor="middle">空室／入室待ち／利用中</text>
+      <text class="t-sub" x="282" y="1174" text-anchor="middle">残り時間・主ボタン・空間名</text>
+      <text class="t-sub" x="282" y="1194" text-anchor="middle">⑦</text>
+    </g>
+    <g class="hit" data-key="HOME" tabindex="0" role="button" aria-label="当日の予約タイムライン（担当 ⑧）">
+      <rect class="step" x="395" y="1116" width="185" height="86" rx="8"/>
+      <text class="t-name" x="487" y="1140" text-anchor="middle">当日の予約タイムライン</text>
+      <text class="t-sub" x="487" y="1158" text-anchor="middle">画面下部の予約インジケータ</text>
+      <text class="t-sub" x="487" y="1194" text-anchor="middle">⑧</text>
+    </g>
+    <g class="hit" data-key="HOME" tabindex="0" role="button" aria-label="予約の参加者情報（担当 ⑨）">
+      <rect class="step" x="600" y="1116" width="185" height="86" rx="8"/>
+      <text class="t-name" x="692" y="1140" text-anchor="middle">予約の参加者情報</text>
+      <text class="t-sub" x="692" y="1158" text-anchor="middle">予約情報の表示が有効なとき</text>
+      <text class="t-sub" x="692" y="1194" text-anchor="middle">⑨</text>
+    </g>
+    <g class="hit" data-key="HOME" tabindex="0" role="button" aria-label="利用不可・利用時間外の表示（担当 ⑩）">
+      <rect class="step" x="805" y="1116" width="185" height="86" rx="8"/>
+      <text class="t-name" x="897" y="1140" text-anchor="middle">利用不可・利用時間外</text>
+      <text class="t-sub" x="897" y="1158" text-anchor="middle">画面全体を差し替える</text>
+      <text class="t-sub" x="897" y="1174" text-anchor="middle">（主ボタンは描画されない）</text>
+      <text class="t-sub" x="897" y="1194" text-anchor="middle">⑩</text>
+    </g>
+    <g class="hit" data-key="HOME" tabindex="0" role="button" aria-label="ホーム上の操作（担当 ㉐ ㉑ ㉒ ㉓ ㉔ ㉕ ㉙）">
+      <rect class="step" x="1010" y="1116" width="185" height="86" rx="8"/>
+      <text class="t-name" x="1102" y="1140" text-anchor="middle">ホーム上の操作</text>
+      <text class="t-sub" x="1102" y="1158" text-anchor="middle">入室・退室・延長・再解錠</text>
+      <text class="t-sub" x="1102" y="1174" text-anchor="middle">今すぐ予約・予約削除</text>
+      <text class="t-sub" x="1102" y="1194" text-anchor="middle">⑳ ㉑ ㉒ ㉓ ㉔ ㉕ ㉙</text>
+    </g>
+    <g class="hit" data-key="HOME" tabindex="0" role="button" aria-label="ヘッダー（担当 ⑤）">
+      <rect class="step" x="1215" y="1116" width="185" height="86" rx="8"/>
+      <text class="t-name" x="1307" y="1140" text-anchor="middle">ヘッダー</text>
+      <text class="t-sub" x="1307" y="1158" text-anchor="middle">ロゴ長押しで管理メニュー</text>
+      <text class="t-sub" x="1307" y="1174" text-anchor="middle">言語切替は全画面共通</text>
+      <text class="t-sub" x="1307" y="1194" text-anchor="middle">⑤</text>
+    </g>
+
+  </svg>
+  </div>
+  <figcaption>実線の箱が画面、破線の箱がその画面で走る内部処理。箱の下の丸数字が担当チケットです。</figcaption>
+  <div class="legend">
+    <span><i class="sw flow"></i>画面の遷移</span>
+    <span><i class="sw bus"></i>ホーム画面を起点に動く</span>
+  </div>
+</figure>
+</section>
+
+<section>
+  <h2>チケット一覧と、関わる画面</h2>
+  <p class="hint">全31件。図の画面をクリックすると、その画面に関わるチケットだけが残ります。<span class="pill p-done">成果物あり</span> <span class="pill p-wip">作成中</span> <span class="pill p-todo">未着手</span></p>
+  <div class="tbl-wrap">
+  <table id="tickets">
+    <tr><th>No</th><th>チケット名</th><th>関わる画面</th><th>状態</th><th>成果物</th></tr>
+
+    <tr class="grp"><td colspan="5">A. 起動・セットアップ</td></tr>
+    <tr data-keys="LOGIN,ORG"><td class="no">①</td><td class="nm">タブレットにログインして組織を選択できる</td><td><span class="scr">ログイン</span><span class="scr">組織選択</span></td><td><span class="pill p-done">成果物あり</span></td><td>Login</td></tr>
+    <tr data-keys="SL,BOOT"><td class="no">⑥</td><td class="nm">設定値の読み込みが行える</td><td><span class="scr">設定読み込み</span><span class="scr">ブート</span></td><td><span class="pill p-done">成果物あり</span></td><td>SettingLoader</td></tr>
+    <tr data-keys="IS,SET"><td class="no">②</td><td class="nm">予約認証モードで初期設定できる</td><td><span class="scr">初期設定</span><span class="scr">設定</span></td><td><span class="pill p-done">成果物あり</span></td><td>InitialSetup</td></tr>
+    <tr data-keys="PREP,SET,HOME"><td class="no">③</td><td class="nm">起動時に予約データを準備してホームを表示できる</td><td><span class="scr">起動準備</span><span class="scr">設定</span><span class="scr">ホーム</span></td><td><span class="pill p-done">成果物あり</span></td><td>PrepareHome</td></tr>
+
+    <tr class="grp"><td colspan="5">B. ホーム画面の表示</td></tr>
+    <tr data-keys="HOME,BG1"><td class="no">⑦</td><td class="nm">部屋の予約状況をホーム画面に表示できる</td><td><span class="scr">ホーム</span></td><td><span class="pill p-done">成果物あり</span></td><td>Home</td></tr>
+    <tr data-keys="HOME"><td class="no">⑧</td><td class="nm">当日の予約タイムラインを表示できる</td><td><span class="scr">ホーム</span></td><td><span class="pill p-done">成果物あり</span></td><td>ReservationTimeline</td></tr>
+    <tr data-keys="HOME"><td class="no">⑨</td><td class="nm">予約の参加者情報を表示できる</td><td><span class="scr">ホーム</span></td><td><span class="pill p-done">成果物あり</span></td><td>ParticipantInfo</td></tr>
+    <tr data-keys="HOME,OUT"><td class="no">⑩</td><td class="nm">利用不可・利用時間外を表示できる</td><td><span class="scr">ホーム</span><span class="scr">利用時間外</span></td><td><span class="pill p-done">成果物あり</span></td><td>Unavailable</td></tr>
+
+    <tr class="grp"><td colspan="5">C. 本人の特定（認証）</td></tr>
+    <tr data-keys="CAM"><td class="no">⑪</td><td class="nm">顔認証で利用者を特定できる</td><td><span class="scr">カメラ認証</span></td><td><span class="pill p-done">成果物あり</span></td><td>FaceAuth</td></tr>
+    <tr data-keys="CAM"><td class="no">⑫</td><td class="nm">QR コードで利用者を特定できる</td><td><span class="scr">カメラ認証</span></td><td><span class="pill p-done">成果物あり</span></td><td>QrAuth</td></tr>
+    <tr data-keys="CAM"><td class="no">⑬</td><td class="nm">個人コードで本人確認できる</td><td><span class="scr">カメラ認証</span><br><span class="hint">この画面の上に<b>個人コードの入力画面</b>と<b>登録案内</b>が出る（独立した画面としては登録していない）。入力画面で「トップに戻る」と<b>ホーム画面</b>へ、確認が済むと<b>操作ごとの画面</b>（予約作成・延長など）へ進む</span></td><td><span class="pill p-done">成果物あり</span></td><td>PersonalCode</td></tr>
+    <tr data-keys="CAM"><td class="no">⑲</td><td class="nm">カード認証で利用者を特定できる</td><td><span class="scr">カメラ認証</span></td><td><span class="pill p-todo">未着手</span></td><td>—</td></tr>
+    <tr data-keys="CAM"><td class="no">⑭</td><td class="nm">認証失敗・顔未登録をハンドリングできる</td><td><span class="scr">カメラ認証</span><br><span class="hint">この画面の上に<b>失敗の表示</b>・<b>受付の案内</b>・<b>デバイス未連携の案内</b>が出る（独立した画面としては登録していない）。顔SDKのエラーのときだけ<b>ホーム画面</b>へ戻る</span></td><td><span class="pill p-done">成果物あり</span></td><td>AuthFailure</td></tr>
+    <tr data-keys="CAM"><td class="no">⑰</td><td class="nm">なりすまし防止を行える</td><td><span class="scr">カメラ認証</span></td><td><span class="pill p-todo">未着手</span></td><td>—</td></tr>
+    <tr data-keys="CAM"><td class="no">⑯</td><td class="nm">オペレーターを呼び出せる</td><td><span class="scr">カメラ認証</span></td><td><span class="pill p-todo">未着手</span></td><td>—</td></tr>
+    <tr data-keys="CAM"><td class="no">⑮</td><td class="nm">無操作でカメラ画面から自動復帰できる</td><td><span class="scr">カメラ認証</span></td><td><span class="pill p-todo">未着手</span></td><td>—</td></tr>
+    <tr data-keys="PREP,CAM"><td class="no">⑱</td><td class="nm">顔の特徴量を同期できる</td><td><span class="scr">起動準備</span><span class="scr">カメラ認証</span></td><td><span class="pill p-todo">未着手</span></td><td>—</td></tr>
+
+    <tr class="grp"><td colspan="5">D. 予約の操作</td></tr>
+    <tr data-keys="HOME,CAM,BG5"><td class="no">⑳</td><td class="nm">作成済みの予約に入室(チェックイン)して解錠できる</td><td><span class="scr">ホーム</span><span class="scr">カメラ認証</span></td><td><span class="pill p-todo">未着手</span></td><td>—</td></tr>
+    <tr data-keys="HOME,CAM"><td class="no">㉑</td><td class="nm">入室中の予約から退室(チェックアウト)できる</td><td><span class="scr">ホーム</span><span class="scr">カメラ認証</span></td><td><span class="pill p-todo">未着手</span></td><td>—</td></tr>
+    <tr data-keys="HOME,CAM"><td class="no">㉒</td><td class="nm">今すぐ予約して入室できる</td><td><span class="scr">ホーム</span><span class="scr">カメラ認証</span></td><td><span class="pill p-todo">未着手</span></td><td>—</td></tr>
+    <tr data-keys="HOME,CAM"><td class="no">㉓</td><td class="nm">入室中の予約を延長できる</td><td><span class="scr">ホーム</span><span class="scr">カメラ認証</span></td><td><span class="pill p-todo">未着手</span></td><td>—</td></tr>
+    <tr data-keys="HOME,CAM"><td class="no">㉔</td><td class="nm">予約をキャンセル・削除できる</td><td><span class="scr">ホーム</span><span class="scr">カメラ認証</span></td><td><span class="pill p-todo">未着手</span></td><td>—</td></tr>
+    <tr data-keys="HOME,CAM,BG5"><td class="no">㉕</td><td class="nm">入室中の部屋を再解錠できる</td><td><span class="scr">ホーム</span><span class="scr">カメラ認証</span></td><td><span class="pill p-todo">未着手</span></td><td>—</td></tr>
+    <tr data-keys="HOME,CAM"><td class="no">㉙</td><td class="nm">サードプレイス(有料)予約を作成できる</td><td><span class="scr">ホーム</span><span class="scr">カメラ認証</span><br><span class="hint">今すぐ入室のとき、ホーム画面の上に<b>「ご利用手続きの前に」</b>（顔認証準備画面）が出る（独立した画面としては登録していない）。台帳 #59・#60</span></td><td><span class="pill p-todo">未着手</span></td><td>—</td></tr>
+    <tr data-keys="HOME,BG2"><td class="no">㉖</td><td class="nm">チェックインの無い予約を自動キャンセルできる</td><td><span class="scr">ホーム</span></td><td><span class="pill p-todo">未着手</span></td><td>—</td></tr>
+    <tr data-keys="HOME,BG3"><td class="no">㉗</td><td class="nm">入室中の予約を自動延長できる</td><td><span class="scr">ホーム</span></td><td><span class="pill p-todo">未着手</span></td><td>—</td></tr>
+    <tr data-keys="HOME,BG4"><td class="no">㉘</td><td class="nm">予約終了リマインドを通知できる</td><td><span class="scr">ホーム</span></td><td><span class="pill p-todo">未着手</span></td><td>—</td></tr>
+
+    <tr class="grp"><td colspan="5">E. 端末の管理・横断</td></tr>
+    <tr data-keys="ADMIN,HOME"><td class="no">⑤</td><td class="nm">管理メニューを開いて端末を管理できる</td><td><span class="scr">管理者メニュー</span><span class="scr">ホーム</span></td><td><span class="pill p-done">成果物あり</span></td><td>AdminMenu</td></tr>
+    <tr data-keys="SET,ADMIN"><td class="no">④</td><td class="nm">管理者が予約認証の設定を変更できる</td><td><span class="scr">設定</span><span class="scr">管理者メニュー</span></td><td><span class="pill p-done">成果物あり</span></td><td>ReservationAuthSettings</td></tr>
+    <tr data-keys="HOME,SET,BG6"><td class="no">㉚</td><td class="nm">低電力モードで動作できる</td><td><span class="scr">ホーム</span><span class="scr">設定</span></td><td><span class="pill p-todo">未着手</span></td><td>—</td></tr>
+    <tr data-keys="PREP,HOME,BG7"><td class="no">㉛</td><td class="nm">オフライン時のフォールバックを設計・検討できる</td><td><span class="scr">起動準備</span><span class="scr">ホーム</span></td><td><span class="pill p-todo">未着手</span></td><td>—</td></tr>
+  </table>
+  </div>
+</section>
+
+<section>
+  <h2>画面と実装の対応</h2>
+  <p class="hint">開発チームと responsibilities を突き合わせるための対応表です。<strong>出所は iOS 版（<code>workhubRoomSupport</code> リポジトリ）</strong>で、本リポジトリのBDD成果物はすべてこの実装と仕様書から起こしています。仕様書は <code>documents/RoomSupport/legacy/</code> 配下です。図の画面をクリックすると該当行だけが残ります。</p>
+  <div class="note">
+    <h3>Android 実装の欄が「要確認」になっている理由</h3>
+    <p>Android 版 Room Support の実装リポジトリを特定できませんでした。手元の <code>workhubRoomSupport-Android</code> は <code>applicationId = jp.bitkey.app.gateconnector</code> の別アプリで、起動準備・設定読み込み・ホーム画面に相当する画面を持っていません（<code>feature/</code> 配下は admin / camera / login / setting の4モジュールのみ）。<strong>正しいリポジトリを教えていただければ、この欄を埋めます。</strong></p>
+  </div>
+  <div class="tbl-wrap">
+  <table id="impl">
+    <tr><th>画面（QA呼称）</th><th>図のキー</th><th>Route</th><th>View（iOS）</th><th>ViewModel（iOS）</th><th>仕様書</th><th>Android 実装</th></tr>
+    <tr data-keys="BOOT"><td class="nm">ブート画面</td><td><span class="scr">BOOT</span></td><td><code>BootRoute</code></td><td class="path"><code>SharedLocalPackages/Sources/SharedFeature/Feature/Boot/BootView.swift</code></td><td class="path"><code>SharedLocalPackages/Sources/SharedFeature/Feature/Boot/BootViewModel.swift</code></td><td class="path"><code>legacy_boot.md</code></td><td><span class="unk">要確認</span></td></tr>
+    <tr data-keys="LOGIN"><td class="nm">ログイン画面</td><td><span class="scr">LOGIN</span></td><td><code>LoginRoute</code></td><td class="path"><code>SharedLocalPackages/Sources/SharedFeature/Feature/Login/LoginView.swift</code></td><td class="path"><code>SharedLocalPackages/Sources/SharedFeature/Feature/Login/LoginViewModel.swift</code></td><td class="path"><code>legacy_login.md</code></td><td><span class="unk">要確認</span></td></tr>
+    <tr data-keys="ORG"><td class="nm">組織選択画面</td><td><span class="scr">ORG</span></td><td><code>OrganizationSelectRoute</code></td><td class="path"><code>SharedLocalPackages/Sources/SharedFeature/Feature/OrganizationSelect/OrganizationSelectView.swift</code></td><td class="path"><span class="unk">（未検出）</span></td><td class="path"><code>legacy_organization-select.md</code></td><td><span class="unk">要確認</span></td></tr>
+    <tr data-keys="SL"><td class="nm">設定読み込み画面</td><td><span class="scr">SL</span></td><td><code>SettingLoaderRoute</code></td><td class="path"><code>Apps/RoomSupport/RoomSupportSources/View/SettingLoader/SettingLoaderView.swift</code></td><td class="path"><code>Apps/RoomSupport/RoomSupportSources/ViewModel/SettingLoaderViewModel.swift</code></td><td class="path"><code>legacy_setting-loader.md</code></td><td><span class="unk">要確認</span></td></tr>
+    <tr data-keys="PREP"><td class="nm">起動準備画面</td><td><span class="scr">PREP</span></td><td><code>PrepareRoute</code></td><td class="path"><code>Apps/RoomSupport/RoomSupportSources/View/Prepare/PrepareView.swift</code></td><td class="path"><code>Apps/RoomSupport/RoomSupportSources/ViewModel/PrepareViewModel.swift</code></td><td class="path"><code>legacy_prepare.md</code></td><td><span class="unk">要確認</span></td></tr>
+    <tr data-keys="HOME"><td class="nm">ホーム画面（予約ステータス）</td><td><span class="scr">HOME</span></td><td><code>MainMenuRoute</code></td><td class="path"><code>Apps/RoomSupport/RoomSupportSources/View/MainMenus/MainMenuView.swift</code></td><td class="path"><code>Apps/RoomSupport/RoomSupportSources/ViewModel/MainMenu/MainMenuViewModel.swift</code></td><td class="path"><code>legacy_main-menu.md</code></td><td><span class="unk">要確認</span></td></tr>
+    <tr data-keys="IS"><td class="nm">初期設定画面</td><td><span class="scr">IS</span></td><td><code>InitialSettingRoute</code></td><td class="path"><code>Apps/RoomSupport/RoomSupportSources/View/InitialSetting/InitialSettingView.swift</code></td><td class="path"><code>Apps/RoomSupport/RoomSupportSources/ViewModel/InitialSettingViewModel.swift</code></td><td class="path"><code>legacy_initial-setting.md</code></td><td><span class="unk">要確認</span></td></tr>
+    <tr data-keys="RI"><td class="nm">再インストール画面</td><td><span class="scr">RI</span></td><td><code>ReInstallRoute</code></td><td class="path"><code>SharedLocalPackages/Sources/SharedFeature/Feature/Reinstall/ReInstallView.swift</code></td><td class="path"><span class="unk">（未検出）</span></td><td class="path"><span class="unk">—</span></td><td><span class="unk">要確認</span></td></tr>
+    <tr data-keys="SET"><td class="nm">設定画面</td><td><span class="scr">SET</span></td><td><code>SettingRoute</code></td><td class="path"><code>Apps/RoomSupport/RoomSupportSources/View/Setting/SettingView.swift</code></td><td class="path"><code>Apps/RoomSupport/RoomSupportSources/ViewModel/Setting/SettingViewModel.swift</code></td><td class="path"><span class="unk">—</span></td><td><span class="unk">要確認</span></td></tr>
+    <tr data-keys="CAM"><td class="nm">カメラ認証画面<br><span class="hint">※予約認証モード用</span></td><td><span class="scr">CAM</span></td><td><code>ReservationCameraAuthenticationRoute</code></td><td class="path"><code>Apps/RoomSupport/RoomSupportSources/View/CameraAuthenticationView/ReservationCameraAuthenticationView.swift</code></td><td class="path"><code>Apps/RoomSupport/RoomSupportSources/ViewModel/CameraAuthentication/ReservationCameraAuthenticationViewModel.swift</code></td><td class="path"><code>legacy_camera-auth.md</code></td><td><span class="unk">要確認</span></td></tr>
+    <tr data-keys="ADMIN"><td class="nm">管理者メニュー</td><td><span class="scr">ADMIN</span></td><td><code>AdminMenuRoute</code></td><td class="path"><code>Apps/RoomSupport/RoomSupportSources/View/AdminMenu/AdminMenuView.swift</code></td><td class="path"><code>Apps/RoomSupport/RoomSupportSources/ViewModel/AdminMenuViewModel.swift</code></td><td class="path"><code>legacy_admin-menu.md</code></td><td><span class="unk">要確認</span></td></tr>
+    <tr data-keys="OUT"><td class="nm">利用時間外画面</td><td><span class="scr">OUT</span></td><td><code>OutOfUsableTimeRoute</code></td><td class="path"><code>SharedLocalPackages/Sources/SharedFeature/Feature/OutOfUsableTime/OutOfUsableTimeView.swift</code></td><td class="path"><span class="unk">（未検出）</span></td><td class="path"><code>legacy_out-of-usable-time.md</code></td><td><span class="unk">要確認</span></td></tr>
+  </table>
+  </div>
+</section>
+
+<section>
+  <h2>画面ごとに動いている処理と、コードの対応</h2>
+  <p class="hint">それぞれの画面で何が走っているかを、実装の名前つきで並べたものです。<strong>「どの処理をどのチケットで見るか」を決めるのがこの表の役目</strong>で、担当が決まっていないものには要確認を付けています。出所は iOS 版の仕様書（<code>documents/RoomSupport/legacy/</code>）とソースです。図の画面をクリックすると、その画面の処理だけが残ります。</p>
+  <div class="tbl-wrap">
+  <table id="procs">
+    <tr><th>処理</th><th>いつ動くか</th><th>実装（iOS）</th><th>担当チケット</th></tr>
+    <tr class="grp"><td colspan="4">ブート画面</td></tr>
+    <tr data-keys="BOOT"><td class="nm">アプリ固有情報の初期化</td><td>画面表示時</td><td class="path"><code>setUnchangeApplicationUniqueValueOnBootUseCase.execute()</code></td><td>要確認 <span class="pill p-open">要確認</span></td></tr>
+    <tr data-keys="BOOT"><td class="nm">端末内の顔情報の有無の確認</td><td>画面表示時</td><td class="path"><code>checkLocalFaceExistsUseCase.execute()</code></td><td>⑱（要確認） <span class="pill p-open">要確認</span></td></tr>
+    <tr data-keys="BOOT"><td class="nm">保存済みログイン状態の確認</td><td>画面表示時</td><td class="path"><code>loginUtil.isLoggingIn()</code></td><td>⑥</td></tr>
+    <tr data-keys="BOOT"><td class="nm">認証情報の更新</td><td>画面表示時</td><td class="path"><code>refreshAuthUseCase.execute()</code></td><td>⑥（要確認） <span class="pill p-open">要確認</span></td></tr>
+    <tr data-keys="BOOT"><td class="nm">ネットワーク接続の確認</td><td>画面表示時</td><td class="path"><code>NetworkReachabilityService.shared.isNetworkConnected</code></td><td>⑥</td></tr>
+    <tr data-keys="BOOT"><td class="nm">オフライン起動の判定</td><td>画面表示時</td><td class="path"><code>handleCameraAuthenticationOfflineBootUseCase.execute()</code></td><td>⑥</td></tr>
+    <tr data-keys="BOOT"><td class="nm">遷移先の振り分け</td><td>判定後</td><td class="path"><code>LoginRoute / SettingLoaderRoute / PrepareRoute</code></td><td>⑥</td></tr>
+    <tr class="grp"><td colspan="4">ログイン画面</td></tr>
+    <tr data-keys="LOGIN"><td class="nm">入力値のバリデーション</td><td>入力時</td><td class="path"><code>validationText</code></td><td>①</td></tr>
+    <tr data-keys="LOGIN"><td class="nm">Firebase認証</td><td>ログイン操作時</td><td class="path"><code>firebaseAuthRepository.login</code></td><td>①</td></tr>
+    <tr data-keys="LOGIN"><td class="nm">workhub／BKPへのログイン</td><td>ログイン操作時</td><td class="path"><code>AuthUserRepository.loginToWorkHub / loginToBkp</code></td><td>①</td></tr>
+    <tr data-keys="LOGIN"><td class="nm">認証情報の保存</td><td>ログイン成功時</td><td class="path"><code>LoginUtilImpl.saveAuthUser / saveEmailAndPassword</code></td><td>①</td></tr>
+    <tr data-keys="LOGIN"><td class="nm">ログイン完了の監視と再試行</td><td>ログイン操作後</td><td class="path"><code>checkLoggingInLoopTask / shouldRetryCheckLoggingIn</code></td><td>①</td></tr>
+    <tr class="grp"><td colspan="4">組織選択画面</td></tr>
+    <tr data-keys="ORG"><td class="nm">所属組織の一覧提示</td><td>画面表示時</td><td class="path"><code>LoginOrganizationChoices</code></td><td>①</td></tr>
+    <tr data-keys="ORG"><td class="nm">組織の切り替え</td><td>組織選択時</td><td class="path"><code>SwitchOrganizationUseCase.execute</code></td><td>①</td></tr>
+    <tr data-keys="ORG"><td class="nm">選択後の再ログイン</td><td>組織選択時</td><td class="path"><code>LoginUtilImpl.getEmailAndPassword → AuthUserRepository.loginToWorkHub</code></td><td>①</td></tr>
+    <tr class="grp"><td colspan="4">設定読み込み画面</td></tr>
+    <tr data-keys="SL"><td class="nm">組織情報の取得</td><td>画面表示時（1）</td><td class="path"><code>GetOrganizationUseCase.execute()</code></td><td>⑥</td></tr>
+    <tr data-keys="SL"><td class="nm">タブレットIDの取得（KeyChain→IDFV、取得不可なら5秒間隔で再試行）</td><td>画面表示時（2）</td><td class="path"><code>retryGetTabletIdWithLoop</code></td><td>⑥</td></tr>
+    <tr data-keys="SL"><td class="nm">タブレット設定（Thing）の取得</td><td>画面表示時（3）</td><td class="path"><code>TabletSettingsUseCase.getTabletSettings(thingId:)</code></td><td>⑥</td></tr>
+    <tr data-keys="SL"><td class="nm">起動時の設定更新</td><td>取得成功時</td><td class="path"><code>UpdateTabletSettingOnBootUseCase.execute()</code></td><td>⑥</td></tr>
+    <tr data-keys="SL"><td class="nm">設置手続き（端末設定の新規作成）</td><td>「新規設置」選択時</td><td class="path"><code>TabletSettingsUseCase.createTabletSettings()</code></td><td>⑥</td></tr>
+    <tr data-keys="SL"><td class="nm">強制ログアウト</td><td>復旧不可の失敗時</td><td class="path"><code>LoginUtilImpl.forceLogoutWithShowDialog</code></td><td>⑥</td></tr>
+    <tr class="grp"><td colspan="4">初期設定画面</td></tr>
+    <tr data-keys="IS"><td class="nm">ステップの状態管理と遷移</td><td>各ステップ操作時</td><td class="path"><code>InitialSettingViewModel</code></td><td>②</td></tr>
+    <tr data-keys="IS"><td class="nm">設定タイプ選択時の進行状態の保存</td><td>設定タイプ選択時</td><td class="path"><code>settingState = completed</code></td><td>②</td></tr>
+    <tr class="grp"><td colspan="4">起動準備画面</td></tr>
+    <tr data-keys="PREP"><td class="nm">進行表示の開始（「設定を反映しています」）</td><td>画面表示時</td><td class="path"><code>CommonSpinnerService.showSpinner()</code></td><td>③</td></tr>
+    <tr data-keys="PREP"><td class="nm">Firestoreリスナーの配線（7種）</td><td>画面表示時</td><td class="path"><code>FirestoreListenerService.setHandler()</code></td><td>③</td></tr>
+    <tr data-keys="PREP"><td class="nm">オンラインモードの設定</td><td>画面表示時（オフライン起動時はスキップ）</td><td class="path"><code>SetupOnlineModeService.startFirestoreCommonListener()</code></td><td>㉛</td></tr>
+    <tr data-keys="PREP"><td class="nm">タブレット名・設置空間の不備確認</td><td>共通セットアップ後</td><td class="path"><code>validateTabletSetting()</code></td><td>③</td></tr>
+    <tr data-keys="PREP"><td class="nm">スペースデータのローカル展開</td><td>並列データ取得</td><td class="path"><code>StartSpaceStoreServiceUseCase / SpaceStoreService</code></td><td>③（観測できないためルール化しない）</td></tr>
+    <tr data-keys="PREP"><td class="nm">解錠デバイスの取得と接続確認待ち</td><td>並列データ取得</td><td class="path"><code>StartLockDeviceStoreServiceUseCase → UpdateStoreLockDeviceUseCase → CheckLockDeviceConnectionUseCase</code></td><td>③（台帳 #8）</td></tr>
+    <tr data-keys="PREP"><td class="nm">顔情報の同期</td><td>並列データ取得（顔認証有効かつオンライン時）</td><td class="path"><code>FaceRecognitionServiceImpl.repairJobIfInvalidCondition()</code></td><td>⑱</td></tr>
+    <tr data-keys="PREP"><td class="nm">予約データの初回取得と到着待ち</td><td>並列データ取得（予約認証モードのみ）</td><td class="path"><code>MainMenuStoreService.startJob() / ReceptionKeyDataListenerService.startJob()</code></td><td>③ ※Android版は台帳 #12 の決定により、参照元（iOS）の10秒打ち切りではなく4種すべての初回受信を待つ</td></tr>
+    <tr data-keys="PREP"><td class="nm">並列データ取得が揃うまでの待機表示・30秒間隔の再試行・ログアウト動線</td><td>並列データ取得が揃わない間</td><td class="path"><code>（Android版の新規実装。参照元のiOSは withTimeout(Minute(1)) → router.moveToTop() で先へ進む）</code></td><td>③（台帳 #12）</td></tr>
+    <tr class="grp"><td colspan="4">ホーム画面</td></tr>
+    <tr data-keys="HOME"><td class="nm">予約と予約状態の更新</td><td>常駐（リスナー通知のつど）</td><td class="path"><code>updateReservationAndStatus()</code></td><td>⑦</td></tr>
+    <tr data-keys="HOME"><td class="nm">利用時間外の判定と表示切替（画面遷移ではない）</td><td>常駐</td><td class="path"><code>checkUnavailableTime() / isOutOfUsableTime()</code></td><td>⑩</td></tr>
+    <tr data-keys="HOME"><td class="nm">入室可能時間の判定</td><td>常駐</td><td class="path"><code>makeReservationAvailableTimerHelper().isRoomAvailableForMembers() / isRoomAvailableForCustomer()</code></td><td>⑦</td></tr>
+    <tr data-keys="HOME"><td class="nm">入室（チェックイン）</td><td>ボタン操作時</td><td class="path"><code>enterReservationUseCase.execute() / enterRoom()</code></td><td>⑳</td></tr>
+    <tr data-keys="HOME"><td class="nm">退室（チェックアウト）</td><td>ボタン操作時</td><td class="path"><code>leaveReservationUseCase.execute() / leaveRoom()</code></td><td>㉑</td></tr>
+    <tr data-keys="HOME"><td class="nm">予約の延長</td><td>ボタン操作時</td><td class="path"><code>extendReservationUseCase.execute()</code></td><td>㉓</td></tr>
+    <tr data-keys="HOME"><td class="nm">解錠の実行とログ送信</td><td>入室・再解錠時</td><td class="path"><code>executeUnlockIfNeeded() / postUnlockLogsUseCase</code></td><td>⑳ ㉕</td></tr>
+    <tr data-keys="HOME"><td class="nm">チェックインの無い予約の自動キャンセル</td><td>常駐</td><td class="path"><code>useAutoCancel / timeSecondsAutoCancel</code></td><td>㉖</td></tr>
+    <tr data-keys="HOME"><td class="nm">入室中の予約の自動延長</td><td>常駐</td><td class="path"><code>useAutoExtension / timeMinutesAutoExtensionExecute</code></td><td>㉗</td></tr>
+    <tr data-keys="HOME"><td class="nm">予約終了リマインドの通知</td><td>常駐</td><td class="path"><code>reminderSettings.enable / notificationTimeSeconds / EndReminderAlertComponent</code></td><td>㉘</td></tr>
+    <tr data-keys="HOME"><td class="nm">サードプレイスの契約・決済の確認</td><td>予約作成時</td><td class="path"><code>thirdPlaceUseCase.getContractAndPayment() / supportPaymentMethodType</code></td><td>㉙</td></tr>
+    <tr data-keys="HOME"><td class="nm">ネットワーク状態の表示</td><td>常駐</td><td class="path"><code>setDisconnectedNetworkState() / addOperationError()</code></td><td>㉛</td></tr>
+    <tr data-keys="HOME"><td class="nm">認証画面への遷移</td><td>ボタン操作時</td><td class="path"><code>ReservationCameraAuthenticationRoute</code></td><td>⑪ ⑫ ⑬ ⑲</td></tr>
+    <tr data-keys="HOME"><td class="nm">顔認証準備画面（ご利用手続きの前に）の表示</td><td>今すぐ入室の操作時（サードプレイスのエリア設定が有効なとき）</td><td class="path"><code>moveToFaceAuthentiocation(viaPrepare:) → isShowFaceAuthPreparation</code></td><td>㉙（台帳 #59 #60）</td></tr>
+    <tr data-keys="HOME"><td class="nm">参加者情報の取得と表示（予約情報の表示が有効、かつ入室待ち・利用中のとき）</td><td>常駐（メインループ）</td><td class="path"><code>updateParticipantInfo() / GetReservationParticipantInfoUseCase.execute() / ReservationParticipantInfoContent</code></td><td>⑨</td></tr>
+    <tr class="grp"><td colspan="4">設定画面</td></tr>
+    <tr data-keys="SET"><td class="nm">設定値の保存</td><td>保存操作時</td><td class="path"><code>SettingViewModel</code></td><td>④</td></tr>
+    <tr data-keys="SET"><td class="nm">保存後のトップ遷移先の再設定</td><td>保存成功時</td><td class="path"><code>setTopRouteIfNeeded() / router.setTopRoute(isAlwaysAuthMode:)</code></td><td>④</td></tr>
+    <tr data-keys="SET"><td class="nm">低電力モードの設定</td><td>設定操作時</td><td class="path"><code>LowPowerModeSettingItem / LowPowerModeService</code></td><td>㉚</td></tr>
+    <tr class="grp"><td colspan="4">カメラ認証画面</td></tr>
+    <tr data-keys="CAM"><td class="nm">利用時間外の判定と利用時間外画面への遷移</td><td>画面表示時</td><td class="path"><code>checkOutOfUsableTime() → OutOfUsableTimeRoute</code></td><td>⑩</td></tr>
+    <tr data-keys="CAM"><td class="nm">無操作時のホーム画面への復帰</td><td>タイムアウト時</td><td class="path"><code>router.moveToTop()</code></td><td>⑮</td></tr>
+    <tr data-keys="CAM"><td class="nm">カメラの起動と認証待ちの表示</td><td>画面表示時</td><td class="path"><code>startCamera(useQrReader:)</code></td><td>⑪</td></tr>
+    <tr data-keys="CAM"><td class="nm">顔の検出と人物の特定</td><td>顔を検出したとき</td><td class="path"><code>extractFace() → handleFaceDetectionResult() → executeFaceAuthentication() → searchPeople()</code></td><td>⑪</td></tr>
+    <tr data-keys="CAM"><td class="nm">無効な顔SDK特徴の削除</td><td>端末内の顔情報に対応する行が無いとき</td><td class="path"><code>deleteAllInvalidFaceFeature()</code></td><td>⑪</td></tr>
+    <tr data-keys="CAM"><td class="nm">QRコードの読み取りと人物の特定</td><td>QRコードを検出したとき</td><td class="path"><code>onExtractQr() → executeQrAuthentication()</code></td><td>⑫</td></tr>
+    <tr data-keys="CAM"><td class="nm">個人コードの確認</td><td>認証成功後（個人コードが必須のとき）</td><td class="path"><code>searchPeople() → isShowingPersonalCodeDialog</code></td><td>⑬</td></tr>
+    <tr data-keys="CAM"><td class="nm">カード認証</td><td>認証時</td><td class="path"><code>未調査</code></td><td>⑲</td></tr>
+    <tr data-keys="CAM"><td class="nm">認証失敗時の表示と認証待ちへの復帰</td><td>認証に失敗したとき</td><td class="path"><code>onFailed() → waitForChangeToProcessing() → .failed</code></td><td>⑭</td></tr>
+    <tr data-keys="CAM"><td class="nm">ExSGアダプタの接続状態の監視</td><td>画面表示時</td><td class="path"><code>setUpdateExsgAdapterStatusHandler()</code></td><td>⑭（台帳 #65）</td></tr>
+    <tr data-keys="CAM"><td class="nm">顔SDKのエラーでのカメラ再起動</td><td>顔の検出結果にSDKのエラーが入ったとき</td><td class="path"><code>handleBadConditionError() → refreshCamera() → RefreshRoute</code></td><td>⑭（台帳 #41・#61）</td></tr>
+    <tr data-keys="CAM"><td class="nm">なりすまし防止の方式の判定と自動切り替え</td><td>顔を検出したとき</td><td class="path"><code>extractFaceWithTwoDAntiSpoofing… / handleSwitchToTwoDinteraction()</code></td><td>⑰</td></tr>
+    <tr data-keys="CAM"><td class="nm">オペレーター呼び出しボタンの表示</td><td>顔の検出エラーが5秒続いたとき</td><td class="path"><code>willHandleFaceDetectionResult()</code></td><td>⑯</td></tr>
+    <tr data-keys="CAM"><td class="nm">「ステータスのみ変更」</td><td>ボタン操作時</td><td class="path"><code>onClickOnlyChangeStatus()</code></td><td>⑳</td></tr>
+    <tr class="grp"><td colspan="4">管理者メニュー</td></tr>
+    <tr data-keys="ADMIN"><td class="nm">管理パスワードの照合</td><td>パスワード入力時</td><td class="path"><code>DebugService.shared.verifyPassword() / adminPassword</code></td><td>⑤</td></tr>
+    <tr data-keys="ADMIN"><td class="nm">顔認証による管理者確認</td><td>画面表示時（顔認証有効時）</td><td class="path"><code>FaceRecognitionDialogState.show() / FaceRecognitionServiceImpl.shared</code></td><td>⑤</td></tr>
+    <tr data-keys="ADMIN"><td class="nm">管理メニュー滞在中フラグの管理</td><td>開閉時</td><td class="path"><code>adminMenuStoreService.isInAdminMenu</code></td><td>⑤</td></tr>
+    <tr data-keys="ADMIN"><td class="nm">アクセスコントロールの確認</td><td>ボタン操作時</td><td class="path"><code>AccessControlService.shared</code></td><td>要確認 <span class="pill p-open">要確認</span></td></tr>
+    <tr data-keys="ADMIN"><td class="nm">ログアウト</td><td>ボタン操作時</td><td class="path"><code>LoginUtilImpl.forceLogout()</code></td><td>⑤</td></tr>
+    <tr class="grp"><td colspan="4">利用時間外画面</td></tr>
+    <tr data-keys="OUT"><td class="nm">利用可能時間の監視</td><td>常駐</td><td class="path"><code>observeUsableTimeTimer / appStateDelegate.addUpdateHandler</code></td><td>⑩</td></tr>
+    <tr data-keys="OUT"><td class="nm">時間内に戻るとトップへ復帰</td><td>監視で検知時</td><td class="path"><code>router.moveToTop()</code></td><td>⑩</td></tr>
+    <tr data-keys="OUT"><td class="nm">メッセージの日英出し分け</td><td>画面表示時</td><td class="path"><code>getOutOfUsableTimeMessage() / outOfTimesMessageJp / outOfTimesMessageEn</code></td><td>⑩</td></tr>
+    <tr data-keys="OUT"><td class="nm">管理者メニューの起動</td><td>長押し操作時</td><td class="path"><code>AdminMenuTriggerModifier</code></td><td>⑤</td></tr>
+    <tr class="grp"><td colspan="4">再インストール画面</td></tr>
+    <tr data-keys="RI"><td class="nm">（未調査）</td><td>—</td><td class="path"><code>未調査</code></td><td>担当チケットなし <span class="pill p-open">要確認</span></td></tr>
+  </table>
+  </div>
+</section>
+
+<section>
+  <h2>責務の境界線（決定台帳）</h2>
+  <p class="hint">「どちらのチケットで見るのか」で迷った論点と、その決定・根拠を残す場所です。<strong>新しいチケットに着手するときは、まずここを読んでください。</strong>チケットを選ぶと、そのチケットに関係する論点だけが残ります。</p>
+  <p class="hint">責務の分類はQAが先に行い、リファインメントで合意します。「決定」列は合意後の割り当て、「決定日」列は合意した日です。判断を支える詳細（実装の分析・代替案・残課題）は各機能の <code>rules.md</code> の注記・赤カードに置きます。</p>
+  <div class="tbl-wrap">
+  <table id="ledger">
+    <tr><th>#</th><th>論点</th><th>関係チケット</th><th>決定</th><th>根拠</th><th>決定日</th></tr>
+    <tr>
+      <td class="no">1</td>
+      <td class="nm">端末が未登録のときのインストール確認（新規設置／再設置）はどこで見るか</td>
+      <td>⑥ ③</td>
+      <td><span class="pill p-done">⑥ 設定値の読み込み</span></td>
+      <td>未登録かどうかの判定を⑥の <code>SettingLoaderViewModel.loadSetting()</code> が行うため。</td>
+      <td class="no">2026-10-19</td>
+    </tr>
+    <tr>
+      <td class="no">2</td>
+      <td class="nm">初期設定が完了しているかの判定はどこで見るか</td>
+      <td>⑥ ② ③</td>
+      <td><span class="pill p-done">判定＝⑥ ／ 中身＝②</span></td>
+      <td>完了判定は⑥が <code>settingState != .completed</code> で行い、②は初期設定の中身を担当するため。</td>
+      <td class="no">2026-10-19</td>
+    </tr>
+    <tr>
+      <td class="no">3</td>
+      <td class="nm">組織 → タブレットID → 端末設定(Thing) の解決はどこで見るか</td>
+      <td>⑥ ③</td>
+      <td><span class="pill p-done">⑥ 設定値の読み込み</span></td>
+      <td>⑥が解決済みの設定を起動準備へ引数で渡すため（<code>SettingLoaderViewModel.swift:95</code>）。</td>
+      <td class="no">2026-10-19</td>
+    </tr>
+    <tr>
+      <td class="no">4</td>
+      <td class="nm">タブレット名・設置空間はどこで見るか</td>
+      <td>② ③ ④</td>
+      <td><span class="pill p-done">入力＝②④ ／ 不備の検出と設定画面への誘導＝③ ／ 誘導された後＝④</span></td>
+      <td>入力は②④の画面、不備の検出と誘導は③の <code>validateTabletSetting()</code> が担い、④には受け側のみ存在するため。</td>
+      <td class="no">2026-10-19</td>
+    </tr>
+    <tr>
+      <td class="no">5</td>
+      <td class="nm">ホーム画面の表示状態（空室／待機中／使用中／利用時間外）はどこで見るか</td>
+      <td>③ ⑦ ⑩</td>
+      <td><span class="pill p-done">利用不可・利用時間外＝⑩（③では見ない）</span></td>
+      <td>③は起動準備の完了までを対象とし、利用不可・利用時間外の表示には踏み込まないため。</td>
+      <td class="no">2026-10-19</td>
+    </tr>
+    <tr>
+      <td class="no">6</td>
+      <td class="nm">起動準備中に走る「顔情報の同期」はどこで見るか</td>
+      <td>③ ⑱</td>
+      <td><span class="pill p-done">⑱ 顔の特徴量を同期できる に包含</span></td>
+      <td><code>prepareFacePropertyIfNeeded()</code> は起動準備で実行されるが、同期の検証自体は⑱の責務であるため。</td>
+      <td class="no">2026-10-19</td>
+    </tr>
+    <tr>
+      <td class="no">7</td>
+      <td class="nm">オフライン起動時の振る舞いはどこで見るか</td>
+      <td>③ ㉛ ⑥</td>
+      <td><span class="pill p-done">③では対象外（㉛で扱う）</span></td>
+      <td>㉛「オフライン時のフォールバックを設計・検討できる」が専用チケットとして存在するため。</td>
+      <td class="no">2026-10-19</td>
+    </tr>
+    <tr>
+      <td class="no">8</td>
+      <td class="nm">起動準備中の「解錠デバイスの接続確認待ち」はどこで見るか</td>
+      <td>③ ⑳ ㉕</td>
+      <td><span class="pill p-done">③ の待ち合わせ対象に含める（解錠の実行そのものは⑳㉕）</span></td>
+      <td>顔情報の同期（⑱）以外の並列処理は揃うまでホーム画面へ遷移しない方針であり、接続確認もその対象となるため。解錠デバイスが0件の場合は確認対象が無いため完了として扱う（正典の <code>CheckLockDeviceConnectionUseCase.execute()</code> はキャッシュ済みデバイスのループのみで、0件なら成功を返す。2026-11-24 に追記）。</td>
+      <td class="no">2026-10-21</td>
+    </tr>
+    <tr>
+      <td class="no">9</td>
+      <td class="nm">ホーム画面の「空室／待機中／使用中」の表示はどこで見るか</td>
+      <td>③ ⑦</td>
+      <td><span class="pill p-done">⑦ ホーム画面の予約・予約状態の更新（③では見ない）</span></td>
+      <td>⑦と各操作チケットの境界は「この端末での操作を伴わずに部屋の状態が変わるか」で分かれ、操作を伴わない変化の表示は⑦が担うため。</td>
+      <td class="no">2026-10-21 / 10-28</td>
+    </tr>
+    <tr>
+      <td class="no">10</td>
+      <td class="nm">利用時間外画面には、予約認証モードでどの経路から到達するのか</td>
+      <td>⑩ ③ ⑮</td>
+      <td><span class="pill p-done">スコープ外（常時認証モード専用の画面）／ホームの表示が切り替わることは⑩で見る</span></td>
+      <td><code>OutOfUsableTimeView</code> は共通モジュール（<code>SharedLocalPackages</code>）配下の常時認証モード側の画面で、Android版では実装しないため。予約認証モードで利用者が観測できるのは、時間になるとホームが自動で利用不可の表示（ヘッダーは残る）に切り替わることのみ。</td>
+      <td class="no">2026-11-11</td>
+    </tr>
+    <tr>
+      <td class="no">11</td>
+      <td class="nm">ブート画面〜設定読み込みの通信・オフライン系は⑥と㉛のどちらで見るか</td>
+      <td>⑥ ㉛</td>
+      <td><span class="pill p-done">⑥ 設定値の読み込みが行える に包含</span></td>
+      <td>通信エラー時の再試行を⑥の既存成果物（ルール④・⑨）が既にカバーしているため。</td>
+      <td class="no">2026-10-19</td>
+    </tr>
+    <tr>
+      <td class="no">12</td>
+      <td class="nm">起動準備の並列データ取得が揃わないまま滞留した場合の表示・再試行・ログアウト動線はどこで見るか</td>
+      <td>③ ⑥ ㉛</td>
+      <td><span class="pill p-done">③ 起動時に予約データを準備してホームを表示できる</span></td>
+      <td>待機表示・再試行・ログアウト動線はいずれも起動準備画面に現れる振る舞いであるため。</td>
+      <td class="no">2026-10-21 / 10-22</td>
+    </tr>
+    <tr>
+      <td class="no">13</td>
+      <td class="nm">ホーム画面の表示中に設置空間が未設定になった場合、どこでどう扱うか</td>
+      <td>⑦ ④ ③ ㉒</td>
+      <td><span class="pill p-done">起動準備時の未設定＝③で担保済み ／ ホーム表示中の検知＝未割り当て（赤カード継続）</span></td>
+      <td>起動準備時の検知と設定画面への誘導は③のシナリオで担保済みであり、⑦が担っていたのは同じ判定の重複であったため。</td>
+      <td class="no">2026-11-09</td>
+    </tr>
+    <tr>
+      <td class="no">14</td>
+      <td class="nm">ホーム画面のヘッダー（ロゴ長押し／空間名のオートスクロール／言語切替）はどこで見るか</td>
+      <td>⑦ ⑤</td>
+      <td><span class="pill p-done">ロゴ長押し＝⑤ ／ 空間名のオートスクロール＝⑦ ／ 言語切替＝⑦では見ない</span></td>
+      <td>ロゴ長押しは処理対応表で⑤（<code>AdminMenuTriggerModifier</code>）、オートスクロールはホーム常駐の表示、言語切替は全画面共通の機能であるため。</td>
+      <td class="no">2026-10-26</td>
+    </tr>
+    <tr>
+      <td class="no">15</td>
+      <td class="nm">利用不可のときホームの主ボタンが表示されないことはどこで見るか</td>
+      <td>⑦ ⑩</td>
+      <td><span class="pill p-done">⑩（⑦では見ない）</span></td>
+      <td><code>isUnavailableTime</code> で画面全体が差し替わって主ボタンが描画されず、⑩の「ボタンのない画面」シナリオと重複するため。</td>
+      <td class="no">2026-10-26</td>
+    </tr>
+    <tr>
+      <td class="no">16</td>
+      <td class="nm">入室待ちの残り時間が「自動キャンセルまで／予約終了まで」で切り替わることはどこで見るか</td>
+      <td>⑦ ㉖</td>
+      <td><span class="pill p-done">表示の切り替わり＝⑦ ／ 自動キャンセルの実行・再試行＝㉖</span></td>
+      <td>切り替えの表示はホーム中央サークルの責務であり、自動キャンセルの実行・再試行は㉖の責務であるため。</td>
+      <td class="no">2026-10-26</td>
+    </tr>
+    <tr>
+      <td class="no">17</td>
+      <td class="nm">予約キャンセル・延長・再入室のサブボタンの表示条件はどこで見るか</td>
+      <td>⑦ ㉔ ㉓ ㉕</td>
+      <td><span class="pill p-done">端末設定による出し分け＝⑦ ／ 可否判定（キャンセル可能期間・次の予約との重なり・解錠デバイスの有無）＝各チケット（㉔／㉓／㉕）</span></td>
+      <td>サブボタンの表示が端末設定による出し分けと各操作の可否判定の2層に分かれており、前者はホームの表示そのものであるため。</td>
+      <td class="no">2026-11-09</td>
+    </tr>
+    <tr>
+      <td class="no">18</td>
+      <td class="nm">会員向けガイド（空室時の会員向け導線とQRコード）はどこで見るか</td>
+      <td>⑦ ㉙</td>
+      <td><span class="pill p-done">㉙ サードプレイス(有料)予約を作成できる</span></td>
+      <td><code>enableDisplayRegistrationGuide</code> は会員（サードプレイス）向けの導線であり、空室表示の一部ではないため。</td>
+      <td class="no">2026-10-26</td>
+    </tr>
+    <tr>
+      <td class="no">19</td>
+      <td class="nm">空室時オートロック（<code>enableVacantAutolock</code>）はどこで見るか</td>
+      <td>⑦ ㉐ ㉕</td>
+      <td><span class="pill p-done">⑦では見ない</span></td>
+      <td>観測できる結果がスマートロックの施錠状態であるため。</td>
+      <td class="no">2026-10-26</td>
+    </tr>
+    <tr>
+      <td class="no">20</td>
+      <td class="nm">「利用中なのに表示対象の予約が無い」状態からの復旧はどこで見るか</td>
+      <td>⑦ ③</td>
+      <td><span class="pill p-done">⑦では見ない（Android版へ移植しない）</span></td>
+      <td>Android版は予約データが全て揃ってからホーム画面を表示する方針（台帳 #8・#12）のため、表示対象の予約が手元に無い状態が発生しないため。</td>
+      <td class="no">2026-11-09</td>
+    </tr>
+    <tr>
+      <td class="no">21</td>
+      <td class="nm">ホーム画面の状態の呼称をどうするか</td>
+      <td>⑦ ⑩</td>
+      <td><span class="pill p-done">空室／入室待ち／利用中／利用不可</span></td>
+      <td>呼称はiOS版仕様書ではなくAndroid版PBIの決定を優先するため。</td>
+      <td class="no">2026-10-26</td>
+    </tr>
+    <tr>
+      <td class="no">22</td>
+      <td class="nm">設置空間が組織側で削除されたとき／予約設定が未設定の部屋のホーム表示はどこで見るか</td>
+      <td>⑦ ④ ㉒</td>
+      <td><span class="pill p-open">赤カード（未割り当て）</span></td>
+      <td>台帳 #9 の判定基準では⑦だが、設置空間そのものの不備は #4・#13 と同系統で担当が未確定であるため。</td>
+      <td class="no">—</td>
+    </tr>
+    <tr>
+      <td class="no">23</td>
+      <td class="nm">管理メニューの顔認証のなりすまし防止方式はどこで見るか</td>
+      <td>⑤ ⑰</td>
+      <td><span class="pill p-done">⑤ 管理メニューを開いて端末を管理できる</span></td>
+      <td>⑰が担当するのは予約認証のカメラ認証画面で、⑤が扱う管理メニューの顔認証ダイアログとは画面が別であるため。</td>
+      <td class="no">2026-10-29</td>
+    </tr>
+    <tr>
+      <td class="no">24</td>
+      <td class="nm">ホーム下部の予約タイムラインと、予約バーのタップで開く予約の詳細はどこで見るか</td>
+      <td>⑦ ⑧ ⑨</td>
+      <td><span class="pill p-done">⑧ 当日の予約タイムラインを表示できる</span></td>
+      <td>タイムラインとその予約の詳細は、ホーム本体の表示や参加者情報エリアとはUIが別であるため。</td>
+      <td class="no">2026-11-04</td>
+    </tr>
+    <tr>
+      <td class="no">25</td>
+      <td class="nm">タイムラインの予約の詳細の「予約を削除」ボタンはどこで見るか</td>
+      <td>⑧ ㉔</td>
+      <td><span class="pill p-done">表示の有無＝⑧ ／ 可否判定と削除の実行＝㉔</span></td>
+      <td>ボタンが出るか出ないかは予約の詳細の表示仕様であり、可否判定の中身は㉔のキャンセル可能条件そのものであるため。</td>
+      <td class="no">2026-11-04</td>
+    </tr>
+    <tr>
+      <td class="no">26</td>
+      <td class="nm">古い状態を流通させないことは、どこで担保するか</td>
+      <td>⑦</td>
+      <td><span class="pill p-done">⑦の振る舞いとしては見ない（送信処理の単体テストレビューで担保する）</span></td>
+      <td>「古い状態を送らない」ことはユーザーから観測できず、観測できるのは送られた結果だけであるため。</td>
+      <td class="no">2026-11-09</td>
+    </tr>
+    <tr>
+      <td class="no">27</td>
+      <td class="nm">ホームに着いてから参加者情報が出るまでの待ち時間はどこで見るか</td>
+      <td>⑨ ③ ⑦</td>
+      <td><span class="pill p-done">⑨（ホーム表示の時点で参加者情報が揃っている前提でルール化）</span></td>
+      <td>Android版は予約データが揃ってからホームへ遷移する方針（台帳 #8・#12）であるため、参照元（iOS）のメインループの7秒の待機（<code>MainMenuViewModel.swift:671-674, 649-651</code>）は採らない。⑦も主ボタンについて同じ待機を不採用としている（Home/rules.md ルール⑤の注記）。</td>
+      <td class="no">2026-11-10</td>
+    </tr>
+    <tr>
+      <td class="no">28</td>
+      <td class="nm">同じ予約のまま参加者の顔ぶれが入れ替わったときの表示の更新はどこで見るか</td>
+      <td>⑨</td>
+      <td><span class="pill p-done">⑨（更新されることを正しい振る舞いとしてルール化／参照元との差分は赤カード）</span></td>
+      <td>参照元（iOS）の再取得の判定は参加者の人数の比較のみ（<code>MainMenuViewModel.swift:912-918</code>）で、人数が同じ差し替えでは更新されない。Android版は更新する振る舞いを正とする判断。</td>
+      <td class="no">2026-11-10</td>
+    </tr>
+    <tr>
+      <td class="no">29</td>
+      <td class="nm">入室・退室などの操作のアニメーション表示中に参加者情報エリアが出ないことはどこで見るか</td>
+      <td>⑨ ⑳ ㉑ ㉓ ㉔ ㉕</td>
+      <td><span class="pill p-done">各操作チケット（⑨では見ない）</span></td>
+      <td>操作中は主ボタンを含むまとまりごと描画されない（<code>MainMenuView.swift:280-300, 324-345</code>）ため、各操作のシナリオと重複するため。台帳 #15 と同じ構図。</td>
+      <td class="no">2026-11-10</td>
+    </tr>
+    <tr>
+      <td class="no">30</td>
+      <td class="nm">サードプレイスの顧客が関わる予約のホーム表示（参加者アイコンを含む）はどこで見るか</td>
+      <td>⑨ ㉙</td>
+      <td><span class="pill p-done">㉙ サードプレイス(有料)予約を作成できる（⑨では見ない）</span></td>
+      <td>㉙の受け入れ条件が選択時間に対する表示までを含み、サードプレイスではホームの表示内容自体が変わるため。アイコンの取得経路も分岐する（<code>GetPeopleImageUseCase.swift:23-28</code>）。</td>
+      <td class="no">2026-11-10</td>
+    </tr>
+    <tr>
+      <td class="no">31</td>
+      <td class="nm">ホームの参加者情報と、タイムラインの予約の詳細で主催者名の解決方式が違うことをどう扱うか</td>
+      <td>⑨ ⑧</td>
+      <td><span class="pill p-done">⑨（取得・再試行ありの振る舞いをそのままルール化。⑨では赤カードにしない）</span></td>
+      <td>⑨は人物情報を取得し失敗時に再試行する（<code>GetReservationParticipantInfoUseCase.swift:58-93</code>）一方、⑧は予約データ内の名前をそのまま表示する（<code>MeetingIndicator.swift:243</code>）。参照元で裏取りできているため。⑧の主催者名はサーバ側が決めていることを 2026-11-11 に確認し、⑧の赤カード①は解決済み。</td>
+      <td class="no">2026-11-10</td>
+    </tr>
+    <tr>
+      <td class="no">32</td>
+      <td class="nm">主催者のアイコン画像の取得に失敗したときのフォールバック表示はどこで見るか</td>
+      <td>⑨</td>
+      <td><span class="pill p-done">検証対象外（⑨では見ない）</span></td>
+      <td>アプリの責務は「画像のURLが無ければ既定の人型を出す／あれば渡す」までで、渡した先の取得失敗時のフォールバックは画像表示ライブラリ（参照元は <code>WebImage(url:).placeholder(DefaultPeopleIcon)</code>、Android は Coil の同等の仕組み）の責務であり、CLAUDE.md の「外部SDKの内部ロジック検証は対象外」に当たるため。</td>
+      <td class="no">2026-11-11</td>
+    </tr>
+    <tr>
+      <td class="no">33</td>
+      <td class="nm">管理画面の一時停止スケジュール中のホームの表示はどこで見るか</td>
+      <td>⑩ ⑦ ㉒ ㉙</td>
+      <td><span class="pill p-done">⑦ 部屋の予約状況をホーム画面に表示できる（⑩では見ない）</span></td>
+      <td>利用不可の表示にはならず、空室の表示のまま主ボタンだけが消えるため。利用不可かどうかの判定（<code>ReservationAvailableTimeHelper.swift:58-70</code>）は当該設定を参照しておらず、参照されるのは空室のときの主ボタンの表示可否（<code>MainMenuViewModel.swift:114</code>）と、予約作成の認証成功後のチェック（同 <code>:451</code> <code>:497</code>）のみ。2026-11-12 追記：⑦のルール⑧として反映済み。影響を受けるのは<b>空室のときの主ボタン「今すぐ入室」だけ</b>で、入室待ち・利用中は判定の対象外（主ボタン・サブボタンともそのまま表示される）。対象者の種別（従業員／会員）を限定した一時停止は⑩の責務とし、⑦ではボタンの表示可否のみを見る。また、ホームを表示したまま管理画面で登録・削除された場合、参照元の実機では再起動しないと反映されなかったが、<b>Android版では再起動なしで反映される作りとする</b>（新規要件）。</td>
+      <td class="no">2026-11-11</td>
+    </tr>
+    <tr>
+      <td class="no">34</td>
+      <td class="nm">利用時間外メッセージの言語は何で決まるか</td>
+      <td>⑩</td>
+      <td><span class="pill p-done">⑩（ヘッダーの言語切替で選ばれている表示言語に追従する）</span></td>
+      <td>参照元（iOS）では端末のロケールを参照しておらず、ヘッダー右上の言語切替で選ばれている言語で決まる（<code>LocalizeText.getLocale()</code>、初期値は日本語）。チケットの受け入れ条件の「端末言語」はこの振る舞いに読み替える。</td>
+      <td class="no">2026-11-11</td>
+    </tr>
+    <tr>
+      <td class="no">35</td>
+      <td class="nm">利用不可のとき中央サークル・サブボタン・タイムライン・参加者情報が出ないことはどこで見るか</td>
+      <td>⑩ ⑦ ⑧ ⑨</td>
+      <td><span class="pill p-done">⑩（台帳 #15 と同じ扱いで1本のルールにまとめる）</span></td>
+      <td>画面全体が利用不可の表示に差し替わり、通常のホームの中身がまとめて描画されないため。⑧のタイムライン側から見たルール（ホームが表示されている間は出る／利用不可では出ない）は視点が逆なので残す。</td>
+      <td class="no">2026-11-11</td>
+    </tr>
+    <tr>
+      <td class="no">36</td>
+      <td class="nm">時刻による表示の切り替わりは何の時計で判定するか</td>
+      <td>⑩ ⑦ ⑧</td>
+      <td><span class="pill p-done">⑩（端末の時計のみで判定し、サーバ時刻とは同期しない）</span></td>
+      <td>参照元に時刻同期の処理が無く、判定はすべて端末の時計（<code>Date()</code>）で行われるため。</td>
+      <td class="no">2026-11-12</td>
+    </tr>
+    <tr>
+      <td class="no">37</td>
+      <td class="nm">管理者が意図して「終日利用不可」設定にした部屋のホーム表示はどこで見るか</td>
+      <td>⑩ ⑦ ㉒</td>
+      <td><span class="pill p-done">⑩（時刻にかかわらず終日 利用不可の画面になる）／予約設定が未設定の部屋は #22 の論点で別</span></td>
+      <td>管理画面の予約設定で登録された内容による表示であり、ルール②の判定でどの時刻も条件を満たさず利用不可の画面になるため。</td>
+      <td class="no">2026-11-12</td>
+    </tr>
+    <tr>
+      <td class="no">38</td>
+      <td class="nm">カメラ認証画面で「映像が出て認証待ちになること」と待機中の案内文言の出し分けはどこで見るか</td>
+      <td>⑪ ⑫ ⑬ ⑲</td>
+      <td><span class="pill p-done">⑪ 顔認証で利用者を特定できる（⑫⑬⑲は各認証手段の判定のみ）</span></td>
+      <td>画面が成立すること（映像が出て認証待ちになる）は4チケット共通の前提であり、最初に着手する⑪で持たないと4回重複するため。<code>CameraAuthenticationable.swift:125-152</code>、仕様書 <code>legacy_camera-auth.md</code> 3-1。</td>
+      <td class="no">2026-11-13</td>
+    </tr>
+    <tr>
+      <td class="no">39</td>
+      <td class="nm">カメラ・Bluetoothの権限が無いときの振る舞いはどこで見るか</td>
+      <td>⑪ ⑥</td>
+      <td><span class="pill p-done">⑥ 設定値の読み込みが行える（カメラ認証画面側の確認は到達しない二重のガード）</span></td>
+      <td>ブート画面が権限の揃うまで5秒間隔で確認を続け先へ進まないため（<code>BootViewModel.swift:61-78</code>。確認する権限はカメラ認証画面と同一の2種）。ソースにも「基本的にはここは通らないはず」と注記がある（<code>CameraAuthenticationable.swift:135-137</code>）。台帳 #10 と同じ構図。</td>
+      <td class="no">2026-11-13</td>
+    </tr>
+    <tr>
+      <td class="no">40</td>
+      <td class="nm">顔が特定できなかったときの扱いは⑪と⑭のどちらで見るか</td>
+      <td>⑪ ⑭</td>
+      <td><span class="pill p-done">認証待ちのまま人物特定に進まないこと＝⑪ ／ 失敗表示への遷移・認証待ちへの復帰・解錠デバイス未連携＝⑭ ／ 端末内の顔情報に対応する行が無いときの無効な顔SDK特徴の削除＝⑪</span></td>
+      <td>画面の見え方が2通りに割れており、前者（位置・角度・しきい値未達。照会中にならず認証待ちが続く）は⑪のAC①④、後者（照会中を経て失敗表示へ遷移する）は⑭のAC①②④⑤にあたるため。無効な顔SDK特徴の削除は⑪のAC⑤に明記があるため⑪で見て、⑭の記述には重複して入れない（⑭への申し送り）。<code>CameraAuthenticationable.swift:551-558</code>／<code>ReservationCameraAuthenticationViewModel.swift:845-860</code>。</td>
+      <td class="no">2026-11-13</td>
+    </tr>
+    <tr>
+      <td class="no">41</td>
+      <td class="nm">顔SDKのエラーでカメラが再起動することはどこで見るか</td>
+      <td>⑪ ⑭</td>
+      <td><span class="pill p-done">⑭ 認証失敗・顔未登録をハンドリングできる（深度データ由来の分岐はAndroid版では発生しないものとして扱う）</span></td>
+      <td>認証が進まなかったときの復帰の仕方であり、⑭のAC①（汎用エラー）・AC④（認証待ちへ戻って再試行）に当たるため。<code>ReservationCameraAuthenticationViewModel.swift:793-807</code>。深度判定は⑤で確定済みの「Android版は3Dの深度判定が利用できない」方針を適用（<code>AdminMenu/rules.md</code> ルール②注記）。</td>
+      <td class="no">2026-11-13</td>
+    </tr>
+    <tr>
+      <td class="no">42</td>
+      <td class="nm">マスク着用時の認証可否の設定の反映はどこで見るか</td>
+      <td>⑪ ④</td>
+      <td><span class="pill p-done">⑪ 顔認証で利用者を特定できる（設定項目の保存は④）</span></td>
+      <td>人物を特定できるかどうかに直接効く設定であり、他に担保する場所が無いため。<code>ReservationCameraAuthenticationViewModel.swift:382-390</code>。</td>
+      <td class="no">2026-11-13</td>
+    </tr>
+    <tr>
+      <td class="no">43</td>
+      <td class="nm">カメラ認証画面から出る導線はどこで見るか</td>
+      <td>⑪ ⑮</td>
+      <td><span class="pill p-done">戻るボタン（認証待ちのときだけ表示）＝⑪ ／ 無操作による自動復帰＝⑮</span></td>
+      <td>⑮は「無操作でカメラ画面から自動復帰できる」が対象であり、利用者が自分で戻る導線とは別であるため。<code>ReservationCameraAuthenticationViewModel.swift:521-523</code>／<code>:525-553</code>。</td>
+      <td class="no">2026-11-13</td>
+    </tr>
+    <tr>
+      <td class="no">44</td>
+      <td class="nm">照会中にQRコードを受け付けないことはどこで見るか</td>
+      <td>⑪ ⑫</td>
+      <td><span class="pill p-done">⑪では見ない（⑫ QRコードで利用者を特定できる への申し送り）</span></td>
+      <td>⑪のAC④は位置・角度・しきい値未達のときに認証待ちを維持する話であり、顔が通った直後の挙動は別であるため。<code>CameraAuthenticationable.swift:450</code>。</td>
+      <td class="no">2026-11-13</td>
+    </tr>
+    <tr>
+      <td class="no">45</td>
+      <td class="nm">カメラ認証画面に乗る他チケットの処理はどこで見るか</td>
+      <td>⑪ ⑬ ⑯ ⑰ ⑳ ㉚</td>
+      <td><span class="pill p-done">各チケット（⑪では見ない）：個人コードの確認＝⑬ ／ オペレーター呼び出し＝⑯ ／ なりすまし防止の指示の内容・検知したときの扱い・方式の自動切り替え＝⑰（ただし<b>有効か無効かで照会中に進むまでの流れが変わること</b>は⑪で見る。2026-11-13 追記） ／「ステータスのみ変更」＝⑳ ／ 省電力時のカメラのフレームレート＝㉚</span></td>
+      <td>いずれも⑪のACに無く、各チケットの受け入れ条件に対応するため。<code>ReservationCameraAuthenticationViewModel.swift:893-925</code>／<code>:261-274</code>／<code>CameraAuthenticationable.swift:524-533</code>／<code>:448-456</code>／<code>:625-641</code>。</td>
+      <td class="no">2026-11-13</td>
+    </tr>
+    <tr>
+      <td class="no">46</td>
+      <td class="nm">⑪で検証しないものは何か</td>
+      <td>⑪ ⑦ ④ ⑤</td>
+      <td><span class="pill p-done">検証対象外：顔検出時のフォーカス枠の色 ／ デバッグモードの顔の枠・数値の表示 ／ 画面のレイアウト変更での読み込み直し ／ 管理者メニューの導線</span></td>
+      <td>色は⑦で「状態の合否は背景色ではなく見出し文言と主ボタンのラベルで判定する」と決定済みの方針を適用。デバッグモードの表示は開発者向けで利用者向けの振る舞いではない。レイアウト変更はドア前に固定設置される端末で向きが変わる前提が無い（<code>:741-747</code>）。管理者メニューの導線は予約認証モードのカメラ認証画面では View に配線されていない（<code>AdminMenuTriggerModifier</code> は常時認証モード用・ホーム・利用時間外・メンテナンスのみ）。</td>
+      <td class="no">2026-11-13</td>
+    </tr>
+    <tr>
+      <td class="no">47</td>
+      <td class="nm">認証の応答時間（PE-01）はどの区間を誰が見るか</td>
+      <td>⑪ ⑫ ⑬ ⑲ ⑳ ㉕</td>
+      <td><span class="pill p-done">⑪は「利用者のボタン押下から、特定結果を持って操作ごとの画面（ホーム画面／予約作成の画面／延長時間を設定する画面）に到達するまで」の前半区間のみ ／ 解錠完了までの後半は⑳㉕ ／ 計測の起点は利用者のボタン押下とする</span></td>
+      <td>⑪は解錠・入退室ステータス更新を行わない（AC③）ため、区間が⑪だけでは閉じないため。起点は利用者が体感する待ち時間と一致させる判断（<code>criteria.md</code> の未解決事項を解消。正本への反映が必要）。</td>
+      <td class="no">2026-11-13</td>
+    </tr>
+    <tr>
+      <td class="no">48</td>
+      <td class="nm">顔情報の同期の進捗・件数はどこで観測するか</td>
+      <td>⑱ ⑤</td>
+      <td><span class="pill p-open">赤カード（未確定）</span></td>
+      <td>管理メニューの「顔認識機能のデバッグ」から開くのは <code>FaceRecognitionDebugView</code> で、映した顔の検出結果・類似度・該当メンバーを表示する画面。端末内の顔情報の件数・ダウンロードの進捗・削除の操作を持つ <code>FacePropertiesDebugView</code> は開発用デバッグメニュー（<code>DebugView</code>）配下であり、QAが通常の運用で到達できるかが未確認のため。⑱の着手時に観測手段を決める。</td>
+      <td class="no">—</td>
+    </tr>
+    <tr>
+      <td class="no">49</td>
+      <td class="nm">受付の自動チェックイン／ゲスト通過時の通知はどこで見るか</td>
+      <td>⑫ ④</td>
+      <td><span class="pill p-done">⑫では見ない（常時認証モード専用のため対象外） ／ 受け入れ条件②はチケット本文の修正候補として提示する</span></td>
+      <td>どちらの設定項目も設定画面の <code>if isAlwaysAuthMode</code> の内側にしかなく（<code>SettingView.swift:609</code>・<code>:1732</code>）、予約認証モードの設定画面には現れないため。既定値はいずれも無効（<code>Thing.swift:253-254</code>）。発火自体はQRのパスにあるが（<code>ReservationCameraAuthenticationViewModel.swift:242</code> → <code>:982-1018</code>）、予約認証モードでは有効にできない。</td>
+      <td class="no">2026-11-16</td>
+    </tr>
+    <tr>
+      <td class="no">50</td>
+      <td class="nm">同一のQRコードを続けて読んだときの抑止（一定時間は同じコードを受け付けない）はどこで見るか</td>
+      <td>⑫</td>
+      <td><span class="pill p-open">⑫では見ない（常時認証モード専用の「連続認証モード」が有効なときだけ効くため対象外）／二重処理の防止は「照会中は読み取らない・認証待ちで再開する」で担保する ／ 開発チームへ確認中</span></td>
+      <td>抑止の判定は連続認証モードが有効なときだけ成立し、無効なら素通りする（<code>CameraAuthenticationable.swift:217-231</code>・<code>:233-246</code>）。設定は常時認証モード専用で既定は無効（<code>SettingView.swift:1330-1331</code>・<code>Thing.swift:283</code>）。一方、照会中にQRを読み取らないこと・認証待ちに戻ると読み取りを再開することは設定によらず常に成立する（<code>CameraAuthenticationable.swift:189</code>・<code>:210</code>・<code>:704</code>）ため、受け入れ条件③はこちらで満たす。</td>
+      <td class="no">—</td>
+    </tr>
+    <tr>
+      <td class="no">51</td>
+      <td class="nm">QRコードに起因する認証失敗を、どの失敗の種類に振り分けるかはどこで見るか</td>
+      <td>⑫ ⑭</td>
+      <td><span class="pill p-done">読み取ったQRの中身と失敗の種類の対応は⑫ ／ 各失敗の表示そのものの見え方・処理中の演出の完了後に切り替わること・認証待ちへの復帰は⑭（台帳 #40）</span></td>
+      <td>振り分けは読み取ったQRの中身で決まり、QRの読み取りと不可分なため（権限の無いQR＝<code>ReservationCameraAuthenticationViewModel.swift:686-690</code>、受付用のQR＝<code>:741-770</code>、不正なQR＝<code>:780-785</code>、通信エラー＝<code>:787-788</code>）。一方、⑭の受け入れ条件①は失敗の種類ごとの表示への遷移を宣言しており、種類を決める入力までは含まないため、表示側は⑭に残す。<b>2026-11-30 追記：エラー文言の正本は⑭のルール①とする。</b>同じ文言が⑫の成果物（<code>QrAuth/scenarios.md</code>）にも実値で入っており二重管理になっているため、文言を変えるときは⑭を直してから⑫へ反映する（⑫側の書き換えは⑫の次回更新時／セルフレビュー R1-1-6）。</td>
+      <td class="no">2026-11-16</td>
+    </tr>
+    <tr>
+      <td class="no">52</td>
+      <td class="nm">認証方法が「顔のみ」のとき、QRコードをかざしても照会中に進まないことはどこで見るか</td>
+      <td>⑫ ⑪</td>
+      <td><span class="pill p-done">⑫</span></td>
+      <td>⑪のルール①が持つ「QRのみ運用の端末で顔を映しても照会中にならない」の裏返しにあたるため、QR側は⑫で見る。顔のみ運用ではQRリーダー自体を組み込まず（<code>ReservationCameraAuthenticationViewModel.swift:347</code>・<code>Thing.swift:720-725</code>）、仮に読み取っても認証方法の判定で弾かれる（<code>CameraAuthenticationable.swift:209</code>）。</td>
+      <td class="no">2026-11-16</td>
+    </tr>
+    <tr>
+      <td class="no">53</td>
+      <td class="nm">ネットワークに接続できないとき、QRコードでの利用者の特定はどう振る舞うのが正か</td>
+      <td>⑫ ㉛</td>
+      <td>⑫では<strong>カメラ認証画面に入った後に回線が切れた場合</strong>に限り、端末内の控えにアクセス権があれば特定が成立する振る舞いを<strong>理想の提案</strong>としてルール化する ／ <strong>オフラインの状態から操作を始められるかどうかと、オフライン全般の方針は㉛</strong>（参照元との差分は⑫の赤カードで議題化）</td>
+      <td>チケット本文のシナリオ「オフライン時のQR認証」の Then が「&lt;リファインメントで確定&gt;」のままだが、空欄のまま残すとリファインメントの題材にならないため、⑫で理想の振る舞いの叩き台を持つ。予約認証モードではオフライン時にホーム画面が全画面のスピナーで操作を受け付けなくなり（<code>MainMenuViewModel.swift:766-772</code>）、オフラインから新たにカメラ認証画面へ入ることはできないため、⑫が扱えるのは到達後の切断に限られる。オフライン関連の設定は4項目とも常時認証モードでしか表示されず（<code>SettingViewModel.swift:1091-1101</code>）、控えを作るジョブの開始も常時認証モードのカメラ画面からのみ（<code>AlwaysCameraAuthenticationViewModel.swift:776</code>／予約認証モードは<code>stopJob()</code>のみ・<code>ReservationCameraAuthenticationViewModel.swift:385</code>）であるため、⑫の提案は参照元の実装の延長ではない。</td>
+      <td class="no">2026-11-17</td>
+    </tr>
+    <tr>
+      <td class="no">54</td>
+      <td class="nm">一時停止スケジュールの追加・削除の操作（追加できる条件、一覧の表示）はどこで見るか</td>
+      <td>④ ② ⑩</td>
+      <td><span class="pill p-done">④ 管理者が予約認証の設定を変更できる</span></td>
+      <td>設定画面の「利用時間」セクションの操作であり、④の機能概要が同セクションを対象に含めているため。⑩は登録済みスケジュールによるホームの表示だけを扱う（⑩の対象外表で④へ移管済み）。設定画面は初期設定（②）と設定変更（④）で共通だが（④ルール⑬の注記）、②の成果物は利用時間セクションを扱っておらず一時停止スケジュールの実例も0件のため、②で同じ項目を扱うかは別途判断とする。追加できる条件は <code>DownTimeSetupSheetView.swift:18-20</code>。</td>
+      <td class="no">2026-11-20</td>
+    </tr>
+    <tr>
+      <td class="no">55</td>
+      <td class="nm">ホーム画面の操作からカメラ認証画面へ遷移するか・しないかの判定はどこで見るか</td>
+      <td>⑪ ⑦ ⑫ ⑳ ㉑ ㉓</td>
+      <td><span class="pill p-done">遷移するか否かの判定＝⑪ 顔認証で利用者を特定できる（⑫では持たない）／ボタンが出るか＝⑦（台帳 #17）／遷移しなかったときに走る処理の結果＝⑳ ㉑ ㉓</span></td>
+      <td>入室は解錠対象デバイスが登録済みで <code>enableUnlockKey</code> が true なら遷移し、そうでなければ <code>isRequireFaceWhenEnterReservation</code> を見て、どちらも満たさなければ <code>enterRoom()</code> を直接実行する（<code>MainMenuViewModel.swift:1947-1966</code>）。退室は確認ダイアログで「はい」を選んだ後に <code>isRequireFaceWhenLeaveReservation</code> を判定（<code>:1968-2002</code>）、予約延長は <code>isRequireFaceWhenExtendReservation</code>（<code>:2026-2035</code>）。今すぐ入室（<code>:1805-1819</code>）・予約削除（<code>:2006-2022</code>）・再入室（<code>:2038-2044</code>）は無条件に遷移し、設定はボタンの表示可否を決めるのみ（台帳 #17）。台帳 #38 と同じ構図で、各操作チケットに持たせると⑳㉑㉓で3回重複するため、カメラ認証画面を持つ⑪で1回だけ持つ。</td>
+      <td class="no">2026-11-24</td>
+    </tr>
+    <tr>
+      <td class="no">56</td>
+      <td class="nm">個人コードが一致しなかったときの扱いは⑬と⑭のどちらで見るか</td>
+      <td>⑬ ⑭</td>
+      <td><span class="pill p-done">照合して一致・不一致を決めること＝⑬ ／ 失敗表示そのものの見え方・認証待ちへの復帰＝⑭</span></td>
+      <td>実装は入力画面を閉じたうえで <code>onFailed(message: .personalCodeError)</code> を呼び、⑭が扱う失敗表示の経路に合流するため（<code>ReservationCameraAuthenticationViewModel.swift:424-441</code>）。台帳 #51（QRの失敗の振り分けは⑫、表示は⑭）と同じ切り分け。なお仕様書 <code>legacy_camera-auth.md</code> 3-7 は「ダイアログは閉じない／再入力を促す」と記載しており実装と食い違うため、再入力を許すかどうかは⑬の赤カードとして残す。<b>この決定は⑬の赤カード①の結論に依存する</b>：「再入力を促す」で決着した場合、エラーメッセージは個人コードの入力画面の中に出るため⑭には合流せず、本決定の見直しが要る（2026-11-25 追記）。<b>2026-11-26 追記：Android版で個人コードを実装するかが未確定となり⑬がスキップになったため、不一致時の失敗表示は⑭でも扱わない。</b>実装の方針が決まった時点で本決定を見直す。</td>
+      <td class="no">2026-11-24</td>
+    </tr>
+    <tr>
+      <td class="no">57</td>
+      <td class="nm">個人コードによる本人確認はどの操作に及ぶか</td>
+      <td>⑬ ⑪ ⑳ ㉑ ㉓</td>
+      <td><span class="pill p-done">⑬はカメラ認証画面で人物特定が成立した後だけを扱う。カメラ認証を経由しない操作では個人コードは要求されない（台帳 #55 で「進まない」と判定される操作）</span></td>
+      <td>個人コードの分岐は人物特定の共通経路 <code>searchPeople()</code> にあり、顔（<code>:288</code>）・QR（<code>:707</code>）のどちらから来ても通るが、カメラ認証画面に到達しない操作には及ばないため（<code>ReservationCameraAuthenticationViewModel.swift:886-935</code>）。<code>Thing.swift:85</code> のコメントは「予約作成時に要求するか」だが、実装は操作の種類を問わない。必須運用でも本人確認が挟まらない経路が残ることの是非は⑬の赤カードとして仕様担当に確認する。</td>
+      <td class="no">2026-11-24</td>
+    </tr>
+    <tr>
+      <td class="no">58</td>
+      <td class="nm">PE-01（E2E応答時間）で⑬が持つ区間はどこか</td>
+      <td>⑬ ⑪ ⑫</td>
+      <td><span class="pill p-done">⑬は「個人コードの入力を確定してから画面が切り替わるまで」に限定して持つ。利用者が入力している時間は区間に含めない。⑪⑫と同じく観点の要素に留めシナリオ化しない</span></td>
+      <td>照合はローカルでの比較のみでサーバ問い合わせを伴わない（<code>:428</code> の <code>personalCodes.contains</code>）。台帳 #47 で決めた区間（利用者のボタン押下→操作ごとの画面への到達）に人の入力時間が混ざると統計値として成立しないため。</td>
+      <td class="no">2026-11-24</td>
+    </tr>
+    <tr>
+      <td class="no">59</td>
+      <td class="nm">「ご利用手続きの前に」（顔認証準備画面）はどのチケットが持つか</td>
+      <td>㉙ ㉒ ⑪</td>
+      <td><span class="pill p-done">㉙ サードプレイス(有料)予約を作成できる（㉒では見ない）</span></td>
+      <td>この画面はサードプレイスのエリア設定が有効なときだけ現れ、無効なら「今すぐ入室」はカメラ認証画面へ直行する（<code>MainMenuViewModel.swift:2437-2453</code>）。また <code>targetReservation</code> が入る操作（予約削除・退室・延長）では出ず、<b>今すぐ入室のときだけ</b>に限られる。㉒が扱うのは設定に依存しない「今すぐ入室」の動線そのもので、サードプレイス限定の導線は㉙へ寄せる（台帳 #18・#30 と同じ切り分け）。実体は <code>MainMenuView</code> 上のオーバーレイでRouteを持たないため、画面の一覧には立てず、ホーム画面の処理として扱う（<code>ReservationFaceAuthPreparationPage.swift</code> / <code>legacy_face-auth-preparation.md</code>）。</td>
+      <td class="no">2026-11-25</td>
+    </tr>
+    <tr>
+      <td class="no">60</td>
+      <td class="nm">「ご利用手続きの前に」に出る個人コードの事前案内（「パーソナルコードは設定済みですか？」）はどこで見るか</td>
+      <td>㉙ ⑬</td>
+      <td><span class="pill p-done">㉙（⑬では見ない）</span></td>
+      <td>ヒントの2項目（顔登録・パーソナルコード）は<b>固定文言で、個人コードを要求する設定にも登録の有無にも連動せず無条件に描画される</b>（<code>ReservationFaceAuthPreparationPage.swift:77-86</code>）。⑬が「登録案内」を持つのは、それが個人コードの照会結果（登録なし）に応じて出し分けられるからであり（⑬ルール④）、出し分けの無い固定文言は⑬の判定対象にならない。加えて台帳 #57 で⑬はカメラ認証画面で人物特定が成立した後だけを扱うと決めており、この案内はその手前（ホーム画面の上）に出る。なお「トップに戻る」はローカライズキーを⑬の入力画面と共有しているが（<code>CameraAuthenticationOverwritePersonalCodeCheckContent.swift:32</code>）、文言の共有は責務の共有を意味しない。</td>
+      <td class="no">2026-11-25</td>
+    </tr>
+    <tr>
+      <td class="no">61</td>
+      <td class="nm">顔SDKのエラーでのカメラ再起動を、失敗の表示と同じルールで扱うか</td>
+      <td>⑭ ⑪</td>
+      <td><span class="pill p-done">⑭ で別ルールとして扱う（失敗の表示＝照会中の演出の後に出て認証待ちへ戻る ／ 顔SDKのエラー＝失敗の表示を出さず「カメラ再起動中・・・」を経てホーム画面へ戻る）</span></td>
+      <td>前提（照会に進んだ後か／進む前に弾かれるか）・戻り先（認証待ち／ホーム画面）・再現手段（実機で作れる／SDKのエラーを注入する単体テスト）がいずれも違い、シナリオアウトラインの例として並べられないため。<code>CameraAuthenticationable.swift:473-489</code> → <code>ReservationCameraAuthenticationViewModel.swift:978</code> → <code>RefreshViewModel.swift:74-78</code>（カメラ復帰後に <code>moveToTop()</code>）。深度データ由来の分岐は台帳 #41 のとおりAndroid版では発生しない扱い。</td>
+      <td class="no">2026-11-26</td>
+    </tr>
+    <tr>
+      <td class="no">62</td>
+      <td class="nm">自分の予約ではない人が認証したときの「入室する権限がありません」をどこで見るか</td>
+      <td>⑭ ⑦ ⑳ ㉓</td>
+      <td><span class="pill p-done">ホーム画面側の各操作チケット（⑳ ㉓ ほか）で見る。⑭の対象外</span></td>
+      <td>判定も表示もカメラ認証画面ではなくホーム画面で行われるため。人物が特定されてホーム画面に戻った後に <code>checkOperateReservationPermissionOnInitialize()</code>（<code>MainMenuViewModel.swift:602-623</code>）が <code>currentReservation.containsParticipant(peopleId:)</code> を見て、参加者でなければ <code>addOperationError(message:)</code>（<code>:2499-2508</code>）でホーム画面のエラー表示のキューに積む。文言は操作ごとに5種（入室／退室／予約作成／予約削除／予約延長。<code>Lang.swift:1814-1832</code>）で、<b>再入室だけは「解錠権限がありません」</b>を使う。カメラ認証画面の失敗の表示（赤い円と✕）ではない。</td>
+      <td class="no">2026-11-30</td>
+    </tr>
+    <tr>
+      <td class="no">63</td>
+      <td class="nm">「解錠権限がありません」の失敗表示を⑭の実例として持つか</td>
+      <td>⑭ ⑫</td>
+      <td><span class="pill p-done">持たない（対象外）。現状、その状態のQRコードを発行する手段が見つからないため</span></td>
+      <td>コード上の条件は「アクセス権は取得できたが、そのアクセス権に人物が1人も紐づいていない」（<code>peopleIds.first</code> が nil ／ <code>ReservationCameraAuthenticationViewModel.swift:685-690</code>）。予約作成時に自動発行されるカギは参加者が紐づき、QRをかざすのは入室などの導線からのため、<b>解錠の権限だけが無いQRコードを発行する手段がQA・実装の双方から読み取れない</b>。カギの有効時間外は別経路（サーバーが空配列を返す→「QRコードが不正です」）。発行手段が判明した時点で本決定を見直す。⑫の赤カード④（QRの発行種別を区別しない読み・実機未確認）と同じ根。</td>
+      <td class="no">2026-11-30</td>
+    </tr>
+    <tr>
+      <td class="no">64</td>
+      <td class="nm">照会の打ち切りの表示と、認証待ちに戻った後の再試行を⑫⑭のどちらで見るか</td>
+      <td>⑫ ⑭</td>
+      <td><span class="pill p-done">照会の打ち切り＝⑫ ／ 認証待ちに戻った後の再試行＝⑭（⑫ルール③は二重処理の防止に絞る）</span></td>
+      <td>台帳 #51（振り分け＝⑫／表示＝⑭）の具体化。①<b>照会の打ち切り</b>は「受付用かどうかの照会」の結果そのもので、⑫ルール②の分岐の一部として既にシナリオがある（<code>QrAuth/scenarios.md:95</code>）。文言が未確定である点も⑫の赤カード③で持っている。②<b>認証待ちに戻った後の再試行</b>は⑭の<b>受け入れ条件④「失敗後は waiting へ戻り再試行できる」そのもの</b>のため⑭で見る。⑫ルール③が見るのは「照会の間は読み取らない」＝<b>二重処理の防止</b>で、事象が異なる（同じQRの連続・2人目の割り込み・顔の照会中のQR）。<b>2026-11-30 訂正：</b>当初は文面の重なりだけで「どちらも⑫へ一本化」としたが、受け入れ条件の所在を見ていなかったため再試行を⑭へ戻した。<b>⑫への申し送り</b>：⑫ルール③の実例・シナリオに残る「失敗の表示が消えて認証待ちに戻った後、有効なQRコードをかざす」（<code>QrAuth/scenarios.md:126</code>）を次回更新時に外す。</td>
+      <td class="no">2026-11-30</td>
+    </tr>
+    <tr>
+      <td class="no">65</td>
+      <td class="nm">デバイス未連携の案内が出る対象は、解錠デバイス全般か特定の機器か</td>
+      <td>⑭ ⑳ ㉕</td>
+      <td><span class="pill p-done">ExSGアダプタ限定。ExSGアダプタ以外の解錠デバイスの接続断では案内は出ず、認証は成立して解錠の段階で失敗する（⑳ ㉕ の責務）</span></td>
+      <td>台帳 #40 の「解錠デバイス未連携」の読み替え。監視しているのは <code>ExsgAdapterStatus</code> 1種のみで（<code>GetDeviceInfoForExsgAdapterResponse</code> 由来。<code>ExsgAdapterConnection.LINKED / UNLINKED</code>）、<code>isConnectionMissingForExsgAdapter</code>（<code>ReservationCameraAuthenticationViewModel.swift:510-512</code>）が true のときだけ <code>CameraAuthenticationOverwriteExsgAdapterUnlinked</code> を重ねる（<code>ReservationCameraAuthenticationView.swift:110-115</code>）。ExSGアダプタが無い端末は <code>.noDevice</code> となり案内は出ない。ExSGアダプタは制御盤設定の3種（<code>MitsubishiMelsafetyIdc</code> / <code>ExsgCloud</code> / <code>ExsgAdapter</code>）の1つ（<code>ControlPanelSetting.swift:19-23</code>）。</td>
+      <td class="no">2026-11-30</td>
+    </tr>
+  </table>
+  </div>
+</section>
+
+<section>
+  <h2>カバレッジ</h2>
+  <div class="cov"><b>14 / 31</b><span class="hint">チケット（45%）に成果物あり。</span></div>
+  <div class="tbl-wrap">
+  <table>
+    <tr><th>チケット</th><th>成果物</th><th>ルール</th><th>シナリオ</th><th>状態</th></tr>
+    <tr><td class="nm">② 予約認証モードで初期設定できる</td><td>InitialSetup</td><td>14本</td><td>89件</td><td><span class="pill p-done">成果物あり</span></td></tr>
+    <tr><td class="nm">④ 管理者が予約認証の設定を変更できる</td><td>ReservationAuthSettings</td><td>15本</td><td>78件</td><td><span class="pill p-done">成果物あり</span></td></tr>
+    <tr><td class="nm">⑥ 設定値の読み込みが行える</td><td>SettingLoader</td><td>10本</td><td>33件</td><td><span class="pill p-done">成果物あり</span></td></tr>
+    <tr><td class="nm">⑤ 管理メニューを開いて端末を管理できる</td><td>AdminMenu</td><td>8本</td><td>43件</td><td><span class="pill p-done">成果物あり</span></td></tr>
+    <tr><td class="nm">① タブレットにログインして組織を選択できる</td><td>Login</td><td>2本</td><td>24件</td><td><span class="pill p-done">成果物あり</span></td></tr>
+    <tr><td class="nm">③ 起動時に予約データを準備してホームを表示できる</td><td>PrepareHome</td><td>5本</td><td>18件</td><td><span class="pill p-done">成果物あり</span></td></tr>
+    <tr><td class="nm">⑦ 部屋の予約状況をホーム画面に表示できる</td><td>Home</td><td>8本</td><td>29件</td><td><span class="pill p-done">成果物あり</span></td></tr>
+    <tr><td class="nm">⑧ 当日の予約タイムラインを表示できる</td><td>ReservationTimeline</td><td>10本</td><td>28件</td><td><span class="pill p-done">成果物あり</span></td></tr>
+    <tr><td class="nm">⑨ 予約の参加者情報を表示できる</td><td>ParticipantInfo</td><td>10本</td><td>28件</td><td><span class="pill p-done">成果物あり</span></td></tr>
+    <tr><td class="nm">⑩ 利用不可・利用時間外を表示できる</td><td>Unavailable</td><td>5本</td><td>14件</td><td><span class="pill p-done">成果物あり</span></td></tr>
+    <tr><td class="nm">⑪ 顔認証で利用者を特定できる</td><td>FaceAuth</td><td>9本</td><td>22件</td><td><span class="pill p-done">成果物あり</span></td></tr>
+    <tr><td class="nm">⑫ QR コードで利用者を特定できる</td><td>QrAuth</td><td>5本</td><td>10件</td><td><span class="pill p-done">成果物あり</span></td></tr>
+    <tr><td class="nm">⑬ 個人コードで本人確認できる</td><td>PersonalCode</td><td>7本</td><td>15件</td><td><span class="pill p-done">成果物あり</span></td></tr>
+    <tr><td class="nm">⑭ 認証失敗・顔未登録をハンドリングできる</td><td>AuthFailure</td><td>5本</td><td>19件</td><td><span class="pill p-done">成果物あり</span></td></tr>
+    <tr><td class="nm">残り17チケット</td><td>—</td><td>—</td><td>—</td><td><span class="pill p-todo">未着手</span></td></tr>
+  </table>
+  </div>
+</section>
+<section>
+  <h2>品質判定基準の担保先</h2>
+  <p class="hint">品質判定基準（正本は Notion、参照用の写しは <code>docs/quality_criteria/workhub_roomsupport/criteria.md</code>）の各指標を、どのチケットで担保するかを割り付けた表です。<strong>チケットに着手するときは、自分が担保先になっている指標を確認してください。</strong>チケットを選ぶと、その担保分だけが残ります（「横断」の指標は常に表示されます）。</p>
+  <div class="tbl-wrap">
+  <table id="quality">
+    <tr><th>指標ID</th><th>指標名</th><th>担保先</th><th>品質特性</th><th>成果物での扱い</th></tr>
+    <tr><td class="no">FS-01 / FS-02</td><td class="nm">未対応重大不具合件数</td><td>横断</td><td>機能適合性</td><td>設計対象外（テスト実行の結果を集計）</td></tr>
+    <tr><td class="no">FS-12</td><td class="nm">未対応中程度不具合件数</td><td>横断</td><td>機能適合性</td><td>設計対象外（テスト実行の結果を集計）</td></tr>
+    <tr><td class="no">FS-03</td><td class="nm">業務シナリオテスト通過率</td><td>横断</td><td>機能適合性</td><td>各チケットの E2E シナリオが母数</td></tr>
+    <tr><td class="no">CO-01</td><td class="nm">サポートOS×端末の動作保証</td><td>横断</td><td>互換性</td><td>設計対象外（端末マトリクスで担保）</td></tr>
+    <tr><td class="no">RE-01</td><td class="nm">クラッシュフリー率</td><td>横断</td><td>信頼性</td><td>設計対象外（監視ツールで測定）</td></tr>
+    <tr><td class="no">MA-01</td><td class="nm">分析可能性（エラーログの記録）</td><td>横断</td><td>保守性</td><td>設計対象外（ログ基盤で確認）</td></tr>
+    <tr><td class="no">MA-02</td><td class="nm">分析可能性（クラッシュログのトレース）</td><td>横断</td><td>保守性</td><td>設計対象外（監視ツールで確認）</td></tr>
+    <tr><td class="no">RE-02</td><td class="nm">ANR発生率</td><td>⑦ ⑪ ⑫ ⑬ ⑲</td><td>信頼性</td><td>観点なし（測定で判定）。メインスレッド処理が集中するのは⑦の常駐ループ</td></tr>
+    <tr><td class="no">RE-03</td><td class="nm">ロングラン検証（ソークテスト）</td><td>⑦</td><td>信頼性</td><td>観点なし（測定で判定）</td></tr>
+    <tr><td class="no">RE-04</td><td class="nm">クラッシュ復帰時間</td><td>⑥ ③ ⑦</td><td>信頼性</td><td>復帰の経路は⑥③の成果物で担保済み。時間の基準は観点に無い</td></tr>
+    <tr><td class="no">PE-01</td><td class="nm">E2E応答時間（認証→解錠完了）</td><td>⑪ ⑫ ⑬ ⑲ ⑳ ㉕</td><td>性能効率性</td><td>⑪⑫は観点「認証成功」の要素『ボタン押下から次の画面に到達するまでの応答時間』に留める（統計値のためシナリオ化しない）。区間は「利用者のボタン押下→操作ごとの画面への到達」までで、解錠完了までの後半は⑳㉕（台帳 #47）。⑬は「個人コードの入力を確定してから画面が切り替わるまで」に限定して持ち、観点の要素に留める（台帳 #58）。⑲⑳㉕は未着手</td></tr>
+    <tr><td class="no">PE-02</td><td class="nm">E2E応答時間（予約作成）</td><td>㉒</td><td>性能効率性</td><td>未着手。着手時に渡す</td></tr>
+    <tr><td class="no">PE-03</td><td class="nm">メモリ使用量</td><td>⑦ ⑪ ⑫</td><td>性能効率性</td><td>設計対象外（プロファイラで測定）</td></tr>
+    <tr><td class="no">PE-04</td><td class="nm">長時間稼働時のメモリ増加量</td><td>⑦</td><td>性能効率性</td><td>設計対象外（プロファイラで測定）</td></tr>
+    <tr><td class="no">PE-05</td><td class="nm">発熱（Thermal Status）</td><td>㉚ ⑦</td><td>性能効率性</td><td>未着手</td></tr>
+    <tr><td class="no">PE-12</td><td class="nm">バッテリー消費</td><td>㉚</td><td>性能効率性</td><td>未着手。<span class="pill p-open">基準値が TBD</span></td></tr>
+    <tr><td class="no">PE-06</td><td class="nm">CPU使用率</td><td>⑦ ⑪ ⑫</td><td>性能効率性</td><td>⑦は観点「経過時間のカウントダウン表示」の要素『連続稼働後の更新の継続』で担保。⑪⑫は観点「映像からの継続的な検出と提示」の要素（⑪は『連続稼働後の検出の継続』、⑫は『読み取り処理の稼働中の端末の負荷』）に留める（計測値のためシナリオ化しない）</td></tr>
+    <tr><td class="no">PE-07</td><td class="nm">大量データ時の容量耐性</td><td>⑦ ⑧ ⑪</td><td>性能効率性</td><td>⑦は観点「取得対象データの範囲」の『想定最大件数』と「状態更新の確定と整合」の『通知の同時受信』で担保。⑧は観点「時間軸上の位置と長さの描画」の『帯が密集する件数』で担保。⑪は観点「照合のしきい値判定」の要素『照合対象が想定最大件数』に留める（計測値のためシナリオ化しない）。<span class="pill p-open">件数の単位が TBD</span></td></tr>
+  </table>
+  </div>
+</section>
+
+</div>
+
+<script>
+(function () {
+  var LABEL = {
+    BOOT: "ブート画面", LOGIN: "ログイン画面", ORG: "組織選択画面", SL: "設定読み込み画面",
+    PREP: "起動準備画面", HOME: "ホーム画面", RI: "再インストール画面", IS: "初期設定画面",
+    SET: "設定画面", CAM: "カメラ認証画面", ADMIN: "管理者メニュー", OUT: "利用時間外画面",
+    BG1: "予約データのリアルタイム反映", BG2: "予約の自動キャンセル", BG3: "予約の自動延長",
+    BG4: "予約終了リマインドの通知", BG5: "解錠デバイスのBLE接続維持", BG6: "低電力モードの制御", BG7: "ネットワークモードの切替"
+  };
+  var TICKET = /[\u2460-\u2473\u3251-\u325F\u3250]/g;
+  function tk(t) { return (t || "").match(TICKET) || []; }
+  function has(list, t) { return list.indexOf(t) !== -1; }
+
+  var hits = Array.prototype.slice.call(document.querySelectorAll(".hit"));
+  var rows = Array.prototype.slice.call(document.querySelectorAll("#tickets tr[data-keys]"));
+  var implRows = Array.prototype.slice.call(document.querySelectorAll("#impl tr[data-keys]"));
+  var procRows = Array.prototype.slice.call(document.querySelectorAll("#procs tr[data-keys]"));
+  var procGroups = Array.prototype.slice.call(document.querySelectorAll("#procs tr.grp"));
+  var ledgerRows = Array.prototype.slice.call(document.querySelectorAll("#ledger tr")).filter(function (r) {
+    return !r.querySelector("th");
+  });
+  var qualityRows = Array.prototype.slice.call(document.querySelectorAll("#quality tr")).filter(function (r) {
+    return !r.querySelector("th");
+  });
+  var groups = Array.prototype.slice.call(document.querySelectorAll("#tickets tr.grp"));
+  var statusEl = document.getElementById("status");
+  var screenKey = null, ticketKey = null;
+
+  hits.forEach(function (h) {
+    var subs = Array.prototype.slice.call(h.querySelectorAll(".t-sub"));
+    h._tk = tk(subs.map(function (n) { return n.textContent; }).join(" "));
+  });
+  procRows.forEach(function (r) {
+    var tds = r.querySelectorAll("td");
+    var last = tds[tds.length - 1];
+    r._tk = tk(last.textContent);
+    r._todo = last.textContent.indexOf("要確認") !== -1;
+  });
+  rows.forEach(function (r) {
+    r._tk = tk(r.querySelector("td").textContent)[0] || null;
+    r._screens = r.getAttribute("data-keys").split(",");
+  });
+  ledgerRows.forEach(function (r) {
+    var tds = r.querySelectorAll("td");
+    r._tk = tds.length > 2 ? tk(tds[2].textContent) : [];
+    r._open = r.textContent.indexOf("赤カード") !== -1;
+  });
+  qualityRows.forEach(function (r) {
+    var tds = r.querySelectorAll("td");
+    r._tk = tds.length > 2 ? tk(tds[2].textContent) : [];
+    r._all = tds.length > 2 && tds[2].textContent.indexOf("横断") !== -1;
+  });
+
+  function apply() {
+    var t = ticketKey, k = screenKey;
+    var screens = [];
+    if (t) {
+      rows.forEach(function (r) { if (r._tk === t) { screens = r._screens; } });
+    }
+    hits.forEach(function (h) {
+      var on = t ? has(h._tk, t) : (k && h.getAttribute("data-key") === k);
+      var off = t ? !has(h._tk, t) : (!!k && h.getAttribute("data-key") !== k);
+      h.classList.toggle("on", !!on);
+      h.classList.toggle("dim", !!off);
+    });
+    var shownTickets = 0;
+    rows.forEach(function (r) {
+      var hit = t ? (r._tk === t) : (!k || has(r._screens, k));
+      r.classList.toggle("dim", !hit);
+      r.classList.toggle("sel", !!t && r._tk === t);
+      if (hit) { shownTickets++; }
+    });
+    groups.forEach(function (g) { g.classList.toggle("dim", !!k || !!t); });
+    var shownProcs = 0;
+    procRows.forEach(function (r) {
+      var hit = t
+        ? has(r._tk, t)
+        : (!k || has(r.getAttribute("data-keys").split(","), k));
+      r.classList.toggle("dim", !hit);
+      r.classList.toggle("flag", !!t && hit && r._todo);
+      if (hit) { shownProcs++; }
+    });
+    implRows.forEach(function (r) {
+      var ks = r.getAttribute("data-keys").split(",");
+      var hit = t
+        ? ks.some(function (x) { return has(screens, x); })
+        : (!k || has(ks, k));
+      r.classList.toggle("dim", !hit);
+    });
+    procGroups.forEach(function (g) { g.classList.toggle("dim", !!k || !!t); });
+
+    var screenTickets = [];
+    if (k) {
+      rows.forEach(function (r) {
+        if (r._tk && has(r._screens, k)) { screenTickets.push(r._tk); }
+      });
+    }
+    var shownLedger = 0;
+    ledgerRows.forEach(function (r) {
+      var hit = t
+        ? has(r._tk, t)
+        : (!k || r._tk.some(function (x) { return has(screenTickets, x); }));
+      r.classList.toggle("dim", !hit);
+      r.classList.toggle("flag", (!!t || !!k) && hit && r._open);
+      if (hit) { shownLedger++; }
+    });
+
+    qualityRows.forEach(function (r) {
+      var hit = r._all || (t
+        ? has(r._tk, t)
+        : (!k || r._tk.some(function (x) { return has(screenTickets, x); })));
+      r.classList.toggle("dim", !hit);
+    });
+
+    if (t) {
+      statusEl.textContent = t + " に関わる処理 " + shownProcs + " 件・論点 " + shownLedger + " 件と、図の該当箇所だけを表示中（もう一度クリックすると解除）";
+    } else if (k) {
+      statusEl.textContent = LABEL[k] + " に関わるチケット " + shownTickets + " 件を表示中（選択を解除すると全31件に戻ります）";
+    } else {
+      statusEl.textContent = "画面をクリックするとその画面のチケットだけが残ります。チケットの行をクリックすると、そのチケットが担当する処理と図の箇所だけが残ります";
+    }
+  }
+
+  hits.forEach(function (h) {
+    function toggle() {
+      var k = h.getAttribute("data-key");
+      screenKey = (screenKey === k && !ticketKey) ? null : k;
+      ticketKey = null;
+      apply();
+    }
+    h.addEventListener("click", toggle);
+    h.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); }
+    });
+  });
+
+  rows.forEach(function (r) {
+    if (!r._tk) { return; }
+    r.setAttribute("tabindex", "0");
+    r.setAttribute("role", "button");
+    function toggle() {
+      ticketKey = (ticketKey === r._tk) ? null : r._tk;
+      screenKey = null;
+      apply();
+    }
+    r.addEventListener("click", function (e) {
+      if (e.target.closest("a")) { return; }
+      toggle();
+    });
+    r.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); }
+    });
+  });
+
+  document.getElementById("clearBtn").addEventListener("click", function () {
+    screenKey = null; ticketKey = null; apply();
+  });
+  apply();
+})();
+</script>
+</body>
+</html>

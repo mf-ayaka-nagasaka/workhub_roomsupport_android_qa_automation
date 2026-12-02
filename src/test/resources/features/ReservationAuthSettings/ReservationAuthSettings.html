@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>予約認証の設定を変更して保存する</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: light;
+  --bg: #F4F6F9;
+  --lane: #EAEEF3;
+  --surface: #FFFFFF;
+  --ink: #1B2430;
+  --muted: #5E6B7A;
+  --line: #D3DAE3;
+  --flow: #0F7C7B;
+  --flow-soft: #DCF0EE;
+  --save: #3B57C4;
+  --save-soft: #E4E9FA;
+  --err: #C43C3C;
+  --err-soft: #FBE5E5;
+  --hot: #D98E04;
+  --hot-ink: #7E5300;
+  --hot-soft: #FCEFD3;
+  --ok: #2E8B57;
+  --font-display: "Zen Kaku Gothic New", "Noto Sans JP", "Hiragino Sans", "Yu Gothic", sans-serif;
+  --font-body: "Noto Sans JP", "Hiragino Sans", "Yu Gothic", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #11161D; --lane: #181F28; --surface: #1F2732; --ink: #E7ECF2; --muted: #9DA9B7; --line: #2E3843;
+    --flow: #4FC3C0; --flow-soft: #163A39; --save: #93A6F5; --save-soft: #232D52;
+    --err: #F08080; --err-soft: #4A2424; --hot: #F2B441; --hot-ink: #F2B441; --hot-soft: #4A3A14; --ok: #6CCB8C;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #11161D; --lane: #181F28; --surface: #1F2732; --ink: #E7ECF2; --muted: #9DA9B7; --line: #2E3843;
+  --flow: #4FC3C0; --flow-soft: #163A39; --save: #93A6F5; --save-soft: #232D52;
+  --err: #F08080; --err-soft: #4A2424; --hot: #F2B441; --hot-ink: #F2B441; --hot-soft: #4A3A14; --ok: #6CCB8C;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.6;
+  padding-inline: 16px;
+  padding-block: 24px 48px;
+}
+.wrap { max-width: 1400px; margin: 0 auto; display: grid; gap: 28px; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; line-height: 1.3; }
+h1 { font-size: 26px; font-weight: 700; }
+h2 { font-size: 18px; font-weight: 700; }
+h3 { font-size: 14px; font-weight: 700; }
+p { margin: 0; }
+.eyebrow { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+.lead { color: var(--muted); max-width: 60ch; }
+
+header { display: grid; gap: 8px; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 6px; }
+.controls label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-size: 13px; }
+.controls input { accent-color: var(--flow); width: 16px; height: 16px; }
+#status { font-size: 13px; color: var(--muted); }
+button.link {
+  font: inherit; font-size: 13px; color: var(--flow); background: none; border: 1px solid var(--flow);
+  border-radius: 999px; padding: 3px 12px; cursor: pointer;
+}
+button.link:hover { background: var(--flow-soft); }
+button.link:focus-visible, .hit:focus-visible, .card:focus-visible { outline: 2px solid var(--hot); outline-offset: 2px; }
+
+/* ---- map ---- */
+figure { margin: 0; display: grid; gap: 10px; }
+.scroll { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px; }
+svg.map { display: block; min-width: 1100px; width: 100%; height: auto; }
+figcaption { color: var(--muted); font-size: 13px; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 12px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 26px; height: 0; border-top: 3px solid; border-radius: 2px; }
+.sw.flow { border-color: var(--flow); }
+.sw.err { border-color: var(--err); }
+.sw.save { border-color: var(--save); border-top-style: dashed; }
+
+.lane { fill: var(--lane); stroke: var(--line); }
+.lane-label { font: 700 12px var(--font-display); fill: var(--muted); }
+.screen { fill: var(--surface); stroke: var(--ink); stroke-width: 1.5; }
+.screen-bar { fill: var(--ink); opacity: .85; }
+.step { fill: var(--surface); stroke: var(--flow); stroke-width: 1.6; }
+.step-diamond { fill: var(--flow-soft); stroke: var(--flow); stroke-width: 1.6; }
+.t-name { font: 700 13px var(--font-body); fill: var(--ink); }
+.t-sub { font: 400 11px var(--font-body); fill: var(--muted); }
+.t-screen { font: 700 13px var(--font-display); fill: var(--ink); }
+.flow { fill: none; stroke: var(--flow); stroke-width: 2; }
+.lbl { font: 500 11px var(--font-body); fill: var(--flow); }
+.err { font: 500 11px var(--font-body); fill: var(--err); }
+.err-line { fill: none; stroke: var(--err); stroke-width: 1.6; }
+.arw-flow { fill: var(--flow); }
+.arw-err { fill: var(--err); }
+.save { fill: none; stroke: var(--save); stroke-width: 1.6; stroke-dasharray: 5 4; }
+.save-box { fill: var(--save-soft); stroke: var(--save); stroke-width: 1.5; }
+.t-save { font: 700 12px var(--font-body); fill: var(--ink); }
+.t-save-note { font: 500 11px var(--font-body); fill: var(--save); }
+.arw-save { fill: var(--save); }
+
+.hit { cursor: pointer; transition: opacity .15s; }
+.hit:hover .step, .hit:hover .screen, .hit:hover .step-diamond, .hit:hover .save-box { stroke-width: 2.5; }
+.hit.active .step, .hit.active .screen, .hit.active .step-diamond, .hit.active .save-box { stroke: var(--hot); stroke-width: 3.5; }
+.has-sel .hit:not(.active) { opacity: .38; }
+@media (prefers-reduced-motion: reduce) { .hit, .card { transition: none; } }
+
+/* ---- test index ---- */
+.index { display: grid; gap: 14px; }
+.hint { font-size: 13px; color: var(--muted); }
+.group { display: grid; gap: 8px; }
+.group h3 { color: var(--muted); font-size: 12px; letter-spacing: .06em; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
+.card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px;
+  display: grid; gap: 6px; cursor: pointer; transition: opacity .15s, border-color .15s;
+}
+.card:hover { border-color: var(--flow); }
+.card .ttl { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; font-weight: 500; line-height: 1.4; }
+.dot { flex: 0 0 auto; width: 10px; height: 10px; border-radius: 50%; margin-top: 5px; }
+.dot.ok { background: var(--ok); }
+.dot.ng { background: var(--err); }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; align-items: flex-start; align-content: flex-start; }
+.card { align-content: start; }
+.chip { font-size: 11px; padding: 1px 8px; border-radius: 999px; background: var(--flow-soft); color: var(--flow); font-weight: 500; white-space: nowrap; }
+.chip[data-k="A"] { background: var(--save-soft); color: var(--save); }
+.chip[data-k="menu"], .chip[data-k="set"], .chip[data-k="copy"], .chip[data-k="confirm"], .chip[data-k="back"] { background: var(--lane); color: var(--ink); border: 1px solid var(--line); }
+.has-sel .card:not(.match) { opacity: .3; }
+.has-sel .card.match { border-color: var(--hot); box-shadow: 0 0 0 2px var(--hot-soft); }
+
+/* ---- message table ---- */
+table { border-collapse: collapse; width: 100%; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; font-size: 13px; }
+th, td { text-align: left; padding: 8px 12px; border-top: 1px solid var(--line); vertical-align: top; }
+th { background: var(--lane); color: var(--muted); font-size: 12px; font-weight: 700; }
+tr:first-child th { border-top: 0; }
+td.msg { font-weight: 500; }
+.tbl-wrap { overflow-x: auto; }
+
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <p class="eyebrow">ReservationAuthSettings ／ 全体マップ</p>
+  <h1>予約認証設定の変更</h1>
+  <p class="lead">管理者メニューから設定の画面を開いて、各項目を入れ替えて保存し、元の画面に戻るまでの流れを1枚にしたもの。図の箱やテストケースをクリックすると、対応する場所が光ります。</p>
+  <div class="controls">
+    <button class="link" id="clearBtn" type="button">選択を解除</button>
+    <span id="status">箱をクリックすると、その場所に関係するテストだけが残ります</span>
+  </div>
+</header>
+
+<section>
+<figure>
+  <div class="scroll">
+  <svg class="map" viewBox="0 0 1440 640" role="img" aria-label="設定変更の流れ。上段は管理者が見る画面、中段は裏側で起きる処理、下段はタブレットに残るもの。管理者メニューから設定の画面を開き、今の設定を読み込み、入力を点検し、常時接続をすすめるか判定し、保存してコピーを残すか決め、元の画面に戻る。">
+    <defs>
+      <marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arw-flow"/></marker>
+      <marker id="arwS" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arw-save"/></marker>
+      <marker id="arwE" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arw-err"/></marker>
+    </defs>
+
+    <!-- lanes -->
+    <rect class="lane" x="0" y="16" width="1440" height="200" rx="12"/>
+    <rect class="lane" x="0" y="228" width="1440" height="250" rx="12"/>
+    <rect class="lane" x="0" y="490" width="1440" height="130" rx="12"/>
+    <text class="lane-label" x="16" y="38">画面（管理者が見るもの）</text>
+    <text class="lane-label" x="16" y="250">裏側で起きていること</text>
+    <text class="lane-label" x="16" y="512">タブレットに残るもの</text>
+    <text class="lane-label" x="16" y="528">（中断したときの戻り先）</text>
+
+    <!-- flow arrows (draw before boxes so boxes overlay) -->
+    <path class="flow" marker-end="url(#arw)" d="M170 88 H236"/>
+    <text class="lbl" x="203" y="46" text-anchor="middle">設定を開く</text>
+    <path class="flow" marker-end="url(#arw)" d="M236 108 H176"/>
+    <text class="lbl" x="206" y="126" text-anchor="middle">キャンセル</text>
+    <path class="flow" marker-end="url(#arw)" d="M110 120 V276"/>
+    <text class="lbl" x="118" y="210">開いたとき</text>
+    <path class="flow" marker-end="url(#arw)" d="M270 312 H300 V124"/>
+    <text class="lbl" x="308" y="250">今の値を入れる</text>
+    <path class="flow" marker-end="url(#arw)" d="M440 88 H560 V276"/>
+    <text class="lbl" x="500" y="80" text-anchor="middle">保存を押す</text>
+    <path class="flow" marker-end="url(#arw)" d="M640 312 H676"/>
+    <path class="flow" marker-end="url(#arw)" d="M840 312 H876"/>
+    <text class="lbl" x="858" y="304" text-anchor="middle">確認後</text>
+    <path class="flow" marker-end="url(#arw)" d="M1000 280 V124"/>
+    <text class="lbl" x="1008" y="210">保存できたら</text>
+    <path class="flow" marker-end="url(#arw)" d="M1050 124 V250 H1180 V276"/>
+    <text class="lbl" x="1058" y="244">名前を付けて残す</text>
+    <path class="flow" marker-end="url(#arw)" d="M1260 312 H1290 V124"/>
+    <path class="flow" marker-end="url(#arw)" d="M1090 88 H1176"/>
+    <text class="lbl" x="1133" y="80" text-anchor="middle">残さない</text>
+    <path class="flow" marker-end="url(#arw)" d="M300 120 V128"/>
+    <path class="flow" marker-end="url(#arw)" d="M380 132 V124"/>
+    <text class="lbl" x="450" y="190">コピーして入れ替える</text>
+
+    <!-- save links -->
+    <path class="save" d="M960 344 V512"/>
+    <path class="save" marker-end="url(#arwS)" d="M880 536 H185 V348"/>
+    <text class="t-save-note" x="195" y="430">前回保存した値</text>
+
+    <!-- lane A: screens -->
+    <g class="hit" data-key="menu" tabindex="0" role="button" aria-label="管理者メニュー">
+      <rect class="screen" x="20" y="56" width="150" height="64" rx="10"/>
+      <rect class="screen-bar" x="80" y="62" width="30" height="3" rx="1.5"/>
+      <text class="t-screen" x="95" y="86" text-anchor="middle">管理者メニュー</text>
+      <text class="t-sub" x="95" y="106" text-anchor="middle">設定の入口</text>
+    </g>
+    <g class="hit" data-key="set" tabindex="0" role="button" aria-label="設定の画面">
+      <rect class="screen" x="240" y="56" width="200" height="64" rx="10"/>
+      <rect class="screen-bar" x="325" y="62" width="30" height="3" rx="1.5"/>
+      <text class="t-screen" x="340" y="86" text-anchor="middle">設定の画面</text>
+      <text class="t-sub" x="340" y="106" text-anchor="middle">各項目を入れ替える</text>
+    </g>
+    <g class="hit" data-key="copy" tabindex="0" role="button" aria-label="ほかの設定をまるごと持ってくる">
+      <rect class="screen" x="240" y="132" width="200" height="64" rx="10"/>
+      <rect class="screen-bar" x="325" y="138" width="30" height="3" rx="1.5"/>
+      <text class="t-screen" x="340" y="162" text-anchor="middle">ほかの設定を持ってくる</text>
+      <text class="t-sub" x="340" y="182" text-anchor="middle">ひな形／コピーした端末</text>
+      <text class="err" x="240" y="212">✕ 元にできる設定が0件 → 選べない</text>
+    </g>
+    <g class="hit" data-key="confirm" tabindex="0" role="button" aria-label="コピーとして残すかの確認">
+      <rect class="screen" x="900" y="56" width="190" height="64" rx="10"/>
+      <rect class="screen-bar" x="980" y="62" width="30" height="3" rx="1.5"/>
+      <text class="t-screen" x="995" y="86" text-anchor="middle">コピーとして残す？</text>
+      <text class="t-sub" x="995" y="106" text-anchor="middle">名前を付けるか、残さないか</text>
+      <text class="err" x="900" y="140">✕ 名前が空だと残せない</text>
+    </g>
+    <g class="hit" data-key="back" tabindex="0" role="button" aria-label="戻り先（管理者メニュー／ホーム画面）">
+      <rect class="screen" x="1180" y="56" width="200" height="64" rx="10"/>
+      <rect class="screen-bar" x="1265" y="62" width="30" height="3" rx="1.5"/>
+      <text class="t-screen" x="1280" y="86" text-anchor="middle">元の画面に戻る</text>
+      <text class="t-sub" x="1280" y="106" text-anchor="middle">管理者メニュー／ホーム画面</text>
+    </g>
+
+    <!-- lane B: steps -->
+    <g class="hit" data-key="1" tabindex="0" role="button" aria-label="今の設定を読み込む">
+      <rect class="step" x="100" y="280" width="170" height="64" rx="8"/>
+      <text class="t-name" x="185" y="304" text-anchor="middle">① 今の設定を読み込む</text>
+      <text class="t-sub" x="185" y="322" text-anchor="middle">全項目に今の値を入れる</text>
+      <text class="err" x="100" y="372">✕ 空間の一覧が取れない（選ぶときに取り直す）</text>
+    </g>
+    <g class="hit" data-key="2" tabindex="0" role="button" aria-label="入力を点検する">
+      <rect class="step" x="480" y="280" width="160" height="64" rx="8"/>
+      <text class="t-name" x="560" y="304" text-anchor="middle">② 入力を点検する</text>
+      <text class="t-sub" x="560" y="322" text-anchor="middle">出ている項目だけ見る</text>
+      <text class="err" x="480" y="372">✕ 必須が空・未選択</text>
+      <text class="err" x="480" y="388">✕ 数や文字数が範囲外</text>
+      <text class="err" x="480" y="404">✕ 顔なしで予約作成をON</text>
+    </g>
+    <g class="hit" data-key="3" tabindex="0" role="button" aria-label="つなぎっぱなしをすすめるか">
+      <polygon class="step-diamond" points="760,270 840,312 760,354 680,312"/>
+      <text class="t-name" x="760" y="307" text-anchor="middle">③ つなぎっぱなしを</text>
+      <text class="t-name" x="760" y="323" text-anchor="middle">すすめる？</text>
+      <text class="t-sub" x="660" y="404">出ない条件：すでに有効／機器が2台／別の型の機器</text>
+    </g>
+    <g class="hit" data-key="4" tabindex="0" role="button" aria-label="設定を保存する">
+      <rect class="step" x="880" y="280" width="160" height="64" rx="8"/>
+      <text class="t-name" x="960" y="304" text-anchor="middle">④ 設定を保存する</text>
+      <text class="t-sub" x="960" y="322" text-anchor="middle">押している間は操作できない</text>
+      <text class="err" x="880" y="372">✕ 保存に失敗した</text>
+    </g>
+    <g class="hit" data-key="5" tabindex="0" role="button" aria-label="コピーとして登録する">
+      <rect class="step" x="1100" y="280" width="160" height="64" rx="8"/>
+      <text class="t-name" x="1180" y="304" text-anchor="middle">⑤ コピーを登録する</text>
+      <text class="t-sub" x="1180" y="322" text-anchor="middle">ほかの端末から使える</text>
+      <text class="err" x="1100" y="372">✕ 登録に失敗した</text>
+    </g>
+
+    <!-- lane C: saved things -->
+    <g class="hit" data-key="A" tabindex="0" role="button" aria-label="残る 保存した設定">
+      <rect class="save-box" x="880" y="516" width="200" height="40" rx="8"/>
+      <text class="t-save" x="980" y="540" text-anchor="middle">残る：保存した設定</text>
+      <text class="t-save-note" x="980" y="576" text-anchor="middle">中断・キャンセル → 保存済みの値に戻る</text>
+      <text class="t-sub" x="980" y="592" text-anchor="middle">変更はホーム画面・カメラ認証画面に効く</text>
+    </g>
+  </svg>
+  </div>
+  <figcaption>緑の線が「うまくいく道」。赤の ✕ は「ここで止まると保存できない」。青の点線は「タブレットに残る → 途中で止めても戻ってこられる場所」。</figcaption>
+  <div class="legend">
+    <span><i class="sw flow"></i>うまくいく道</span>
+    <span><i class="sw err"></i>失敗する場所とその理由</span>
+    <span><i class="sw save"></i>タブレットに残る（中断の戻り先）</span>
+  </div>
+</figure>
+</section>
+
+
+<section class="index">
+  <h2>テストケースは、図のどこの話？</h2>
+  <p class="hint">カードをクリックすると図の該当箇所が光ります。図の箱をクリックすると、その箱に関係するカードだけが残ります。● 緑＝うまくいく確認、● 赤＝うまくいかないときの確認。</p>
+
+  <div class="group">
+    <h3>ルール① 変えて保存する</h3>
+    <div class="cards">
+      <div class="card" data-keys="set,2,4"><div class="ttl"><i class="dot ok"></i>項目を変えて保存できる</div><div class="chips"></div></div>
+      <div class="card" data-keys="set,4"><div class="ttl"><i class="dot ok"></i>何も変えずに保存しても保存される</div><div class="chips"></div></div>
+      <div class="card" data-keys="4"><div class="ttl"><i class="dot ok"></i>保存中は画面を操作できない</div><div class="chips"></div></div>
+      <div class="card" data-keys="4"><div class="ttl"><i class="dot ok"></i>続けて押しても保存は1回だけ</div><div class="chips"></div></div>
+      <div class="card" data-keys="4"><div class="ttl"><i class="dot ng"></i>保存に失敗する → 何で失敗したかが分かる案内が出て、その場に留まる</div><div class="chips"></div></div>
+    </div>
+  </div>
+
+  <div class="group">
+    <h3>ルール② 保存したあとの効き方</h3>
+    <div class="cards">
+      <div class="card" data-keys="4,A"><div class="ttl"><i class="dot ok"></i>変えた内容がホーム画面などに出る</div><div class="chips"></div></div>
+      <div class="card" data-keys="4,back"><div class="ttl"><i class="dot ok"></i>どこから開いたかで戻り先が変わる（管理者メニュー／ホーム画面）</div><div class="chips"></div></div>
+    </div>
+  </div>
+
+  <div class="group">
+    <h3>ルール③ 開いたときの見え方</h3>
+    <div class="cards">
+      <div class="card" data-keys="1,set,A"><div class="ttl"><i class="dot ok"></i>今までの値が全部入って表示される</div><div class="chips"></div></div>
+      <div class="card" data-keys="1,set"><div class="ttl"><i class="dot ok"></i>親がONなら、ぶら下がる項目も開いて出る</div><div class="chips"></div></div>
+      <div class="card" data-keys="set"><div class="ttl"><i class="dot ok"></i>予約ならではの項目（今すぐ入室・予約情報の表示 ほか）が出る</div><div class="chips"></div></div>
+      <div class="card" data-keys="set"><div class="ttl"><i class="dot ok"></i>顔が使えない端末 → 顔のまとまりは残り、中身だけ出ない（理由つき）</div><div class="chips"></div></div>
+      <div class="card" data-keys="set"><div class="ttl"><i class="dot ng"></i>顔が使えない端末 → 顔の認証を選べない</div><div class="chips"></div></div>
+      <div class="card" data-keys="set,menu"><div class="ttl"><i class="dot ok"></i>名前か空間が空だと、やめる操作が出ない</div><div class="chips"></div></div>
+    </div>
+  </div>
+
+  <div class="group">
+    <h3>ルール④ 使う空間を選ぶ</h3>
+    <div class="cards">
+      <div class="card" data-keys="set,1"><div class="ttl"><i class="dot ok"></i>予約の設定がある空間だけ選べる</div><div class="chips"></div></div>
+      <div class="card" data-keys="set,1"><div class="ttl"><i class="dot ng"></i>選べる空間が0件 → 「選択可能な空間がありません」</div><div class="chips"></div></div>
+      <div class="card" data-keys="1"><div class="ttl"><i class="dot ok"></i>一覧が取れていない → 空間を選ぶときに取り直す</div><div class="chips"></div></div>
+      <div class="card" data-keys="1"><div class="ttl"><i class="dot ok"></i>遠くから取れない → 手元に残っている一覧を出す</div><div class="chips"></div></div>
+      <div class="card" data-keys="1"><div class="ttl"><i class="dot ng"></i>手元にも残っていない → 「時間をおいて再度試してください」</div><div class="chips"></div></div>
+    </div>
+  </div>
+
+  <div class="group">
+    <h3>ルール⑤ 顔がないとONにできない機能</h3>
+    <div class="cards">
+      <div class="card" data-keys="set"><div class="ttl"><i class="dot ok"></i>顔が入っていれば予約作成をONにできる</div><div class="chips"></div></div>
+      <div class="card" data-keys="set"><div class="ttl"><i class="dot ng"></i>顔が使えない組織 → そもそも選べない</div><div class="chips"></div></div>
+      <div class="card" data-keys="set"><div class="ttl"><i class="dot ng"></i>QRだけでONにする → その場で知らせが出る</div><div class="chips"></div></div>
+      <div class="card" data-keys="set,2"><div class="ttl"><i class="dot ng"></i>直さずに保存 → 保存できない</div><div class="chips"></div></div>
+      <div class="card" data-keys="set,2,4"><div class="ttl"><i class="dot ok"></i>その場の案内から顔を足す → 直って保存できる</div><div class="chips"></div></div>
+    </div>
+  </div>
+
+  <div class="group">
+    <h3>ルール⑥ 顔を外したときの巻き添え</h3>
+    <div class="cards">
+      <div class="card" data-keys="set"><div class="ttl"><i class="dot ok"></i>顔を外そうとすると、消える項目を教えてくれる</div><div class="chips"></div></div>
+      <div class="card" data-keys="set"><div class="ttl"><i class="dot ok"></i>確認して外す → 関係する項目もまとめてOFF</div><div class="chips"></div></div>
+      <div class="card" data-keys="set"><div class="ttl"><i class="dot ok"></i>やめる → 顔もほかの項目もそのまま</div><div class="chips"></div></div>
+      <div class="card" data-keys="set"><div class="ttl"><i class="dot ok"></i>巻き添えが無いときは確認なしで外せる</div><div class="chips"></div></div>
+    </div>
+  </div>
+
+  <div class="group">
+    <h3>ルール⑦ 入力の不備の知らせ方</h3>
+    <div class="cards">
+      <div class="card" data-keys="set,2"><div class="ttl"><i class="dot ng"></i>不備の数で知らせ方が変わる（1件／2件／3件／4件）</div><div class="chips"></div></div>
+      <div class="card" data-keys="set,2"><div class="ttl"><i class="dot ng"></i>どのまとまりに不備があるか数で分かる</div><div class="chips"></div></div>
+      <div class="card" data-keys="set,2,4"><div class="ttl"><i class="dot ok"></i>直してもう一度保存 → 保存できる</div><div class="chips"></div></div>
+      <div class="card" data-keys="set,2,4"><div class="ttl"><i class="dot ok"></i>隠した項目のうち、おかしな値は既定の値に戻して保存される</div><div class="chips"></div></div>
+    </div>
+  </div>
+
+  <div class="group">
+    <h3>ルール⑧ やめる</h3>
+    <div class="cards">
+      <div class="card" data-keys="set,menu,A"><div class="ttl"><i class="dot ok"></i>変えたあとにやめる → 確認なしで元に戻る</div><div class="chips"></div></div>
+      <div class="card" data-keys="set,menu"><div class="ttl"><i class="dot ok"></i>何も変えずにやめる → 元の画面に戻る</div><div class="chips"></div></div>
+      <div class="card" data-keys="set,1,A"><div class="ttl"><i class="dot ok"></i>やめたあとに開き直す → 前の値のまま</div><div class="chips"></div></div>
+    </div>
+  </div>
+
+  <div class="group">
+    <h3>ルール⑨ コピーとして残す</h3>
+    <div class="cards">
+      <div class="card" data-keys="confirm,5,back"><div class="ttl"><i class="dot ok"></i>コピー設定をONにして名前を入れて保存 → 設定といっしょに残る</div><div class="chips"></div></div>
+      <div class="card" data-keys="confirm,back"><div class="ttl"><i class="dot ok"></i>コピー設定をOFFのまま保存 → 残らない</div><div class="chips"></div></div>
+      <div class="card" data-keys="confirm"><div class="ttl"><i class="dot ng"></i>コピー設定ONで名前が空 → 保存できない</div><div class="chips"></div></div>
+      <div class="card" data-keys="5"><div class="ttl"><i class="dot ok"></i>※残すときの細かい決まり（失敗したときの扱いなど）は別チケットで決める</div><div class="chips"></div></div>
+    </div>
+  </div>
+
+  <div class="group">
+    <h3>ルール⑩ つなぎっぱなしのおすすめ</h3>
+    <div class="cards">
+      <div class="card" data-keys="3,4"><div class="ttl"><i class="dot ok"></i>すすめに乗る → つなぎっぱなしが有効になって保存</div><div class="chips"></div></div>
+      <div class="card" data-keys="3,4"><div class="ttl"><i class="dot ok"></i>そのまま保存 → 無効のまま保存</div><div class="chips"></div></div>
+      <div class="card" data-keys="3,4"><div class="ttl"><i class="dot ok"></i>条件を満たさないとおすすめは出ない</div><div class="chips"></div></div>
+    </div>
+  </div>
+
+  <div class="group">
+    <h3>ルール⑪ ほかの設定を持ってくる</h3>
+    <div class="cards">
+      <div class="card" data-keys="set,copy"><div class="ttl"><i class="dot ok"></i>ひな形／別の端末の設定で中身を入れ替える</div><div class="chips"></div></div>
+      <div class="card" data-keys="set,copy"><div class="ttl"><i class="dot ok"></i>確認でやめる → 今の入力はそのまま</div><div class="chips"></div></div>
+      <div class="card" data-keys="set,copy"><div class="ttl"><i class="dot ok"></i>入れ替えても名前と空間はそのまま</div><div class="chips"></div></div>
+      <div class="card" data-keys="copy"><div class="ttl"><i class="dot ng"></i>元にできる設定が0件 → 選べない</div><div class="chips"></div></div>
+      <div class="card" data-keys="copy"><div class="ttl"><i class="dot ok"></i>元にする設定の一覧（並び・検索・絞り込み・削除）は「予約認証モードで初期設定できる」で見る</div><div class="chips"></div></div>
+    </div>
+  </div>
+
+  <div class="group">
+    <h3>ルール⑫ 空間を変えたときの巻き添え</h3>
+    <div class="cards">
+      <div class="card" data-keys="set"><div class="ttl"><i class="dot ok"></i>空間を変える → 開ける機器の選択が外れる</div><div class="chips"></div></div>
+      <div class="card" data-keys="set"><div class="ttl"><i class="dot ok"></i>つなぎっぱなしの対象からも外れる</div><div class="chips"></div></div>
+      <div class="card" data-keys="set"><div class="ttl"><i class="dot ok"></i>同じ空間を選び直しても外れない</div><div class="chips"></div></div>
+      <div class="card" data-keys="set"><div class="ttl"><i class="dot ok"></i>変えたあとは、その空間の機器だけ出る</div><div class="chips"></div></div>
+    </div>
+  </div>
+
+  <div class="group">
+    <h3>ルール⑬ 各項目を入れ替える</h3>
+    <div class="cards">
+      <div class="card" data-keys="set"><div class="ttl"><i class="dot ok"></i>親をONにすると、ぶら下がる項目が出る</div><div class="chips"></div></div>
+      <div class="card" data-keys="set"><div class="ttl"><i class="dot ok"></i>親をOFFにすると隠れる</div><div class="chips"></div></div>
+      <div class="card" data-keys="set,4"><div class="ttl"><i class="dot ok"></i>隠れた項目に入れた値はそのまま残る</div><div class="chips"></div></div>
+      <div class="card" data-keys="set"><div class="ttl"><i class="dot ok"></i>使い方のタイプで2台目の機器が出る／出ない</div><div class="chips"></div></div>
+      <div class="card" data-keys="set"><div class="ttl"><i class="dot ok"></i>カスタムのときだけ2段階認証の機器が出る</div><div class="chips"></div></div>
+      <div class="card" data-keys="set"><div class="ttl"><i class="dot ok"></i>eX-SGアダプタが登録されている組織だけ、その選択が出る</div><div class="chips"></div></div>
+      <div class="card" data-keys="set,4"><div class="ttl"><i class="dot ok"></i>単独の切り替えを変えて保存できる</div><div class="chips"></div></div>
+      <div class="card" data-keys="set,4"><div class="ttl"><i class="dot ok"></i>QRだけ／顔だけ／両方 に変えて保存できる</div><div class="chips"></div></div>
+      <div class="card" data-keys="set,2"><div class="ttl"><i class="dot ng"></i>認証のしかたを全部外す → 保存できない</div><div class="chips"></div></div>
+      <div class="card" data-keys="set,4"><div class="ttl"><i class="dot ok"></i>できることを1つずつ切り替えて保存できる</div><div class="chips"></div></div>
+      <div class="card" data-keys="set,4"><div class="ttl"><i class="dot ok"></i>機器・音・時間帯を選んで保存できる</div><div class="chips"></div></div>
+      <div class="card" data-keys="set,4"><div class="ttl"><i class="dot ok"></i>同じ機器を2つ選ぶと1台にまとまる</div><div class="chips"></div></div>
+      <div class="card" data-keys="set,4"><div class="ttl"><i class="dot ok"></i>つなぎっぱなしの機器を1つも選ばない → すべての機器が対象になる</div><div class="chips"></div></div>
+      <div class="card" data-keys="set,2"><div class="ttl"><i class="dot ng"></i>開けると決めたのに機器が空 → 保存できない</div><div class="chips"></div></div>
+    </div>
+  </div>
+
+  <div class="group">
+    <h3>ルール⑭ 数と文字数の決まり</h3>
+    <div class="cards">
+      <div class="card" data-keys="set,2,4"><div class="ttl"><i class="dot ok"></i>いちばん小さい値ちょうど → 保存できる</div><div class="chips"></div></div>
+      <div class="card" data-keys="set,2"><div class="ttl"><i class="dot ng"></i>0・マイナス・空 → 項目ごとの言葉で止まる</div><div class="chips"></div></div>
+      <div class="card" data-keys="set,2,4"><div class="ttl"><i class="dot ok"></i>決められた範囲の端の値 → 保存できる</div><div class="chips"></div></div>
+      <div class="card" data-keys="set,2"><div class="ttl"><i class="dot ng"></i>範囲から外れた値 → 保存できない</div><div class="chips"></div></div>
+      <div class="card" data-keys="set,2,4"><div class="ttl"><i class="dot ok"></i>文字数が上限以内 → 保存できる</div><div class="chips"></div></div>
+      <div class="card" data-keys="set,2"><div class="ttl"><i class="dot ng"></i>文字数が上限を超える → 保存できない</div><div class="chips"></div></div>
+      <div class="card" data-keys="set,4"><div class="ttl"><i class="dot ok"></i>合いことばに触らなければ変わらない</div><div class="chips"></div></div>
+      <div class="card" data-keys="set,4"><div class="ttl"><i class="dot ok"></i>合いことばを入れ替えて保存できる</div><div class="chips"></div></div>
+      <div class="card" data-keys="set,2"><div class="ttl"><i class="dot ng"></i>合いことばと確認用が違う・空 → 保存できない</div><div class="chips"></div></div>
+      <div class="card" data-keys="set,2"><div class="ttl"><i class="dot ng"></i>名前を空にする → 保存できない</div><div class="chips"></div></div>
+    </div>
+  </div>
+
+  <div class="group">
+    <h3>ルール⑮ 途中で止めたとき</h3>
+    <div class="cards">
+      <div class="card" data-keys="set,A"><div class="ttl"><i class="dot ng"></i>保存せずに止める → 入れかけは残らない</div><div class="chips"></div></div>
+      <div class="card" data-keys="confirm,A"><div class="ttl"><i class="dot ng"></i>残すかの確認で止める → 保存した分は消えない</div><div class="chips"></div></div>
+    </div>
+  </div>
+
+  <div class="group">
+    <h3>ルール⑯ 使えない時間帯を足すとき</h3>
+    <div class="cards">
+      <div class="card" data-keys="set,A"><div class="ttl"><i class="dot ok"></i>開いたときの初めの値のまま → そのまま足せる</div><div class="chips"></div></div>
+      <div class="card" data-keys="set,A"><div class="ttl"><i class="dot ng"></i>始まりを今より前にする → 足すボタンが押せなくなる</div><div class="chips"></div></div>
+      <div class="card" data-keys="set,A"><div class="ttl"><i class="dot ng"></i>終わりを始まりと同じか前にする → 足すボタンが押せなくなる</div><div class="chips"></div></div>
+      <div class="card" data-keys="set,A"><div class="ttl"><i class="dot ng"></i>足す画面を開いたまま始まりの時刻を過ぎる → 押せない状態に変わる</div><div class="chips"></div></div>
+      <div class="card" data-keys="set,A"><div class="ttl"><i class="dot ok"></i>すでにある時間帯と重なっても → 止められずに足せる</div><div class="chips"></div></div>
+      <div class="card" data-keys="set,A"><div class="ttl"><i class="dot ok"></i>一覧は始まりの新しい順。終わった分も残っていて消せる</div><div class="chips"></div></div>
+      <div class="card" data-keys="set,A"><div class="ttl"><i class="dot ok"></i>足したあと取り消す → 足した分は消える</div><div class="chips"></div></div>
+      <div class="card" data-keys="set,A"><div class="ttl"><i class="dot ok"></i>足したあと保存 → 設定の画面に件数が出る（端末に入るのは設定の保存から）</div><div class="chips"></div></div>
+    </div>
+  </div>
+
+  <div class="group">
+    <h3>通し（実機で最後まで）</h3>
+    <div class="cards">
+      <div class="card" data-keys="menu,set,2,3,4,confirm,back,A"><div class="ttl"><i class="dot ok"></i>変えて保存 → ホーム画面に効いている</div><div class="chips"></div></div>
+      <div class="card" data-keys="menu,set,2,3,4,confirm,back,A"><div class="ttl"><i class="dot ok"></i>顔を足して保存 → 認証の画面で顔が使える</div><div class="chips"></div></div>
+      <div class="card" data-keys="menu,set,2,3,4,confirm,5,back"><div class="ttl"><i class="dot ok"></i>変えて保存 → 名前を付けてコピーを残す</div><div class="chips"></div></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div style="display:grid;gap:10px">
+  <h2>画面に出る言葉で、止まった場所がわかる</h2>
+  <div class="tbl-wrap">
+  <table>
+    <tr><th>画面に出る言葉</th><th>止まった場所</th></tr>
+    <tr><td class="msg">別の設定を変更する必要があります</td><td>設定の画面（ONにした瞬間、同じまとまりの中に出る）</td></tr>
+    <tr><td class="msg">「タブレットからの機能制御」&gt;「予約作成（今すぐ入室）」が不適切です</td><td>② 入力を点検する</td></tr>
+    <tr><td class="msg">「タブレットからの機能制御」&gt;「予約削除」が不適切です</td><td>② 入力を点検する</td></tr>
+    <tr><td class="msg">予約認証の認証方法を選択してください</td><td>② 入力を点検する</td></tr>
+    <tr><td class="msg">選択可能な空間がありません</td><td>① 今の設定を読み込む（空間を選ぶとき・0件）</td></tr>
+    <tr><td class="msg">時間をおいて再度試してください</td><td>① 今の設定を読み込む（空間の一覧が取れず、手元にも残っていないとき）</td></tr>
+    <tr><td class="msg">タブレット名を入力してください</td><td>② 入力を点検する</td></tr>
+    <tr><td class="msg">パスワードが一致しません</td><td>② 入力を点検する</td></tr>
+    <tr><td class="msg">タブレットでのカギの解錠をするかを選択してください</td><td>② 入力を点検する</td></tr>
+    <tr><td class="msg">自動キャンセル時間は1以上の値を設定してください</td><td>② 入力を点検する</td></tr>
+    <tr><td class="msg">自動キャンセル前通知は1以上の値を設定してください</td><td>② 入力を点検する</td></tr>
+    <tr><td class="msg">自動延長タイミングは1以上の値を設定してください</td><td>② 入力を点検する</td></tr>
+    <tr><td class="msg">延長時間は1以上の値を設定してください</td><td>② 入力を点検する</td></tr>
+    <tr><td class="msg">終了前リマインダーの時間指定は1以上の値を設定してください</td><td>② 入力を点検する</td></tr>
+    <tr><td class="msg">終了前リマインダーの回数は1以上の値を指定してください</td><td>② 入力を点検する</td></tr>
+    <tr><td class="msg">アイドリング開始までの時間は1以上の値を設定してください</td><td>② 入力を点検する</td></tr>
+    <tr><td class="msg">認証必要時間は0以上の値を設定してください</td><td>② 入力を点検する</td></tr>
+    <tr><td class="msg">認証成功類似度は0.7〜1の間の値を設定してください</td><td>② 入力を点検する（顔が使える組織のみ）</td></tr>
+    <tr><td class="msg">利用時間外メッセージは100文字以内で入力してください</td><td>② 入力を点検する</td></tr>
+    <tr><td class="msg">不正な入力値が存在します。入力値を修正してから再度保存してください。</td><td>② 入力を点検する（不備が複数のとき。3件まで並び、超えると「他N件」）</td></tr>
+    <tr><td class="msg">保存に失敗した要因が分かる案内（文言は別チケットで確定）</td><td>④ 設定を保存する</td></tr>
+    <tr><td class="msg">タブレット情報の保存に失敗しました</td><td>⑤ コピーを登録する</td></tr>
+  </table>
+  </div>
+  </div>
+</section>
+
+
+</div>
+
+<script>
+(function () {
+  var LABEL = {
+    menu: "管理者メニュー", set: "設定の画面", copy: "ほかの設定を持ってくる",
+    confirm: "コピーとして残す？", back: "元の画面に戻る",
+    "1": "① 今の設定を読み込む", "2": "② 入力を点検する",
+    "3": "③ つなぎっぱなしをすすめる？", "4": "④ 設定を保存する", "5": "⑤ コピーを登録する",
+    A: "残る：保存した設定"
+  };
+  var root = document.documentElement;
+  var hits = Array.prototype.slice.call(document.querySelectorAll(".hit"));
+  var cards = Array.prototype.slice.call(document.querySelectorAll(".card"));
+  var status = document.getElementById("status");
+
+  cards.forEach(function (c) {
+    var keys = c.getAttribute("data-keys").split(",");
+    var box = c.querySelector(".chips");
+    keys.forEach(function (k) {
+      var s = document.createElement("span");
+      s.className = "chip"; s.setAttribute("data-k", k); s.textContent = LABEL[k] || k;
+      box.appendChild(s);
+    });
+    c.setAttribute("tabindex", "0");
+    c.addEventListener("click", function () { selectCard(c, keys); });
+    c.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectCard(c, keys); } });
+  });
+
+  hits.forEach(function (h) {
+    var k = h.getAttribute("data-key");
+    h.addEventListener("click", function () { selectKey(k); });
+    h.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectKey(k); } });
+  });
+
+  function clear() {
+    root.classList.remove("has-sel");
+    hits.forEach(function (h) { h.classList.remove("active"); });
+    cards.forEach(function (c) { c.classList.remove("match"); });
+    status.textContent = "箱をクリックすると、その場所に関係するテストだけが残ります";
+  }
+  var lastKey = null, lastCard = null;
+  function selectKey(k) {
+    if (lastKey === k && !lastCard) { clear(); lastKey = null; return; }
+    clear(); lastKey = k; lastCard = null;
+    root.classList.add("has-sel");
+    var n = 0;
+    hits.forEach(function (h) { if (h.getAttribute("data-key") === k) h.classList.add("active"); });
+    cards.forEach(function (c) {
+      if (c.getAttribute("data-keys").split(",").indexOf(k) >= 0) { c.classList.add("match"); n++; }
+    });
+    status.textContent = "「" + (LABEL[k] || k) + "」に関係するテスト：" + n + " 件";
+  }
+  function selectCard(c, keys) {
+    if (lastCard === c) { clear(); lastCard = null; lastKey = null; return; }
+    clear(); lastCard = c; lastKey = null;
+    root.classList.add("has-sel");
+    c.classList.add("match");
+    hits.forEach(function (h) { if (keys.indexOf(h.getAttribute("data-key")) >= 0) h.classList.add("active"); });
+    status.textContent = "このテストが通る場所：" + keys.map(function (k) { return LABEL[k] || k; }).join(" → ");
+    var fig = document.querySelector("figure");
+    if (fig && fig.getBoundingClientRect().top < 0) fig.scrollIntoView({ block: "start" });
+  }
+  document.getElementById("clearBtn").addEventListener("click", function () { clear(); lastKey = null; lastCard = null; });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") { clear(); lastKey = null; lastCard = null; } });
+
+})();
+</script>
+</body>
+</html>
