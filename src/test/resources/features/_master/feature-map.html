@@ -1180,6 +1180,54 @@ td.path code { background: none; padding: 0; font-size: 11.5px; white-space: nor
       <td>①②は <code>ReservationCameraAuthenticationViewModel.refreshIdlingTimer()</code>（<code>:525-551</code>）が1つの無操作タイマーとして抱えており、ダイアログのボタン（「トップページに戻る」<code>:533-536</code>／「認証を続ける」<code>:538-540</code>）もその一部。台帳 #43 の「戻るボタン＝⑪」は<b>認証待ちのときだけ出る別の導線</b>（<code>:521-523</code>）で、事象が異なる。③は <code>MainMenuView.swift:139 / :163 / :177</code> の <code>IdlingTimerModifier</code>（60秒）で、画面・秒数・タイムアウト後の挙動（ページ更新／画面を閉じる）がいずれも異なるため各チケットで見る（予約延長・予約作成・⑪の顔認証の準備ページ）。④は <code>terminate()</code> で <code>isIdleTimerDisabled = false</code> に戻すが、戻り先のホームが <code>MainMenuViewModel:228</code> で再び無効化するため<b>実行の有無で画面の挙動が変わらない</b>。⑤は <code>.onDisappear</code>（<code>ReservationCameraAuthenticationView.swift:166</code>）から画面を離れる理由を問わず走るので⑮固有ではなく、カメラが止まったこと自体もアプリの画面では判定できない（OSのカメラ使用中インジケータに依存するため対象外）。<b>タイマーが停止したことは「ホームへ戻った後、ホーム画面にタイムアウトのダイアログが出ない」という観測可能な形で見る</b>（止め忘れればホームの上にダイアログが出るため失敗が目に見える）。<b>品質判定基準</b>：⑮は担保先なし。消費電力・発熱は非機能テストの別計画（CLAUDE.md のスコープ外規定）であり、チケットの責務配分の問題ではない。</td>
       <td class="no">2026-12-01</td>
     </tr>
+    <tr>
+      <td class="no">68</td>
+      <td class="nm">なりすましを検知したときの見せ方を⑰⑭のどちらで見るか</td>
+      <td>⑰ ⑭ ⑤</td>
+      <td><span class="pill p-done">⑰（検知したときの案内と、そのまま認証を続ける扱いまで⑰が持つ。⑭の失敗の表示には合流しない）</span></td>
+      <td>参照元では、なりすましの検知（<code>spoofing</code>・<code>invalidInteraction</code>・<code>timeOutInteraction</code>）は認証の失敗（<code>.failed</code>）には入らず、<b>画面下部の帯状の案内が約2秒出るだけで認証待ち／指示の段階が続く</b>（<code>CameraAuthenticationable.swift:602-607</code>、<code>CameraAuthenticationMessageSnackBar.swift:49</code>）。文言3種（<code>Lang.swift:1713-1724</code>）もいずれも「もう一度…やりなおしてください」と<b>継続を促す内容</b>で、⑭ルール①の文言体系（通信エラー／通信エラー以外＋コード。台帳 #66）には当てはまらない。⑤でも同じ論点が「なりすましを検知してもダイアログは閉じず認識を継続する」で決着済み（<code>AdminMenu/rules.md:51</code>）。<b>⑰の受け入れ条件③との差分</b>：条件③は「写真・動画等は通過せず失敗(RSV-23)に委譲される」と書かれているが、上記のとおり⑭へは委譲しない。チケット本文はコメントで補う前提で、<b>⑰の赤カードとして残す</b>。</td>
+      <td class="no">2026-12-02</td>
+    </tr>
+    <tr>
+      <td class="no">69</td>
+      <td class="nm">なりすまし防止期間（期間外は判定が行われない）をどこで見るか</td>
+      <td>⑰ ④</td>
+      <td><span class="pill p-done">期間の内外で判定が走るかどうかの振る舞い＝⑰ ／ 設定画面での表示・入力の検証＝④（変更なし）</span></td>
+      <td>なりすまし防止が効くかどうかは<b>設定の有効・無効と期間の両方</b>で決まる（<code>FaceAuthentication.swift:137-142</code> <code>isAntiSpoofingEnabled</code> ＝ 有効 かつ 現在時刻が期間内）。期間外は方式の振り分けに入らず、判定なしで照合へ進む（<code>CameraAuthenticationable.swift:311-319</code>）。設定画面側の表示・入力は④で担保済み（<code>ReservationAuthSettings/rules.md</code>）。</td>
+      <td class="no">2026-12-02</td>
+    </tr>
+    <tr>
+      <td class="no">70</td>
+      <td class="nm">認証必要時間（同じ顔を一定時間続けて映す必要があるか）を⑪⑰のどちらで見るか</td>
+      <td>⑪ ⑰ ④</td>
+      <td><span class="pill p-done">⑪（なりすまし防止の範囲ではない）。設定画面での表示・入力の検証＝④（変更なし）</span></td>
+      <td>当初は⑪の対象外表（<code>FaceAuth/rules.md:29</code>）で⑰へ移管していたが、確認の結果<b>なりすまし防止とは独立した振る舞い</b>と判明したため⑪へ戻す。①足止めは <code>getFaceFeatureInfo</code>（<code>FaceExtractService.swift:633-668</code>）にあり、<b>なりすまし防止が無効でも効く</b>（無効時の経路 <code>extract()</code> も <code>:183</code> で同じ関数を通る。2Dパッシブ <code>:259</code>・2Dインタラクション <code>:380</code> も同様で、3経路すべてが通る）。②設定画面の説明文も<b>「指定した秒数、認証対象が静止した場合にのみ認証します。列の流れや通過速度をコントロールできます。」</b>（<code>SettingView.swift:2358-2370</code>）で、目的は<b>通行の流量制御</b>でありなりすまし対策ではない。③振る舞いの実体は「顔が一致してから照会中へ進むまでのゲート」で、<b>⑪ルール②（一致したら照会中へ進む）の直接の例外</b>にあたる。既定値は 0 ＝遅延なし（<code>FaceAuthentication.swift:16</code>）のため、既定の運用では差が出ない。<b>⑪への申し送り</b>：⑪の対象外表から本項目を外し、ルールを1本追加する（別人を映すと計測がやり直しになる点を含む）。⑰では扱わない。</td>
+      <td class="no">2026-12-02</td>
+    </tr>
+    <tr>
+      <td class="no">71</td>
+      <td class="nm">なりすまし防止の方式の自動切り替え（3D↔2D）を⑰で見るか</td>
+      <td>⑰ ⑤ ④</td>
+      <td><span class="pill p-done">対象外（Android版では発生しない）。⑰の受け入れ条件④に対応する検証は行わない</span></td>
+      <td>切り替えの起点が<b>3D方式で判定しているときに限られる</b>ため（<code>CheckSwitchAntiSpoofingModeHandler.swift:25-28</code> の <code>guard currentAntiSpoofingDetectMethod == .threeD</code>）、深度判定を持たない Android版では到達しない（⑤ <code>AdminMenu/rules.md:34</code>、台帳 #41）。設定項目「判定方法の自動切り替え」も表示条件が <code>== .threeD</code> のため画面に出ない（<code>SettingView.swift:2276-2283</code>）。ハイセキュリティは常に2Dインタラクション、スムーズは常に2Dパッシブになる（<code>FaceAuthentication.swift:212-222</code>）。<b>⑰の赤カード</b>：チケットの受け入れ条件④（3DはTrueDepthを要件とし、非対応端末での方式切替が定義される）および Gherkin 案の「&lt;リファインメントで確定&gt;」は、Android版では検証対象が存在しない旨を本文へ反映する。</td>
+      <td class="no">2026-12-02</td>
+    </tr>
+    <tr>
+      <td class="no">72</td>
+      <td class="nm">なりすまし防止が有効なときの映り方の案内の出方を⑰⑪のどちらで見るか</td>
+      <td>⑰ ⑪</td>
+      <td><span class="pill p-done">案内が出るか出ないかの差＝⑰（1本のルールに集約） ／ 案内の文言そのもの・9種の出し分け＝⑪（⑰では再掲しない）</span></td>
+      <td>2Dインタラクションの<b>指示の段階では顔が動く前提のため位置・角度を判定しない</b>（<code>FaceExtractService.swift:375-378</code> <code>if !isWaitInteraction</code>）。一方、指示に入る前の検出段階と2Dパッシブでは従来どおり判定が走る（<code>:256-257</code>）。文言と9種の条件は⑪のルール③で担保済みのため、⑰では<b>「なりすまし防止が有効なときにも映り方の案内が出るか」</b>という観測だけを1本のルールとして持つ（文言の二重管理を避ける。台帳 #51 と同じ方針）。</td>
+      <td class="no">2026-12-02</td>
+    </tr>
+    <tr>
+      <td class="no">73</td>
+      <td class="nm">PE-01（E2E応答時間）の計測を、なりすまし防止が有効な端末で行ってよいか</td>
+      <td>⑪ ⑰</td>
+      <td><span class="pill p-done">⑪の観点の要素に「なりすまし防止が無効（または防止期間外）の端末で計測する」条件を添える。⑰は PE-01 の担保先に追加しない</span></td>
+      <td>区間の定義は台帳 #47（利用者のボタン押下→操作ごとの画面への到達）のまま。2Dインタラクションが有効だと、区間に<b>利用者がうなずく・目を閉じるといった動作の時間</b>が入り、p95 の統計値が端末やアプリの速さを表さなくなる。台帳 #58（⑬は人の入力時間を区間に含めない）と同じ理由。認証必要時間（台帳 #70）も同様に区間を押し広げるため、既定値 0 のまま計測する。<b>⑪への申し送り</b>：次回更新時に PE-01 の観点の要素へ上記の前提を追記する。</td>
+      <td class="no">2026-12-02</td>
+    </tr>
   </table>
   </div>
 </section>
