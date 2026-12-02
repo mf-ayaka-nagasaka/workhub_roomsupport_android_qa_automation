@@ -291,9 +291,10 @@ td.msg { font-weight: 500; }
   <div class="group">
     <h3>ルール① 失敗の種類ごとに、出る言葉が変わる</h3>
     <div class="cards">
-      <div class="card" data-keys="CAM,1,3,F"><div class="ttl"><i class="dot ng"></i>失敗の種類ごとに違う言葉の失敗の表示になる（顔が未登録／QRが不正／通信／取得の失敗）</div><div class="chips"></div></div>
+      <div class="card" data-keys="CAM,1,3,F"><div class="ttl"><i class="dot ng"></i>失敗の種類ごとに違う言葉の失敗の表示になる（顔の情報のずれ／QRが不正／通信のエラー／通信以外のエラー／取得の失敗）</div><div class="chips"></div></div>
       <div class="card" data-keys="CAM,1,3,F"><div class="ttl"><i class="dot ng"></i>カギの使える時間の外は、始まる前でも終わった後でも同じ「QRコードが不正です」になる</div><div class="chips"></div></div>
-      <div class="card" data-keys="CAM,1,3,F"><div class="ttl"><i class="dot ng"></i>受付用かどうかを調べるのが時間切れになると、もう一度かざすよう促す言葉になる</div><div class="chips"></div></div>
+      <div class="card" data-keys="CAM,1,3,F"><div class="ttl"><i class="dot ng"></i>受付用かどうかを調べるのが時間切れになると、受付の案内にはならず失敗の表示になる</div><div class="chips"></div></div>
+      <div class="card" data-keys="CAM,1,3,F"><div class="ttl"><i class="dot ng"></i>QRの権限を調べるのが通信できないと、受付用かどうかを調べるところまで進まない</div><div class="chips"></div></div>
       <div class="card" data-keys="CAM,1,3,RC"><div class="ttl"><i class="dot ng"></i>受付がまだのゲストには、失敗の表示ではなく専用の受付の案内が出る</div><div class="chips"></div></div>
     </div>
   </div>
@@ -348,18 +349,18 @@ td.msg { font-weight: 500; }
 <section>
   <div style="display:grid;gap:10px">
   <h2>エラーの言葉で、止まった場所がわかる</h2>
+    <p class="hint">QRは <b>①権限を調べる → ②受付用かどうかを調べる → ③どちらでもなければ不正</b> の順に調べ、先で止まったら後ろには進みません。調べるのが失敗したときは <b>通信のエラー</b> と <b>それ以外のエラー</b> で言葉が分かれ、どの段階のどのエラーかは言葉に添えられる<b>コード</b>（<code>AC_</code>＝権限を調べるところ／<code>RECEPTION_</code>＝受付用かどうかを調べるところ）で切り分けます。オフラインのときの言葉は㉛、「組織情報の取得に失敗しました」は常時認証モードだけのため、どちらもこの表には載せていません。</p>
   <div class="tbl-wrap">
   <table>
     <tr><th>画面に出る言葉</th><th>止まった場所</th></tr>
     <tr><td class="msg">照会中です...</td><td>② 演出を待つ（失敗のときは必ず一度は出る）</td></tr>
     <tr><td class="msg">顔情報が未登録です</td><td>① 端末の中の顔の情報と、顔を見る部品の登録がずれているとき</td></tr>
-    <tr><td class="msg">QRコードが不正です</td><td>① この部屋で使えず、受付用でもないQRだったとき</td></tr>
+    <tr><td class="msg">QRコードが不正です</td><td>① 権限が取れず、受付用でもなく、エラーも起きなかったとき（例：ほかの部屋のQR）</td></tr>
     <tr><td class="msg">受付が未完了です／このQRコードを受付端末にかざしてください</td><td>③ 受付が必要（専用の受付の案内。5秒出る）</td></tr>
-    <tr><td class="msg">インターネットに接続されていません。(CODE: ◯◯)</td><td>① 受付用かどうかを調べるのが通信できなかったとき</td></tr>
+    <tr><td class="msg">ネットワークエラーが発生しました（AC_%ERROR_CODE%）</td><td>① QRの権限を調べるのが通信できず、端末の中の控えにも無かったとき（ここで止まり、受付用かどうかは調べない）</td></tr>
+    <tr><td class="msg">ネットワークエラーが発生しました（RECEPTION_%ERROR_CODE%）</td><td>① 受付用かどうかを調べるのが通信できなかったとき。時間切れ（<code>RECEPTION_TIMEOUT</code>）もここに含む</td></tr>
+    <tr><td class="msg">認証できませんでした／再度お試しいただいても失敗する場合は／管理者へご連絡ください（%STAGE%_%ERROR_CODE%）</td><td>① 権限を調べるのが、または受付用かどうかを調べるのが、通信のエラー以外の理由で失敗したとき</td></tr>
     <tr><td class="msg">アカウント情報の取得に失敗しました</td><td>① 人の情報を取り出せなかったとき</td></tr>
-    <tr><td class="msg">組織情報の取得に失敗しました</td><td>① 組織の設定を取り出せなかったとき（つながらない・時間切れのときは出ない）</td></tr>
-    <tr><td class="msg">データ参照に失敗しました</td><td>① 上のどれにも当てはまらない失敗だったとき</td></tr>
-    <tr><td class="msg">もう一度かざすよう促す言葉（文言は確定待ち）</td><td>① 受付用かどうかを調べるのが時間切れ（通信できないときとは分ける。どの入力が時間切れに落ちるかは⑫）</td></tr>
     <tr><td class="msg">QRコードが不正です（カギの使える時間の外のとき）</td><td>① カギの使える時間の外。始まる前でも終わった後でも同じ言葉になるため、画面からは区別できない（言葉の見直しを議題にしている）</td></tr>
     <tr><td class="msg">カメラ再起動中・・・</td><td>⑤ 顔を見る仕組みが動かなくなったとき（照合まで進んでいないので、未登録などの言葉は出ない）</td></tr>
     <tr><td class="msg">申し訳ございません、問題が発生しました／デバイスと接続が切れています／管理者にお問い合わせください</td><td>⑥ ExSGアダプタとつながっていないとき（画面全体がこのお知らせになる。他の解錠する機器は対象外）</td></tr>

@@ -1049,7 +1049,7 @@ td.path code { background: none; padding: 0; font-size: 11.5px; white-space: nor
       <td class="nm">QRコードに起因する認証失敗を、どの失敗の種類に振り分けるかはどこで見るか</td>
       <td>⑫ ⑭</td>
       <td><span class="pill p-done">読み取ったQRの中身と失敗の種類の対応は⑫ ／ 各失敗の表示そのものの見え方・処理中の演出の完了後に切り替わること・認証待ちへの復帰は⑭（台帳 #40）</span></td>
-      <td>振り分けは読み取ったQRの中身で決まり、QRの読み取りと不可分なため（権限の無いQR＝<code>ReservationCameraAuthenticationViewModel.swift:686-690</code>、受付用のQR＝<code>:741-770</code>、不正なQR＝<code>:780-785</code>、通信エラー＝<code>:787-788</code>）。一方、⑭の受け入れ条件①は失敗の種類ごとの表示への遷移を宣言しており、種類を決める入力までは含まないため、表示側は⑭に残す。<b>2026-11-30 追記：エラー文言の正本は⑭のルール①とする。</b>同じ文言が⑫の成果物（<code>QrAuth/scenarios.md</code>）にも実値で入っており二重管理になっているため、文言を変えるときは⑭を直してから⑫へ反映する（⑫側の書き換えは⑫の次回更新時／セルフレビュー R1-1-6）。</td>
+      <td>振り分けは読み取ったQRの中身で決まり、QRの読み取りと不可分なため（権限の無いQR＝<code>ReservationCameraAuthenticationViewModel.swift:686-690</code>、受付用のQR＝<code>:741-770</code>、不正なQR＝<code>:780-785</code>、通信エラー＝<code>:787-788</code>）。一方、⑭の受け入れ条件①は失敗の種類ごとの表示への遷移を宣言しており、種類を決める入力までは含まないため、表示側は⑭に残す。<b>2026-11-30 追記：エラー文言の正本は⑭のルール①とする。</b>同じ文言が⑫の成果物（<code>QrAuth/scenarios.md</code>）にも実値で入っており二重管理になっているため、文言を変えるときは⑭を直してから⑫へ反映する（⑫側の書き換えは⑫の次回更新時／セルフレビュー R1-1-6）。<b>2026-12-02 追記：</b>⑫が持つのは<b>読み取ったQRの中身で決まる振り分け</b>（受付用QRか／どちらでもないか）だけに絞った。<b>照会そのものが失敗したとき（通信エラー・通信エラー以外のエラー・打ち切り）の失敗の種類は⑭ルール①へ移管</b>。理由は、①これらはQRの中身では決まらない（同じQRでも回線やサーバーの状態で変わる）ため上の根拠の前提を満たさないこと、②画面上はいずれも同じ失敗の表示で違いはメッセージだけのため、文言の正本を持つ⑭でないと合否を判定できないこと。⑫からは該当の実例2行・シナリオ2本を削除した（打ち切りは #64 を参照）。</td>
       <td class="no">2026-11-16</td>
     </tr>
     <tr>
@@ -1152,9 +1152,9 @@ td.path code { background: none; padding: 0; font-size: 11.5px; white-space: nor
       <td class="no">64</td>
       <td class="nm">照会の打ち切りの表示と、認証待ちに戻った後の再試行を⑫⑭のどちらで見るか</td>
       <td>⑫ ⑭</td>
-      <td><span class="pill p-done">照会の打ち切り＝⑫ ／ 認証待ちに戻った後の再試行＝⑭（⑫ルール③は二重処理の防止に絞る）</span></td>
-      <td>台帳 #51（振り分け＝⑫／表示＝⑭）の具体化。①<b>照会の打ち切り</b>は「受付用かどうかの照会」の結果そのもので、⑫ルール②の分岐の一部として既にシナリオがある（<code>QrAuth/scenarios.md:95</code>）。文言が未確定である点も⑫の赤カード③で持っている。②<b>認証待ちに戻った後の再試行</b>は⑭の<b>受け入れ条件④「失敗後は waiting へ戻り再試行できる」そのもの</b>のため⑭で見る。⑫ルール③が見るのは「照会の間は読み取らない」＝<b>二重処理の防止</b>で、事象が異なる（同じQRの連続・2人目の割り込み・顔の照会中のQR）。<b>2026-11-30 訂正：</b>当初は文面の重なりだけで「どちらも⑫へ一本化」としたが、受け入れ条件の所在を見ていなかったため再試行を⑭へ戻した。<b>⑫への申し送り</b>：⑫ルール③の実例・シナリオに残る「失敗の表示が消えて認証待ちに戻った後、有効なQRコードをかざす」（<code>QrAuth/scenarios.md:126</code>）を次回更新時に外す。</td>
-      <td class="no">2026-11-30</td>
+      <td><span class="pill p-done">照会の打ち切り＝⑭（2026-12-02 に⑫から変更） ／ 認証待ちに戻った後の再試行＝⑭（⑫ルール③は二重処理の防止に絞る）</span></td>
+      <td>台帳 #51（振り分け＝⑫／表示＝⑭）の具体化。①<b>照会の打ち切り</b>は「受付用かどうかの照会」の結果そのもので、⑫ルール②の分岐の一部として既にシナリオがある（<code>QrAuth/scenarios.md:95</code>）。文言が未確定である点も⑫の赤カード③で持っている。②<b>認証待ちに戻った後の再試行</b>は⑭の<b>受け入れ条件④「失敗後は waiting へ戻り再試行できる」そのもの</b>のため⑭で見る。⑫ルール③が見るのは「照会の間は読み取らない」＝<b>二重処理の防止</b>で、事象が異なる（同じQRの連続・2人目の割り込み・顔の照会中のQR）。<b>2026-11-30 訂正：</b>当初は文面の重なりだけで「どちらも⑫へ一本化」としたが、受け入れ条件の所在を見ていなかったため再試行を⑭へ戻した。<b>⑫への申し送り</b>：⑫ルール③の実例・シナリオに残る「失敗の表示が消えて認証待ちに戻った後、有効なQRコードをかざす」（<code>QrAuth/scenarios.md:126</code>）を次回更新時に外す。<b>2026-12-02 追記：</b>打ち切りを<b>通信エラーとは別の失敗として扱う</b>方針は撤回し、<b>打ち切りも通信エラーの一種</b>として扱うことにした。他の通信エラーとは文言ではなく<b>コード</b>（<code>RECEPTION_TIMEOUT</code>）で区別する。あわせて、照会の失敗を<b>通信エラー</b>と<b>通信エラー以外のエラー</b>の2つに分ける軸を新設した（⑫ルール②に実例を1行追加）。文言とコードの正本は<b>⑭ルール①</b>のままで、責務の境界（打ち切りに落ちるかの判定＝⑫／表示＝⑭）は変わらない。これにより⑫の赤カード③・⑭の赤カード⑬⑭はいずれも解決済み。あわせて<b>打ち切りの担当を⑫から⑭へ変更した</b>。打ち切りの表示が通信エラーの共通文言に吸収された結果、⑫と⑭のシナリオが重複したため、<b>①アクセス権の照会の失敗を実例・シナリオで持っている⑭に寄せる</b>という判断（同じ照会の失敗を2チケットに分けない）。⑫のルール②からは打ち切りの実例・シナリオを外した。</td>
+      <td class="no">2026-12-02</td>
     </tr>
     <tr>
       <td class="no">65</td>
@@ -1164,13 +1164,77 @@ td.path code { background: none; padding: 0; font-size: 11.5px; white-space: nor
       <td>台帳 #40 の「解錠デバイス未連携」の読み替え。監視しているのは <code>ExsgAdapterStatus</code> 1種のみで（<code>GetDeviceInfoForExsgAdapterResponse</code> 由来。<code>ExsgAdapterConnection.LINKED / UNLINKED</code>）、<code>isConnectionMissingForExsgAdapter</code>（<code>ReservationCameraAuthenticationViewModel.swift:510-512</code>）が true のときだけ <code>CameraAuthenticationOverwriteExsgAdapterUnlinked</code> を重ねる（<code>ReservationCameraAuthenticationView.swift:110-115</code>）。ExSGアダプタが無い端末は <code>.noDevice</code> となり案内は出ない。ExSGアダプタは制御盤設定の3種（<code>MitsubishiMelsafetyIdc</code> / <code>ExsgCloud</code> / <code>ExsgAdapter</code>）の1つ（<code>ControlPanelSetting.swift:19-23</code>）。</td>
       <td class="no">2026-11-30</td>
     </tr>
+    <tr>
+      <td class="no">66</td>
+      <td class="nm">QRの照会が段階ごとに失敗したときの文言と、後続の照会へ進むかどうか</td>
+      <td>⑫ ⑭ ㉛</td>
+      <td><span class="pill p-done">段階ごとに文言を分け、失敗した段階で止めて後続の照会へ進まない。<b>どの段階で止まるかの判定＝⑫</b> ／ <b>各段階の文言＝⑭</b> ／ <b>オフラインモードの経路＝㉛</b></span></td>
+      <td><b>参照元(iOS)と異なる Android版の決定</b>（2026-12-01 のリファインメントで確定。フロー図で合意）。QRの照会は ①アクセス権の照会 → ②受付用かどうかの照会 → ③どちらでもなければ不正、の順に進む（<code>ReservationCameraAuthenticationViewModel.swift:673-683</code> → <code>:741-785</code>）。参照元は①の<b>通信エラー</b>も①の<b>0件</b>も同じ <code>FailedToLoadQr</code> に合流させて②まで進めるため（<code>:679</code> / <code>:683</code> → <code>:741</code>）、通信エラーでも「QRコードが不正です」と出てしまい、通信起因の文言は1種類しか無い（<code>:788</code> <code>networkConnectionFailed</code>）。Android版では<b>①で通信エラーになり端末内の控え（ローカルキャッシュ）にも該当が無い場合は、②へ進まず専用の文言で止める</b>。控えに該当があれば認証は成立する（<code>AccessControlV1Service.swift:158-163</code>）。文言を段階ごとに分ける目的は<b>問い合わせを受けたときにエラー文言で切り分けられるようにするため</b>。<b>2026-12-02 確定（フロー図の更新で合意）：</b>段階ごとに文言を分けるのではなく、<b>文言は「通信エラー」と「通信エラー以外のエラー」の2つに分け、段階はコードのプレフィクス</b>（<code>AC_</code>／<code>RECEPTION_</code>）で表す。通信エラー＝「ネットワークエラーが発生しました（コード）」、通信エラー以外＝「認証できませんでした／再度お試しいただいても失敗する場合は／管理者へご連絡ください（コード）」。コードは Firestore／gRPC のエラーコード（<code>UNAVAILABLE</code>・<code>DEADLINE_EXCEEDED</code>・<code>PERMISSION_DENIED</code>・<code>UNAUTHENTICATED</code>・<code>UNKNOWN</code>）に、アプリが決める <code>TIMEOUT</code>（打ち切り）を加えたもの。「データ参照に失敗しました」は廃止し、通信エラー以外のエラーの文言に吸収した。オフラインモードの「ネットワークに接続されていません」は㉛の範囲のまま。<b>⑫への申し送り</b>：⑫ルール②に「①が通信エラーのときは②へ進まない」行が必要。<b>㉛への申し送り</b>：オフラインモードは切断から約1分のタイマーを経て切り替わるため（<code>SwitchNetworkModeService.swift:187-190</code>）、切断直後の約1分間は①の通信エラーの経路に落ちて文言が変わる。</td>
+      <td class="no">2026-12-01</td>
+    </tr>
+    <tr>
+      <td class="no">67</td>
+      <td class="nm">カメラ認証画面の無操作による自動復帰を、どこまで⑮で見るか</td>
+      <td>⑮ ⑪ ⑦ ㉒</td>
+      <td><span class="pill p-done">①無操作タイマー（30秒→確認ダイアログ→10秒→ホーム）＝⑮ ／ ②確認ダイアログの2ボタン＝⑮ ／ ③ホーム画面上の3ページの60秒タイマー＝各チケット ／ ④復帰時のスリープ無効化の解除＝対象外（観測できない） ／ ⑤カメラ・タイマーの停止そのもの＝対象外（ホワイトボックス）</span></td>
+      <td>①②は <code>ReservationCameraAuthenticationViewModel.refreshIdlingTimer()</code>（<code>:525-551</code>）が1つの無操作タイマーとして抱えており、ダイアログのボタン（「トップページに戻る」<code>:533-536</code>／「認証を続ける」<code>:538-540</code>）もその一部。台帳 #43 の「戻るボタン＝⑪」は<b>認証待ちのときだけ出る別の導線</b>（<code>:521-523</code>）で、事象が異なる。③は <code>MainMenuView.swift:139 / :163 / :177</code> の <code>IdlingTimerModifier</code>（60秒）で、画面・秒数・タイムアウト後の挙動（ページ更新／画面を閉じる）がいずれも異なるため各チケットで見る（予約延長・予約作成・⑪の顔認証の準備ページ）。④は <code>terminate()</code> で <code>isIdleTimerDisabled = false</code> に戻すが、戻り先のホームが <code>MainMenuViewModel:228</code> で再び無効化するため<b>実行の有無で画面の挙動が変わらない</b>。⑤は <code>.onDisappear</code>（<code>ReservationCameraAuthenticationView.swift:166</code>）から画面を離れる理由を問わず走るので⑮固有ではなく、カメラが止まったこと自体もアプリの画面では判定できない（OSのカメラ使用中インジケータに依存するため対象外）。<b>タイマーが停止したことは「ホームへ戻った後、ホーム画面にタイムアウトのダイアログが出ない」という観測可能な形で見る</b>（止め忘れればホームの上にダイアログが出るため失敗が目に見える）。<b>品質判定基準</b>：⑮は担保先なし。消費電力・発熱は非機能テストの別計画（CLAUDE.md のスコープ外規定）であり、チケットの責務配分の問題ではない。</td>
+      <td class="no">2026-12-01</td>
+    </tr>
+    <tr>
+      <td class="no">68</td>
+      <td class="nm">なりすましを検知したときの見せ方を⑰⑭のどちらで見るか</td>
+      <td>⑰ ⑭ ⑤</td>
+      <td><span class="pill p-done">⑰（検知したときの案内と、そのまま認証を続ける扱いまで⑰が持つ。⑭の失敗の表示には合流しない）</span></td>
+      <td>参照元では、なりすましの検知（<code>spoofing</code>・<code>invalidInteraction</code>・<code>timeOutInteraction</code>）は認証の失敗（<code>.failed</code>）には入らず、<b>画面下部の帯状の案内が約2秒出るだけで認証待ち／指示の段階が続く</b>（<code>CameraAuthenticationable.swift:602-607</code>、<code>CameraAuthenticationMessageSnackBar.swift:49</code>）。文言3種（<code>Lang.swift:1713-1724</code>）もいずれも「もう一度…やりなおしてください」と<b>継続を促す内容</b>で、⑭ルール①の文言体系（通信エラー／通信エラー以外＋コード。台帳 #66）には当てはまらない。⑤でも同じ論点が「なりすましを検知してもダイアログは閉じず認識を継続する」で決着済み（<code>AdminMenu/rules.md:51</code>）。<b>⑰の受け入れ条件③との差分</b>：条件③は「写真・動画等は通過せず失敗(RSV-23)に委譲される」と書かれているが、上記のとおり⑭へは委譲しない。チケット本文はコメントで補う前提で、<b>⑰の赤カードとして残す</b>。</td>
+      <td class="no">2026-12-02</td>
+    </tr>
+    <tr>
+      <td class="no">69</td>
+      <td class="nm">なりすまし防止期間（期間外は判定が行われない）をどこで見るか</td>
+      <td>⑰ ④</td>
+      <td><span class="pill p-done">期間の内外で判定が走るかどうかの振る舞い＝⑰ ／ 設定画面での表示・入力の検証＝④（変更なし）</span></td>
+      <td>なりすまし防止が効くかどうかは<b>設定の有効・無効と期間の両方</b>で決まる（<code>FaceAuthentication.swift:137-142</code> <code>isAntiSpoofingEnabled</code> ＝ 有効 かつ 現在時刻が期間内）。期間外は方式の振り分けに入らず、判定なしで照合へ進む（<code>CameraAuthenticationable.swift:311-319</code>）。設定画面側の表示・入力は④で担保済み（<code>ReservationAuthSettings/rules.md</code>）。</td>
+      <td class="no">2026-12-02</td>
+    </tr>
+    <tr>
+      <td class="no">70</td>
+      <td class="nm">認証必要時間（同じ顔を一定時間続けて映す必要があるか）を⑪⑰のどちらで見るか</td>
+      <td>⑪ ⑰ ④</td>
+      <td><span class="pill p-done">⑪（なりすまし防止の範囲ではない）。設定画面での表示・入力の検証＝④（変更なし）</span></td>
+      <td>当初は⑪の対象外表（<code>FaceAuth/rules.md:29</code>）で⑰へ移管していたが、確認の結果<b>なりすまし防止とは独立した振る舞い</b>と判明したため⑪へ戻す。①足止めは <code>getFaceFeatureInfo</code>（<code>FaceExtractService.swift:633-668</code>）にあり、<b>なりすまし防止が無効でも効く</b>（無効時の経路 <code>extract()</code> も <code>:183</code> で同じ関数を通る。2Dパッシブ <code>:259</code>・2Dインタラクション <code>:380</code> も同様で、3経路すべてが通る）。②設定画面の説明文も<b>「指定した秒数、認証対象が静止した場合にのみ認証します。列の流れや通過速度をコントロールできます。」</b>（<code>SettingView.swift:2358-2370</code>）で、目的は<b>通行の流量制御</b>でありなりすまし対策ではない。③振る舞いの実体は「顔が一致してから照会中へ進むまでのゲート」で、<b>⑪ルール②（一致したら照会中へ進む）の直接の例外</b>にあたる。既定値は 0 ＝遅延なし（<code>FaceAuthentication.swift:16</code>）のため、既定の運用では差が出ない。<b>⑪への申し送り</b>：⑪の対象外表から本項目を外し、ルールを1本追加する（別人を映すと計測がやり直しになる点を含む）。⑰では扱わない。</td>
+      <td class="no">2026-12-02</td>
+    </tr>
+    <tr>
+      <td class="no">71</td>
+      <td class="nm">なりすまし防止の方式の自動切り替え（3D↔2D）を⑰で見るか</td>
+      <td>⑰ ⑤ ④</td>
+      <td><span class="pill p-done">対象外（Android版では発生しない）。⑰の受け入れ条件④に対応する検証は行わない</span></td>
+      <td>切り替えの起点が<b>3D方式で判定しているときに限られる</b>ため（<code>CheckSwitchAntiSpoofingModeHandler.swift:25-28</code> の <code>guard currentAntiSpoofingDetectMethod == .threeD</code>）、深度判定を持たない Android版では到達しない（⑤ <code>AdminMenu/rules.md:34</code>、台帳 #41）。設定項目「判定方法の自動切り替え」も表示条件が <code>== .threeD</code> のため画面に出ない（<code>SettingView.swift:2276-2283</code>）。ハイセキュリティは常に2Dインタラクション、スムーズは常に2Dパッシブになる（<code>FaceAuthentication.swift:212-222</code>）。<b>⑰の赤カード</b>：チケットの受け入れ条件④（3DはTrueDepthを要件とし、非対応端末での方式切替が定義される）および Gherkin 案の「&lt;リファインメントで確定&gt;」は、Android版では検証対象が存在しない旨を本文へ反映する。</td>
+      <td class="no">2026-12-02</td>
+    </tr>
+    <tr>
+      <td class="no">72</td>
+      <td class="nm">なりすまし防止が有効なときの映り方の案内の出方を⑰⑪のどちらで見るか</td>
+      <td>⑰ ⑪</td>
+      <td><span class="pill p-done">案内が出るか出ないかの差＝⑰（1本のルールに集約） ／ 案内の文言そのもの・9種の出し分け＝⑪（⑰では再掲しない）</span></td>
+      <td>2Dインタラクションの<b>指示の段階では顔が動く前提のため位置・角度を判定しない</b>（<code>FaceExtractService.swift:375-378</code> <code>if !isWaitInteraction</code>）。一方、指示に入る前の検出段階と2Dパッシブでは従来どおり判定が走る（<code>:256-257</code>）。文言と9種の条件は⑪のルール③で担保済みのため、⑰では<b>「なりすまし防止が有効なときにも映り方の案内が出るか」</b>という観測だけを1本のルールとして持つ（文言の二重管理を避ける。台帳 #51 と同じ方針）。</td>
+      <td class="no">2026-12-02</td>
+    </tr>
+    <tr>
+      <td class="no">73</td>
+      <td class="nm">PE-01（E2E応答時間）の計測を、なりすまし防止が有効な端末で行ってよいか</td>
+      <td>⑪ ⑰</td>
+      <td><span class="pill p-done">⑪の観点の要素に「なりすまし防止が無効（または防止期間外）の端末で計測する」条件を添える。⑰は PE-01 の担保先に追加しない</span></td>
+      <td>区間の定義は台帳 #47（利用者のボタン押下→操作ごとの画面への到達）のまま。2Dインタラクションが有効だと、区間に<b>利用者がうなずく・目を閉じるといった動作の時間</b>が入り、p95 の統計値が端末やアプリの速さを表さなくなる。台帳 #58（⑬は人の入力時間を区間に含めない）と同じ理由。認証必要時間（台帳 #70）も同様に区間を押し広げるため、既定値 0 のまま計測する。<b>⑪への申し送り</b>：次回更新時に PE-01 の観点の要素へ上記の前提を追記する。</td>
+      <td class="no">2026-12-02</td>
+    </tr>
   </table>
   </div>
 </section>
 
 <section>
   <h2>カバレッジ</h2>
-  <div class="cov"><b>14 / 31</b><span class="hint">チケット（45%）に成果物あり。</span></div>
+  <div class="cov"><b>15 / 31</b><span class="hint">チケット（48%）に成果物あり。</span></div>
   <div class="tbl-wrap">
   <table>
     <tr><th>チケット</th><th>成果物</th><th>ルール</th><th>シナリオ</th><th>状態</th></tr>
@@ -1187,8 +1251,9 @@ td.path code { background: none; padding: 0; font-size: 11.5px; white-space: nor
     <tr><td class="nm">⑪ 顔認証で利用者を特定できる</td><td>FaceAuth</td><td>9本</td><td>22件</td><td><span class="pill p-done">成果物あり</span></td></tr>
     <tr><td class="nm">⑫ QR コードで利用者を特定できる</td><td>QrAuth</td><td>5本</td><td>10件</td><td><span class="pill p-done">成果物あり</span></td></tr>
     <tr><td class="nm">⑬ 個人コードで本人確認できる</td><td>PersonalCode</td><td>7本</td><td>15件</td><td><span class="pill p-done">成果物あり</span></td></tr>
-    <tr><td class="nm">⑭ 認証失敗・顔未登録をハンドリングできる</td><td>AuthFailure</td><td>5本</td><td>19件</td><td><span class="pill p-done">成果物あり</span></td></tr>
-    <tr><td class="nm">残り17チケット</td><td>—</td><td>—</td><td>—</td><td><span class="pill p-todo">未着手</span></td></tr>
+    <tr><td class="nm">⑭ 認証失敗・顔未登録をハンドリングできる</td><td>AuthFailure</td><td>5本</td><td>20件</td><td><span class="pill p-done">成果物あり</span></td></tr>
+    <tr><td class="nm">⑮ 無操作でカメラ画面から自動復帰できる</td><td>IdleTimeout</td><td>8本</td><td>18件</td><td><span class="pill p-done">成果物あり</span></td></tr>
+    <tr><td class="nm">残り16チケット</td><td>—</td><td>—</td><td>—</td><td><span class="pill p-todo">未着手</span></td></tr>
   </table>
   </div>
 </section>
