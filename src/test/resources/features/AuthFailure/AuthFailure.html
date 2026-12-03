@@ -164,7 +164,7 @@ td.msg { font-weight: 500; }
 <section>
 <figure>
   <div class="scroll">
-  <svg class="map" viewBox="0 0 1440 440" role="img" aria-label="認証がうまくいかなかったときの流れ。上段は利用者が見るもの、下段は裏側で起きること。失敗の種類が決まり、照会中の演出が終わるのを待ってから、失敗の表示か受付の案内が出て、決まった長さだけ出たあと待ちの状態に戻る。顔を見る仕組みが動かないときだけはカメラを入れ直してホーム画面に戻る。解錠する機器とつながっていないときは、画面全体がお知らせに差し替わる。">
+  <svg class="map" viewBox="0 0 1440 440" role="img" aria-label="認証がうまくいかなかったときの流れ。上段は利用者が見るもの、下段は裏側で起きること。失敗の種類が決まり、照会中の演出が終わるのを待ってから、失敗の表示か受付の案内が出て、決まった長さだけ出たあと待ちの状態に戻る。顔SDKのエラーと顔の解析の停止では失敗の表示を出さず、自動で復旧できるときは認証を続け、できないときはカメラを入れ直して、ホーム画面には戻らず認証待ちに戻る。">
     <defs>
       <marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arw-flow"/></marker>
       <marker id="arwS" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arw-save"/></marker>
@@ -190,12 +190,6 @@ td.msg { font-weight: 500; }
     <path class="flow" marker-end="url(#arw)" d="M1230 200 V130 H1300 V116"/>
 
     <!-- 画面 -->
-    <g class="hit" data-key="U" tabindex="0" role="button" aria-label="デバイス未連携の案内">
-      <rect class="screen" x="30" y="52" width="180" height="64" rx="10"/>
-      <rect class="screen-bar" x="105" y="58" width="30" height="3" rx="1.5"/>
-      <text class="t-screen" x="120" y="82" text-anchor="middle">デバイス未連携の案内</text>
-      <text class="t-sub" x="120" y="102" text-anchor="middle">画面全体が差し替わる</text>
-    </g>
     <g class="hit" data-key="CAM" tabindex="0" role="button" aria-label="カメラ認証画面（認証待ち）">
       <rect class="screen" x="230" y="52" width="180" height="64" rx="10"/>
       <rect class="screen-bar" x="305" y="58" width="30" height="3" rx="1.5"/>
@@ -224,20 +218,10 @@ td.msg { font-weight: 500; }
       <rect class="screen" x="1230" y="52" width="150" height="64" rx="10"/>
       <rect class="screen-bar" x="1290" y="58" width="30" height="3" rx="1.5"/>
       <text class="t-screen" x="1305" y="82" text-anchor="middle">ホーム画面</text>
-      <text class="t-sub" x="1305" y="102" text-anchor="middle">入り直せば認証待ちに戻る</text>
+      <text class="t-sub" x="1305" y="102" text-anchor="middle">認証できると操作が進む</text>
     </g>
 
     <!-- 裏側 -->
-    <g class="hit" data-key="6" tabindex="0" role="button" aria-label="ExSGアダプタとのつながりを見張る">
-      <rect class="step" x="30" y="200" width="180" height="64" rx="8"/>
-      <text class="t-name" x="120" y="224" text-anchor="middle">⑥ つながりを見張る</text>
-      <text class="t-sub" x="120" y="242" text-anchor="middle">ExSGアダプタとの接続だけ</text>
-      <text class="err" x="30" y="292">✕ つながっていない</text>
-      <text class="err" x="30" y="308">→ 画面全体がお知らせになる</text>
-      <text class="err" x="30" y="324">→ 顔もQRも受け付けない</text>
-      <text class="lbl" x="30" y="346">？ 入った直後は確認が届くまで最大10秒</text>
-      <text class="lbl" x="30" y="366">※ 他の解錠する機器は見ていない（認証は通り、解錠で失敗する）</text>
-    </g>
     <g class="hit" data-key="1" tabindex="0" role="button" aria-label="失敗の種類が決まる">
       <rect class="step" x="270" y="200" width="180" height="64" rx="8"/>
       <text class="t-name" x="360" y="224" text-anchor="middle">① 失敗の種類が決まる</text>
@@ -269,10 +253,13 @@ td.msg { font-weight: 500; }
       <rect class="step" x="1230" y="330" width="180" height="56" rx="8"/>
       <text class="t-name" x="1320" y="354" text-anchor="middle">⑤ カメラを入れ直す</text>
       <text class="t-sub" x="1320" y="372" text-anchor="middle">「カメラ再起動中・・・」</text>
-      <text class="err" x="1000" y="372" text-anchor="end">✕ 顔を見る仕組みが動かないときだけ、失敗の表示を出さずにここへ</text>
+      <text class="err" x="1000" y="340" text-anchor="end">✕ 自動で直せない顔の部品のエラー／解析が10秒止まった／カメラを開始できないとき、失敗の表示を出さずにここへ</text>
+      <text class="lbl" x="1000" y="360" text-anchor="end">→ 10秒の後、ホーム画面には戻らず認証待ちに戻る</text>
+      <text class="lbl" x="1000" y="380" text-anchor="end">※ 自動で直せるエラーのときは、ここへ来ずにそのまま認証が続く</text>
     </g>
     <path class="err-line" marker-end="url(#arwE)" d="M450 240 H1230 V330"/>
-    <path class="flow" marker-end="url(#arw)" d="M1320 330 V130 H1310 V118"/>
+    <path class="flow" marker-end="url(#arw)" d="M1230 358 H120 V130 H320 V118"/>
+    <text class="lbl" x="120" y="400">10秒で入れ直しが終わると認証待ちに戻る</text>
   </svg>
   </div>
   <figcaption>緑の線が「うまくいく道（＝きちんと伝えて待ちに戻るまで）」。赤の ✕ は「ここで止まると、どうなるか」。失敗しても画面は閉じず、待ちに戻ればもう一度かざせます。</figcaption>
@@ -291,9 +278,10 @@ td.msg { font-weight: 500; }
   <div class="group">
     <h3>ルール① 失敗の種類ごとに、出る言葉が変わる</h3>
     <div class="cards">
-      <div class="card" data-keys="CAM,1,3,F"><div class="ttl"><i class="dot ng"></i>失敗の種類ごとに違う言葉の失敗の表示になる（顔が未登録／QRが不正／通信／取得の失敗）</div><div class="chips"></div></div>
+      <div class="card" data-keys="CAM,1,3,F"><div class="ttl"><i class="dot ng"></i>失敗の種類ごとに違う言葉の失敗の表示になる（顔の情報のずれ／QRが不正／通信のエラー／通信以外のエラー／取得の失敗）</div><div class="chips"></div></div>
       <div class="card" data-keys="CAM,1,3,F"><div class="ttl"><i class="dot ng"></i>カギの使える時間の外は、始まる前でも終わった後でも同じ「QRコードが不正です」になる</div><div class="chips"></div></div>
-      <div class="card" data-keys="CAM,1,3,F"><div class="ttl"><i class="dot ng"></i>受付用かどうかを調べるのが時間切れになると、もう一度かざすよう促す言葉になる</div><div class="chips"></div></div>
+      <div class="card" data-keys="CAM,1,3,F"><div class="ttl"><i class="dot ng"></i>受付用かどうかを調べるのが時間切れになると、受付の案内にはならず失敗の表示になる</div><div class="chips"></div></div>
+      <div class="card" data-keys="CAM,1,3,F"><div class="ttl"><i class="dot ng"></i>QRの権限を調べるのが通信できないと、受付用かどうかを調べるところまで進まない</div><div class="chips"></div></div>
       <div class="card" data-keys="CAM,1,3,RC"><div class="ttl"><i class="dot ng"></i>受付がまだのゲストには、失敗の表示ではなく専用の受付の案内が出る</div><div class="chips"></div></div>
     </div>
   </div>
@@ -301,7 +289,7 @@ td.msg { font-weight: 500; }
   <div class="group">
     <h3>ルール② 照会中の演出が終わってから切り替わる</h3>
     <div class="cards">
-      <div class="card" data-keys="P,1,2,F,RC"><div class="ttl"><i class="dot ng"></i>失敗のときは必ず一度「照会中です...」になってから切り替わる</div><div class="chips"></div></div>
+      <div class="card" data-keys="P,1,2,F,RC"><div class="ttl"><i class="dot ng"></i>失敗のときは必ず一度は照会中の表示になってから切り替わる</div><div class="chips"></div></div>
       <div class="card" data-keys="P,2"><div class="ttl"><i class="dot ng"></i>演出より先に失敗が決まっても、演出が終わるまで切り替わらない</div><div class="chips"></div></div>
     </div>
   </div>
@@ -309,7 +297,7 @@ td.msg { font-weight: 500; }
   <div class="group">
     <h3>ルール③ 出ている間は受け付けず、待ちに戻ればやり直せる</h3>
     <div class="cards">
-      <div class="card" data-keys="F,4"><div class="ttl"><i class="dot ng"></i>失敗の表示が出ている間は、顔もQRも受け付けない</div><div class="chips"></div></div>
+      <div class="card" data-keys="F,RC,4"><div class="ttl"><i class="dot ng"></i>失敗の表示・受付の案内が出ている間は、顔もQRも受け付けない</div><div class="chips"></div></div>
       <div class="card" data-keys="F,4,CAM"><div class="ttl"><i class="dot ok"></i>言葉を読み終えられる長さだけ出てから、待ちに戻る（長い言葉ほど長い）</div><div class="chips"></div></div>
       <div class="card" data-keys="F,4,CAM"><div class="ttl"><i class="dot ok"></i>失敗の表示をタップすると、待たずに待ちに戻る</div><div class="chips"></div></div>
       <div class="card" data-keys="RC,4,CAM"><div class="ttl"><i class="dot ok"></i>受付の案内は5秒出てから戻り、タップしても早まらない</div><div class="chips"></div></div>
@@ -318,21 +306,13 @@ td.msg { font-weight: 500; }
   </div>
 
   <div class="group">
-    <h3>ルール④ 顔を見る仕組みが動かなくなったら、カメラを入れ直す</h3>
+    <h3>ルール④ 顔の部品のエラーや解析の停止では、失敗の表示を出さずに直すか入れ直す</h3>
     <div class="cards">
-      <div class="card" data-keys="1,5,H"><div class="ttl"><i class="dot ng"></i>失敗の表示を出さずに「カメラ再起動中・・・」を経てホーム画面に戻る</div><div class="chips"></div></div>
-      <div class="card" data-keys="H,5,CAM"><div class="ttl"><i class="dot ok"></i>ホーム画面に戻った後、もう一度入れば認証待ちになる</div><div class="chips"></div></div>
-    </div>
-  </div>
-
-  <div class="group">
-    <h3>ルール⑤ ExSGアダプタとつながっていないとき</h3>
-    <div class="cards">
-      <div class="card" data-keys="6,U"><div class="ttl"><i class="dot ng"></i>つながっていない間は、画面全体がお知らせに差し替わる</div><div class="chips"></div></div>
-      <div class="card" data-keys="6,U"><div class="ttl"><i class="dot ng"></i>その間は顔もQRも受け付けない（確認が届く前の数秒も含む）</div><div class="chips"></div></div>
-      <div class="card" data-keys="6,U,CAM"><div class="ttl"><i class="dot ok"></i>つながりが戻るとお知らせは消えて、認証待ちに戻る</div><div class="chips"></div></div>
-      <div class="card" data-keys="4,6,U"><div class="ttl"><i class="dot ng"></i>失敗の表示が出ている間につながりが切れると、待ちに戻ったときにお知らせが出ている</div><div class="chips"></div></div>
-      <div class="card" data-keys="6,CAM"><div class="ttl"><i class="dot ok"></i>ExSGアダプタを使わない構成では、他の機器とつながっていなくても認証は通る（解錠で失敗する）</div><div class="chips"></div></div>
+      <div class="card" data-keys="CAM,5"><div class="ttl"><i class="dot ok"></i>自動で直せる顔の部品のエラーでは、失敗の表示も出ず入れ直しもせず、そのまま認証が続く</div><div class="chips"></div></div>
+      <div class="card" data-keys="1,5"><div class="ttl"><i class="dot ng"></i>自動で直せない顔の部品のエラーでは、失敗の表示を出さずに「カメラ再起動中・・・」になる</div><div class="chips"></div></div>
+      <div class="card" data-keys="1,5"><div class="ttl"><i class="dot ng"></i>顔の解析が10秒止まると、失敗の表示を出さずに「カメラ再起動中・・・」になる</div><div class="chips"></div></div>
+      <div class="card" data-keys="1,5"><div class="ttl"><i class="dot ng"></i>カメラを開始できないときは、待たずに「カメラ再起動中・・・」になる</div><div class="chips"></div></div>
+      <div class="card" data-keys="5,CAM"><div class="ttl"><i class="dot ok"></i>入れ直しが終わると、ホーム画面には戻らず認証待ちに戻る</div><div class="chips"></div></div>
     </div>
   </div>
 
@@ -348,21 +328,20 @@ td.msg { font-weight: 500; }
 <section>
   <div style="display:grid;gap:10px">
   <h2>エラーの言葉で、止まった場所がわかる</h2>
+    <p class="hint">QRは <b>①権限を調べる → ②受付用かどうかを調べる → ③どちらでもなければ不正</b> の順に調べ、先で止まったら後ろには進みません。調べるのが失敗したときは <b>通信のエラー</b> と <b>それ以外のエラー</b> で言葉が分かれ、どの段階のどのエラーかは言葉に添えられる<b>コード</b>（<code>AC_</code>＝権限を調べるところ／<code>RECEPTION_</code>＝受付用かどうかを調べるところ）で切り分けます。オフラインのときの言葉は㉛、「組織情報の取得に失敗しました」は常時認証モードだけのため、どちらもこの表には載せていません。</p>
   <div class="tbl-wrap">
   <table>
     <tr><th>画面に出る言葉</th><th>止まった場所</th></tr>
     <tr><td class="msg">照会中です...</td><td>② 演出を待つ（失敗のときは必ず一度は出る）</td></tr>
     <tr><td class="msg">顔情報が未登録です</td><td>① 端末の中の顔の情報と、顔を見る部品の登録がずれているとき</td></tr>
-    <tr><td class="msg">QRコードが不正です</td><td>① この部屋で使えず、受付用でもないQRだったとき</td></tr>
+    <tr><td class="msg">QRコードが不正です</td><td>① 権限が取れず、受付用でもなく、エラーも起きなかったとき（例：ほかの部屋のQR）</td></tr>
     <tr><td class="msg">受付が未完了です／このQRコードを受付端末にかざしてください</td><td>③ 受付が必要（専用の受付の案内。5秒出る）</td></tr>
-    <tr><td class="msg">インターネットに接続されていません。(CODE: ◯◯)</td><td>① 受付用かどうかを調べるのが通信できなかったとき</td></tr>
+    <tr><td class="msg">ネットワークエラーが発生しました（AC_%ERROR_CODE%）</td><td>① QRの権限を調べるのが通信できず、端末の中の控えにも無かったとき（ここで止まり、受付用かどうかは調べない）</td></tr>
+    <tr><td class="msg">ネットワークエラーが発生しました（RECEPTION_%ERROR_CODE%）</td><td>① 受付用かどうかを調べるのが通信できなかったとき。時間切れ（<code>RECEPTION_TIMEOUT</code>）もここに含む</td></tr>
+    <tr><td class="msg">認証できませんでした／再度お試しいただいても失敗する場合は／管理者へご連絡ください（%STAGE%_%ERROR_CODE%）</td><td>① 権限を調べるのが、または受付用かどうかを調べるのが、通信のエラー以外の理由で失敗したとき</td></tr>
     <tr><td class="msg">アカウント情報の取得に失敗しました</td><td>① 人の情報を取り出せなかったとき</td></tr>
-    <tr><td class="msg">組織情報の取得に失敗しました</td><td>① 組織の設定を取り出せなかったとき（つながらない・時間切れのときは出ない）</td></tr>
-    <tr><td class="msg">データ参照に失敗しました</td><td>① 上のどれにも当てはまらない失敗だったとき</td></tr>
-    <tr><td class="msg">もう一度かざすよう促す言葉（文言は確定待ち）</td><td>① 受付用かどうかを調べるのが時間切れ（通信できないときとは分ける。どの入力が時間切れに落ちるかは⑫）</td></tr>
     <tr><td class="msg">QRコードが不正です（カギの使える時間の外のとき）</td><td>① カギの使える時間の外。始まる前でも終わった後でも同じ言葉になるため、画面からは区別できない（言葉の見直しを議題にしている）</td></tr>
-    <tr><td class="msg">カメラ再起動中・・・</td><td>⑤ 顔を見る仕組みが動かなくなったとき（照合まで進んでいないので、未登録などの言葉は出ない）</td></tr>
-    <tr><td class="msg">申し訳ございません、問題が発生しました／デバイスと接続が切れています／管理者にお問い合わせください</td><td>⑥ ExSGアダプタとつながっていないとき（画面全体がこのお知らせになる。他の解錠する機器は対象外）</td></tr>
+    <tr><td class="msg">カメラ再起動中・・・</td><td>⑤ 自動で直せない顔の部品のエラー・顔の解析が10秒止まったとき・カメラを開始できなかったとき（照合まで進んでいないので、未登録などの言葉は出ない。10秒の後、ホーム画面には戻らず認証待ちに戻る。自動で直せるエラーのときはこの表示自体が出ない）</td></tr>
   </table>
   </div>
   </div>
@@ -374,9 +353,9 @@ td.msg { font-weight: 500; }
 <script>
 (function () {
   var LABEL = {
-    U: "デバイス未連携の案内", CAM: "カメラ認証画面", P: "照会中です...", F: "失敗の表示",
+    CAM: "カメラ認証画面", P: "照会中です...", F: "失敗の表示",
     RC: "受付の案内", H: "ホーム画面", 1: "① 失敗の種類が決まる", 2: "② 演出を待つ",
-    3: "③ 受付が必要？", 4: "④ 出して待ちに戻す", 5: "⑤ カメラを入れ直す", 6: "⑥ つながりを見張る"
+    3: "③ 受付が必要？", 4: "④ 出して待ちに戻す", 5: "⑤ カメラを入れ直す"
   };
   var root = document.documentElement;
   var hits = Array.prototype.slice.call(document.querySelectorAll(".hit"));
