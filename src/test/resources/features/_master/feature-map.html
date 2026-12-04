@@ -1235,6 +1235,22 @@ td.path code { background: none; padding: 0; font-size: 11.5px; white-space: nor
       <td><code>CameraViewModel.startStream()</code> で <code>cameraStreamService.start()</code> が <code>CameraStreamStartResult.Failed</code> を返すと <code>stopForRestart()</code> に入り、顔の解析が止まったときと<b>まったく同じ経路</b>（再起動の表示 → 認証待ちへ復帰）をたどる。カメラの起動そのものは⑪の範囲だが、⑪は成果物が完成済みで、観測できる結果が⑭のルール④と同一のため、⑭の実例として持つほうが二重管理にならない。台帳 #61 の3つ目の引き金にあたる。</td>
       <td class="no">2026-12-03</td>
     </tr>
+    <tr>
+      <td class="no">75</td>
+      <td class="nm">⑰の受け入れ条件⑤（QRのみ運用では無効化できる）をどこで見るか</td>
+      <td>⑰ ⑪</td>
+      <td><span class="pill p-done">⑪（ルール⑧で担保済み）。⑰では再掲しない</span></td>
+      <td>「無効なら画面の指示なしで照会中へ／有効なら手順を経てから照会中へ」は、<code>FaceAuth/rules.md</code> ルール⑧で検証済み（台帳 #45 の但し書きと同じ）。QRのみの運用は、なりすまし防止が無効になる状況の一例にすぎないため、⑰で別ルールを立てると二重管理になる。</td>
+      <td class="no">2026-12-04</td>
+    </tr>
+    <tr>
+      <td class="no">76</td>
+      <td class="nm">なりすまし防止の判定は通過したが顔が未登録だったときを⑰⑭のどちらで見るか</td>
+      <td>⑰ ⑭</td>
+      <td><span class="pill p-done">照合が一致しない（未登録の人物）＝⑪ ／ データのずれによる失敗の表示＝⑭ ／ ⑰は判定を通過したあとこれらに合流することだけを持つ</span></td>
+      <td>参照元では、なりすましの判定が終わるまで照合結果を返さない（<code>FaceExtractService.swift</code> の「なりすまし検証が完了するまではfeatureIdは返却しない」）。そのため照合の結果による扱いは、判定を通過したあとに、なりすまし防止が無効のときと同じ経路へ合流する。未登録の人物は照合が一致せず、照会中に進まないまま案内が出る（⑪）。失敗の表示（「顔情報が未登録です」）になるのは端末内の顔情報と顔SDKの登録がずれているときだけで、これは⑭の範囲（<code>AuthFailure/rules.md</code> ルール①の注記）。</td>
+      <td class="no">2026-12-04</td>
+    </tr>
   </table>
   </div>
 </section>
