@@ -236,7 +236,7 @@ td.msg { font-weight: 500; }
     <g class="hit" data-key="3" tabindex="0" role="button" aria-label="顔を検出する">
       <rect class="step" x="590" y="200" width="150" height="64" rx="8"/>
       <text class="t-name" x="665" y="224" text-anchor="middle">③ 顔を検出する</text>
-      <text class="t-sub" x="665" y="242" text-anchor="middle">進み具合を出す</text>
+      <text class="t-sub" x="665" y="242" text-anchor="middle">検出中の枠を出す</text>
       <text class="err" x="590" y="308">✕ 写真・画面・マスク</text>
       <text class="err" x="590" y="324">→ 案内を出して待ち続ける</text>
       <text class="t-sub" x="590" y="342">映り方の案内は出る</text>
@@ -274,8 +274,8 @@ td.msg { font-weight: 500; }
   <div class="group">
     <h3>ルール① ハイセキュリティは、指示どおりに2回動くと照会中へ</h3>
     <div class="cards">
-      <div class="card" data-keys="CAM,1,2,3,G"><div class="ttl"><i class="dot ok"></i>顔を映す → 検出の進み具合のあと1回目の指示</div><div class="chips"></div></div>
-      <div class="card" data-keys="G,4"><div class="ttl"><i class="dot ok"></i>1回目の指示どおりに動く → 2回目の指示</div><div class="chips"></div></div>
+      <div class="card" data-keys="CAM,1,2,3,G"><div class="ttl"><i class="dot ok"></i>顔を映す → 検出中の枠のあと1回目の指示</div><div class="chips"></div></div>
+      <div class="card" data-keys="G,4"><div class="ttl"><i class="dot ok"></i>1回目の指示どおりに動く → 2回目の指示（上部のバー1本目が白く）</div><div class="chips"></div></div>
       <div class="card" data-keys="G,4,Q"><div class="ttl"><i class="dot ok"></i>2回目の指示どおりに動く → 照会中</div><div class="chips"></div></div>
     </div>
   </div>
@@ -339,9 +339,9 @@ td.msg { font-weight: 500; }
     <tr><th>画面に出る言葉</th><th>止まった場所</th></tr>
     <tr><td class="msg">顔の動きが正しくなかったため もう一度最初からやりなおしてください</td><td>④ 指示と違う動作をしたとき（③からやり直し）</td></tr>
     <tr><td class="msg">顔が認識できませんでした。もう一度最初からやりなおしてください</td><td>④ 指示中に外れたまま5秒経ったとき（③からやり直し）</td></tr>
-    <tr><td class="msg">もう一度画面に顔を映してください</td><td>③ ハイセキュリティで写真・画面・マスクを映したとき</td></tr>
-    <tr><td class="msg">画面に少し近づいてください</td><td>⑤ スムーズで写真などを離してかざしたとき ／ ③⑤ 本人が遠くに映っているとき（映り方の案内）</td></tr>
-    <tr><td class="msg">静止してください</td><td>⑤ スムーズで写真などを近づけてかざしたとき</td></tr>
+    <tr><td class="msg">もう一度画面に顔を映してください</td><td>③ ハイセキュリティで写真・画面・マスクを映したとき（カメラの枠の下の帯）</td></tr>
+    <tr><td class="msg">画面に少し近づいてください</td><td>⑤ スムーズで写真などを離してかざしたとき（カメラの枠の下の帯） ／ ③⑤ 本人が遠くに映っているとき（映り方の案内。出る場所が違う）</td></tr>
+    <tr><td class="msg">静止してください</td><td>⑤ スムーズで写真などを近づけてかざしたとき（カメラの枠の下の帯）</td></tr>
   </table>
   </div>
   </div>
