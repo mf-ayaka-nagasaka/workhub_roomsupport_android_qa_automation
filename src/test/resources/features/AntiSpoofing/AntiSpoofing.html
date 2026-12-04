@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>なりすまし防止を行える</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: light;
+  --bg: #F4F6F9;
+  --lane: #EAEEF3;
+  --surface: #FFFFFF;
+  --ink: #1B2430;
+  --muted: #5E6B7A;
+  --line: #D3DAE3;
+  --flow: #0F7C7B;
+  --flow-soft: #DCF0EE;
+  --save: #3B57C4;
+  --save-soft: #E4E9FA;
+  --err: #C43C3C;
+  --err-soft: #FBE5E5;
+  --hot: #D98E04;
+  --hot-ink: #7E5300;
+  --hot-soft: #FCEFD3;
+  --ok: #2E8B57;
+  --font-display: "Zen Kaku Gothic New", "Noto Sans JP", "Hiragino Sans", "Yu Gothic", sans-serif;
+  --font-body: "Noto Sans JP", "Hiragino Sans", "Yu Gothic", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #11161D; --lane: #181F28; --surface: #1F2732; --ink: #E7ECF2; --muted: #9DA9B7; --line: #2E3843;
+    --flow: #4FC3C0; --flow-soft: #163A39; --save: #93A6F5; --save-soft: #232D52;
+    --err: #F08080; --err-soft: #4A2424; --hot: #F2B441; --hot-ink: #F2B441; --hot-soft: #4A3A14; --ok: #6CCB8C;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #11161D; --lane: #181F28; --surface: #1F2732; --ink: #E7ECF2; --muted: #9DA9B7; --line: #2E3843;
+  --flow: #4FC3C0; --flow-soft: #163A39; --save: #93A6F5; --save-soft: #232D52;
+  --err: #F08080; --err-soft: #4A2424; --hot: #F2B441; --hot-ink: #F2B441; --hot-soft: #4A3A14; --ok: #6CCB8C;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.6;
+  padding-inline: 16px;
+  padding-block: 24px 48px;
+}
+.wrap { max-width: 1400px; margin: 0 auto; display: grid; gap: 28px; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; line-height: 1.3; }
+h1 { font-size: 26px; font-weight: 700; }
+h2 { font-size: 18px; font-weight: 700; }
+h3 { font-size: 14px; font-weight: 700; }
+p { margin: 0; }
+.eyebrow { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+.lead { color: var(--muted); max-width: 60ch; }
+
+header { display: grid; gap: 8px; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 6px; }
+.controls label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-size: 13px; }
+.controls input { accent-color: var(--flow); width: 16px; height: 16px; }
+#status { font-size: 13px; color: var(--muted); }
+button.link {
+  font: inherit; font-size: 13px; color: var(--flow); background: none; border: 1px solid var(--flow);
+  border-radius: 999px; padding: 3px 12px; cursor: pointer;
+}
+button.link:hover { background: var(--flow-soft); }
+button.link:focus-visible, .hit:focus-visible, .card:focus-visible { outline: 2px solid var(--hot); outline-offset: 2px; }
+
+/* ---- map ---- */
+figure { margin: 0; display: grid; gap: 10px; }
+.scroll { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px; }
+svg.map { display: block; min-width: 1100px; width: 100%; height: auto; }
+figcaption { color: var(--muted); font-size: 13px; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 12px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 26px; height: 0; border-top: 3px solid; border-radius: 2px; }
+.sw.flow { border-color: var(--flow); }
+.sw.save { border-color: var(--save); border-top-style: dashed; }
+.sw.err { border-color: var(--err); }
+
+.lane { fill: var(--lane); stroke: var(--line); }
+.lane-label { font: 700 12px var(--font-display); fill: var(--muted); }
+.screen { fill: var(--surface); stroke: var(--ink); stroke-width: 1.5; }
+.screen-bar { fill: var(--ink); opacity: .85; }
+.step { fill: var(--surface); stroke: var(--flow); stroke-width: 1.6; }
+.step-diamond { fill: var(--flow-soft); stroke: var(--flow); stroke-width: 1.6; }
+.t-name { font: 700 13px var(--font-body); fill: var(--ink); }
+.t-sub { font: 400 11px var(--font-body); fill: var(--muted); }
+.t-screen { font: 700 13px var(--font-display); fill: var(--ink); }
+.flow { fill: none; stroke: var(--flow); stroke-width: 2; }
+.lbl { font: 500 11px var(--font-body); fill: var(--flow); }
+.save { fill: none; stroke: var(--save); stroke-width: 1.6; stroke-dasharray: 5 4; }
+.save-box { fill: var(--save-soft); stroke: var(--save); stroke-width: 1.5; }
+.t-save { font: 700 12px var(--font-body); fill: var(--ink); }
+.t-save-note { font: 500 11px var(--font-body); fill: var(--save); }
+.err { font: 500 11px var(--font-body); fill: var(--err); }
+.err-line { fill: none; stroke: var(--err); stroke-width: 1.6; }
+.arw-flow { fill: var(--flow); }
+.arw-save { fill: var(--save); }
+.arw-err { fill: var(--err); }
+
+.hit { cursor: pointer; transition: opacity .15s; }
+.hit:hover .step, .hit:hover .screen, .hit:hover .step-diamond, .hit:hover .save-box { stroke-width: 2.5; }
+.hit.active .step, .hit.active .screen, .hit.active .step-diamond, .hit.active .save-box { stroke: var(--hot); stroke-width: 3.5; }
+.has-sel .hit:not(.active) { opacity: .38; }
+@media (prefers-reduced-motion: reduce) { .hit, .card { transition: none; } }
+
+/* ---- test index ---- */
+.index { display: grid; gap: 14px; }
+.hint { font-size: 13px; color: var(--muted); }
+.group { display: grid; gap: 8px; }
+.group h3 { color: var(--muted); font-size: 12px; letter-spacing: .06em; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
+.card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px;
+  display: grid; gap: 6px; cursor: pointer; transition: opacity .15s, border-color .15s;
+}
+.card:hover { border-color: var(--flow); }
+.card .ttl { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; font-weight: 500; line-height: 1.4; }
+.dot { flex: 0 0 auto; width: 10px; height: 10px; border-radius: 50%; margin-top: 5px; }
+.dot.ok { background: var(--ok); }
+.dot.ng { background: var(--err); }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; align-items: flex-start; align-content: flex-start; }
+.card { align-content: start; }
+.chip { font-size: 11px; padding: 1px 8px; border-radius: 999px; background: var(--flow-soft); color: var(--flow); font-weight: 500; white-space: nowrap; }
+.chip[data-k="A"], .chip[data-k="B"], .chip[data-k="C"] { background: var(--save-soft); color: var(--save); }
+.chip[data-k="CAM"], .chip[data-k="G"], .chip[data-k="Q"] { background: var(--lane); color: var(--ink); border: 1px solid var(--line); }
+.has-sel .card:not(.match) { opacity: .3; }
+.has-sel .card.match { border-color: var(--hot); box-shadow: 0 0 0 2px var(--hot-soft); }
+
+/* ---- message table ---- */
+table { border-collapse: collapse; width: 100%; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; font-size: 13px; }
+th, td { text-align: left; padding: 8px 12px; border-top: 1px solid var(--line); vertical-align: top; }
+th { background: var(--lane); color: var(--muted); font-size: 12px; font-weight: 700; }
+tr:first-child th { border-top: 0; }
+td.msg { font-weight: 500; }
+.tbl-wrap { overflow-x: auto; }
+
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <p class="eyebrow">AntiSpoofing ／ 全体マップ</p>
+  <h1>なりすまし防止を行える</h1>
+  <p class="lead">カメラ認証画面で顔を映してから、生きた顔だと確かめられて「照会中です...」に進むまでに、モードごとに何が起きるかを1枚にしたもの。照会中から先は「顔認証で利用者を特定できる」の担当です。図の箱やテストケースをクリックすると、対応する場所が光ります。</p>
+  <div class="controls">
+    <button class="link" id="clearBtn" type="button">選択を解除</button>
+    <span id="status">箱をクリックすると、その場所に関係するテストだけが残ります</span>
+  </div>
+</header>
+
+<section>
+<figure>
+  <div class="scroll">
+  <svg class="map" viewBox="0 0 1440 510" role="img" aria-label="なりすまし防止の流れ。上段は利用者が見る画面、下段は裏側で起きる処理。顔を映すと、まずなりすまし防止期間の内かを見て、期間外なら確かめずに照会中へ進む。期間内ならモードで分かれ、ハイセキュリティは顔を検出してから動作の指示を2回出し、どちらも指示どおりなら照会中へ進む。スムーズは顔を映すだけで確かめて照会中へ進む。写真・画面・マスクでは案内を出して待ち続ける。">
+    <defs>
+      <marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arw-flow"/></marker>
+      <marker id="arwS" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arw-save"/></marker>
+      <marker id="arwE" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arw-err"/></marker>
+    </defs>
+
+    <!-- lanes -->
+    <rect class="lane" x="0" y="16" width="1440" height="128" rx="12"/>
+    <rect class="lane" x="0" y="156" width="1440" height="338" rx="12"/>
+    <text class="lane-label" x="16" y="38">画面（利用者が見るもの）</text>
+    <text class="lane-label" x="16" y="178">裏側で起きていること</text>
+
+    <!-- flow arrows -->
+    <path class="flow" marker-end="url(#arw)" d="M230 116 V188"/>
+    <text class="lbl" x="238" y="160">顔を映す</text>
+    <path class="flow" marker-end="url(#arw)" d="M305 232 H348"/>
+    <text class="lbl" x="327" y="222" text-anchor="middle">期間内</text>
+    <path class="flow" marker-end="url(#arw)" d="M490 232 H588"/>
+    <text class="lbl" x="539" y="222" text-anchor="middle">ハイセキュリティ</text>
+    <path class="flow" marker-end="url(#arw)" d="M665 200 V84 H748"/>
+    <text class="lbl" x="673" y="150">検出できた</text>
+    <path class="flow" marker-end="url(#arw)" d="M820 116 V204"/>
+    <text class="lbl" x="812" y="160" text-anchor="end">指示どおり動く</text>
+    <path class="flow" marker-end="url(#arw)" d="M880 206 V120"/>
+    <text class="lbl" x="888" y="160">1回目OK → 2回目の指示</text>
+    <path class="flow" marker-end="url(#arw)" d="M930 232 H1300 V120"/>
+    <text class="lbl" x="1115" y="222" text-anchor="middle">2回目もOK</text>
+    <path class="flow" marker-end="url(#arw)" d="M420 274 V402 H588"/>
+    <text class="lbl" x="428" y="350">スムーズ</text>
+    <path class="flow" marker-end="url(#arw)" d="M740 402 H1355 V120"/>
+    <text class="lbl" x="1048" y="392" text-anchor="middle">生きた顔</text>
+    <path class="flow" marker-end="url(#arw)" d="M230 274 V478 H1405 V120"/>
+    <text class="lbl" x="240" y="472">期間外 → 確かめずに照会中へ</text>
+
+    <!-- error exits -->
+    <path class="err-line" marker-end="url(#arwE)" d="M850 274 V288 H680 V268"/>
+
+    <!-- lane A: screens -->
+    <g class="hit" data-key="CAM" tabindex="0" role="button" aria-label="カメラ認証画面">
+      <rect class="screen" x="150" y="52" width="160" height="64" rx="10"/>
+      <rect class="screen-bar" x="215" y="58" width="30" height="3" rx="1.5"/>
+      <text class="t-screen" x="230" y="82" text-anchor="middle">カメラ認証画面</text>
+      <text class="t-sub" x="230" y="102" text-anchor="middle">顔を映すのを待つ</text>
+    </g>
+    <g class="hit" data-key="G" tabindex="0" role="button" aria-label="動作の指示">
+      <rect class="screen" x="745" y="52" width="210" height="64" rx="10"/>
+      <rect class="screen-bar" x="835" y="58" width="30" height="3" rx="1.5"/>
+      <text class="t-screen" x="850" y="82" text-anchor="middle">動作の指示</text>
+      <text class="t-sub" x="850" y="102" text-anchor="middle">左・右・下・目を閉じる ／ 何回目か</text>
+    </g>
+    <g class="hit" data-key="Q" tabindex="0" role="button" aria-label="照会中です">
+      <rect class="screen" x="1250" y="52" width="175" height="64" rx="10"/>
+      <rect class="screen-bar" x="1322" y="58" width="30" height="3" rx="1.5"/>
+      <text class="t-screen" x="1337" y="82" text-anchor="middle">照会中です...</text>
+      <text class="t-sub" x="1337" y="102" text-anchor="middle">＝ ここから先は顔の照合</text>
+    </g>
+
+    <!-- lane B: steps -->
+    <g class="hit" data-key="1" tabindex="0" role="button" aria-label="なりすまし防止期間の内か">
+      <polygon class="step-diamond" points="230,190 305,232 230,274 155,232"/>
+      <text class="t-name" x="230" y="229" text-anchor="middle">① 防止期間の</text>
+      <text class="t-name" x="230" y="245" text-anchor="middle">内？</text>
+    </g>
+    <g class="hit" data-key="2" tabindex="0" role="button" aria-label="モードは">
+      <polygon class="step-diamond" points="420,190 490,232 420,274 350,232"/>
+      <text class="t-name" x="420" y="229" text-anchor="middle">② モードは</text>
+      <text class="t-name" x="420" y="245" text-anchor="middle">どっち？</text>
+    </g>
+    <g class="hit" data-key="3" tabindex="0" role="button" aria-label="顔を検出する">
+      <rect class="step" x="590" y="200" width="150" height="64" rx="8"/>
+      <text class="t-name" x="665" y="224" text-anchor="middle">③ 顔を検出する</text>
+      <text class="t-sub" x="665" y="242" text-anchor="middle">進み具合を出す</text>
+      <text class="err" x="590" y="308">✕ 写真・画面・マスク</text>
+      <text class="err" x="590" y="324">→ 案内を出して待ち続ける</text>
+      <text class="t-sub" x="590" y="342">映り方の案内は出る</text>
+    </g>
+    <g class="hit" data-key="4" tabindex="0" role="button" aria-label="指示どおり動けたか">
+      <polygon class="step-diamond" points="850,190 930,232 850,274 770,232"/>
+      <text class="t-name" x="850" y="229" text-anchor="middle">④ 指示どおり</text>
+      <text class="t-name" x="850" y="245" text-anchor="middle">動けた？</text>
+      <text class="err" x="770" y="308">✕ 違う動作 ／ 外れたまま5秒</text>
+      <text class="err" x="770" y="324">→ 案内のあと③からやり直し</text>
+      <text class="t-sub" x="770" y="342">5秒より前に戻れば続きから ／ 映り方の案内は出ない</text>
+    </g>
+    <g class="hit" data-key="5" tabindex="0" role="button" aria-label="映すだけで確かめる">
+      <rect class="step" x="590" y="370" width="150" height="64" rx="8"/>
+      <text class="t-name" x="665" y="394" text-anchor="middle">⑤ 映すだけで確かめる</text>
+      <text class="t-sub" x="665" y="412" text-anchor="middle">動作の指示は出ない</text>
+      <text class="err" x="760" y="428">✕ 写真・画面・マスク → 遠いと「近づいて」／近いと「静止して」の案内を出して待ち続ける</text>
+      <text class="t-sub" x="760" y="444">映り方の案内は出る</text>
+    </g>
+  </svg>
+  </div>
+  <figcaption>緑の線が「うまくいく道」。赤の ✕ は「ここで止まると、どうなるか」。写真などで止まっても失敗の表示にはならず、カメラ認証画面のまま待ち続けるので、本人が映し直せばそのまま進めます。</figcaption>
+  <div class="legend">
+    <span><i class="sw flow"></i>うまくいく道</span>
+    <span><i class="sw err"></i>止まる場所とその理由</span>
+  </div>
+</figure>
+</section>
+
+
+<section class="index">
+  <h2>テストケースは、図のどこの話？</h2>
+  <p class="hint">カードをクリックすると図の該当箇所が光ります。図の箱をクリックすると、その箱に関係するカードだけが残ります。● 緑＝うまくいく確認、● 赤＝止まったときの確認。</p>
+
+  <div class="group">
+    <h3>ルール① ハイセキュリティは、指示どおりに2回動くと照会中へ</h3>
+    <div class="cards">
+      <div class="card" data-keys="CAM,1,2,3,G"><div class="ttl"><i class="dot ok"></i>顔を映す → 検出の進み具合のあと1回目の指示</div><div class="chips"></div></div>
+      <div class="card" data-keys="G,4"><div class="ttl"><i class="dot ok"></i>1回目の指示どおりに動く → 2回目の指示</div><div class="chips"></div></div>
+      <div class="card" data-keys="G,4,Q"><div class="ttl"><i class="dot ok"></i>2回目の指示どおりに動く → 照会中</div><div class="chips"></div></div>
+    </div>
+  </div>
+
+  <div class="group">
+    <h3>ルール② 指示どおりに動けないと最初からやり直し</h3>
+    <div class="cards">
+      <div class="card" data-keys="G,4,3"><div class="ttl"><i class="dot ng"></i>指示と違う動作（1回目・2回目） → 最初からやり直し</div><div class="chips"></div></div>
+      <div class="card" data-keys="G,4"><div class="ttl"><i class="dot ok"></i>指示中に外れても5秒より前に戻る → 同じ指示のまま続く</div><div class="chips"></div></div>
+      <div class="card" data-keys="G,4,3"><div class="ttl"><i class="dot ng"></i>指示中に外れたまま5秒 → 最初からやり直し</div><div class="chips"></div></div>
+    </div>
+  </div>
+
+  <div class="group">
+    <h3>ルール③ スムーズは映すだけで照会中へ</h3>
+    <div class="cards">
+      <div class="card" data-keys="CAM,1,2,5,Q"><div class="ttl"><i class="dot ok"></i>顔を映して静止 → 指示なしで照会中</div><div class="chips"></div></div>
+    </div>
+  </div>
+
+  <div class="group">
+    <h3>ルール④ 写真・画面・マスクでは照会中に進まず、待ち続ける</h3>
+    <div class="cards">
+      <div class="card" data-keys="CAM,2,3"><div class="ttl"><i class="dot ng"></i>ハイセキュリティで写真・画面・マスク → 案内が出て待ち続ける</div><div class="chips"></div></div>
+      <div class="card" data-keys="CAM,2,5"><div class="ttl"><i class="dot ng"></i>スムーズで写真・画面・マスク → 大きさに応じた案内が出て待ち続ける</div><div class="chips"></div></div>
+      <div class="card" data-keys="3,5"><div class="ttl"><i class="dot ng"></i>かざし続ける → 案内が繰り返し出るだけで進まない</div><div class="chips"></div></div>
+      <div class="card" data-keys="3,5,G,Q"><div class="ttl"><i class="dot ok"></i>案内が出たあと本人が映し直す → そのまま先へ進める</div><div class="chips"></div></div>
+    </div>
+  </div>
+
+  <div class="group">
+    <h3>ルール⑤ なりすまし防止期間の外では確かめない</h3>
+    <div class="cards">
+      <div class="card" data-keys="1,G,Q"><div class="ttl"><i class="dot ok"></i>期間の開始・終了の前後 → 内なら指示が出る／外なら照会中</div><div class="chips"></div></div>
+      <div class="card" data-keys="1,G,Q"><div class="ttl"><i class="dot ok"></i>日付が変わる → その曜日の期間で決まる</div><div class="chips"></div></div>
+      <div class="card" data-keys="CAM,1,Q"><div class="ttl"><i class="dot ok"></i>期間外に顔を映す → 指示なしで照会中（写真でも案内は出ない）</div><div class="chips"></div></div>
+    </div>
+  </div>
+
+  <div class="group">
+    <h3>ルール⑥ 映り方の案内は、邪魔にならない場面でだけ出る</h3>
+    <div class="cards">
+      <div class="card" data-keys="3,4,5"><div class="ttl"><i class="dot ok"></i>指示の前・スムーズでは出る ／ 指示中は出ない</div><div class="chips"></div></div>
+    </div>
+  </div>
+
+  <div class="group">
+    <h3>通し（実機で最後まで）</h3>
+    <div class="cards">
+      <div class="card" data-keys="CAM,1,2,3,G,4,Q"><div class="ttl"><i class="dot ok"></i>本人が指示どおりに動く → 入室に進める</div><div class="chips"></div></div>
+      <div class="card" data-keys="CAM,1,2,3"><div class="ttl"><i class="dot ng"></i>第三者が本人の顔写真をかざす → 入室に進めない</div><div class="chips"></div></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div style="display:grid;gap:10px">
+  <h2>案内の言葉で、止まった場所がわかる</h2>
+  <div class="tbl-wrap">
+  <table>
+    <tr><th>画面に出る言葉</th><th>止まった場所</th></tr>
+    <tr><td class="msg">顔の動きが正しくなかったため もう一度最初からやりなおしてください</td><td>④ 指示と違う動作をしたとき（③からやり直し）</td></tr>
+    <tr><td class="msg">顔が認識できませんでした。もう一度最初からやりなおしてください</td><td>④ 指示中に外れたまま5秒経ったとき（③からやり直し）</td></tr>
+    <tr><td class="msg">もう一度画面に顔を映してください</td><td>③ ハイセキュリティで写真・画面・マスクを映したとき</td></tr>
+    <tr><td class="msg">画面に少し近づいてください</td><td>⑤ スムーズで写真などを離してかざしたとき ／ ③⑤ 本人が遠くに映っているとき（映り方の案内）</td></tr>
+    <tr><td class="msg">静止してください</td><td>⑤ スムーズで写真などを近づけてかざしたとき</td></tr>
+  </table>
+  </div>
+  </div>
+</section>
+
+
+</div>
+
+<script>
+(function () {
+  var LABEL = {
+    CAM: "カメラ認証画面", G: "動作の指示", Q: "照会中です...",
+    1: "① 防止期間の内？", 2: "② モードは？", 3: "③ 顔を検出", 4: "④ 指示どおり？", 5: "⑤ 映すだけで確かめる"
+  };
+  var root = document.documentElement;
+  var hits = Array.prototype.slice.call(document.querySelectorAll(".hit"));
+  var cards = Array.prototype.slice.call(document.querySelectorAll(".card"));
+  var status = document.getElementById("status");
+
+  cards.forEach(function (c) {
+    var keys = c.getAttribute("data-keys").split(",");
+    var box = c.querySelector(".chips");
+    keys.forEach(function (k) {
+      var s = document.createElement("span");
+      s.className = "chip"; s.setAttribute("data-k", k); s.textContent = LABEL[k] || k;
+      box.appendChild(s);
+    });
+    c.setAttribute("tabindex", "0");
+    c.addEventListener("click", function () { selectCard(c, keys); });
+    c.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectCard(c, keys); } });
+  });
+
+  hits.forEach(function (h) {
+    var k = h.getAttribute("data-key");
+    h.addEventListener("click", function () { selectKey(k); });
+    h.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectKey(k); } });
+  });
+
+  function clear() {
+    root.classList.remove("has-sel");
+    hits.forEach(function (h) { h.classList.remove("active"); });
+    cards.forEach(function (c) { c.classList.remove("match"); });
+    status.textContent = "箱をクリックすると、その場所に関係するテストだけが残ります";
+  }
+  var lastKey = null, lastCard = null;
+  function selectKey(k) {
+    if (lastKey === k && !lastCard) { clear(); lastKey = null; return; }
+    clear(); lastKey = k; lastCard = null;
+    root.classList.add("has-sel");
+    var n = 0;
+    hits.forEach(function (h) { if (h.getAttribute("data-key") === k) h.classList.add("active"); });
+    cards.forEach(function (c) {
+      if (c.getAttribute("data-keys").split(",").indexOf(k) >= 0) { c.classList.add("match"); n++; }
+    });
+    status.textContent = "「" + (LABEL[k] || k) + "」に関係するテスト：" + n + " 件";
+  }
+  function selectCard(c, keys) {
+    if (lastCard === c) { clear(); lastCard = null; lastKey = null; return; }
+    clear(); lastCard = c; lastKey = null;
+    root.classList.add("has-sel");
+    c.classList.add("match");
+    hits.forEach(function (h) { if (keys.indexOf(h.getAttribute("data-key")) >= 0) h.classList.add("active"); });
+    status.textContent = "このテストが通る場所：" + keys.map(function (k) { return LABEL[k] || k; }).join(" → ");
+    var fig = document.querySelector("figure");
+    if (fig && fig.getBoundingClientRect().top < 0) fig.scrollIntoView({ block: "start" });
+  }
+  document.getElementById("clearBtn").addEventListener("click", function () { clear(); lastKey = null; lastCard = null; });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") { clear(); lastKey = null; lastCard = null; } });
+
+})();
+</script>
+</body>
+</html>
