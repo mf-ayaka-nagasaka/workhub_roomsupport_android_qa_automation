@@ -242,18 +242,18 @@ td.msg { font-weight: 500; }
       <rect class="step" x="800" y="194" width="300" height="70" rx="10"/>
       <text class="t-step" x="820" y="220">③ 押されたボタンで行き先が決まる</text>
       <text class="t-sub" x="820" y="240">トップページに戻る → すぐ戻す</text>
-      <text class="t-sub" x="820" y="256">認証を続ける → 画面に残す（数え直さない）</text>
+      <text class="t-sub" x="820" y="256">認証を続ける → 画面に残して数え直す</text>
     </g>
     <g class="hit" data-key="4" tabindex="0" role="button" aria-label="④ 数え直し・数えるのをやめる">
       <rect class="step" x="60" y="290" width="400" height="70" rx="10"/>
       <text class="t-step" x="80" y="316">④ 数え直し／数えるのをやめる</text>
-      <text class="t-sub" x="80" y="336">かざす・失敗する・待ちに戻る → 数え直し</text>
+      <text class="t-sub" x="80" y="336">かざす・失敗する・案内が出る・待ちに戻る・続けるを押す → 数え直し</text>
       <text class="t-sub" x="80" y="352">画面を離れる → やめる（ホーム画面にお知らせは出ない）</text>
     </g>
     <g class="hit" data-key="5" tabindex="0" role="button" aria-label="⑤ お知らせ中もかざせる">
       <rect class="step" x="1000" y="290" width="340" height="70" rx="10"/>
       <text class="t-step" x="1020" y="316">⑤ お知らせ中もかざせる</text>
-      <text class="t-sub" x="1020" y="336">かざして認証が進むとお知らせは消える</text>
+      <text class="t-sub" x="1020" y="336">かざす・案内が出るとお知らせは消える</text>
       <text class="t-sub" x="1020" y="352">ホーム画面には戻らない</text>
     </g>
     <g class="hit" data-key="SL" tabindex="0" role="button" aria-label="⑥ 画面を消させない">
@@ -294,22 +294,23 @@ td.msg { font-weight: 500; }
     <div class="cards">
       <div class="card" data-keys="D,3,H"><div class="ttl"><i class="dot ok"></i>「トップページに戻る」で10秒を待たずに戻る</div><div class="chips"></div></div>
       <div class="card" data-keys="D,3,CAM"><div class="ttl"><i class="dot ok"></i>「認証を続ける」でお知らせが閉じ、画面に残る</div><div class="chips"></div></div>
-      <div class="card" data-keys="3,CAM"><div class="ttl"><i class="dot ng"></i>「認証を続ける」のあとは放置しても出ないし戻らない（議題）</div><div class="chips"></div></div>
+      <div class="card" data-keys="3,CAM,1"><div class="ttl"><i class="dot ok"></i>「認証を続ける」のあとも、30秒だまっていればまたお知らせが出る</div><div class="chips"></div></div>
     </div>
   </div>
 
   <div class="group">
     <h3>ルール④ かざす・触れると数え直し</h3>
     <div class="cards">
-      <div class="card" data-keys="CAM,4,1"><div class="ttl"><i class="dot ok"></i>かざす・失敗する・待ちに戻ると、30秒の最初から数え直す</div><div class="chips"></div></div>
+      <div class="card" data-keys="CAM,4,1"><div class="ttl"><i class="dot ok"></i>かざして調べている間・失敗の表示の間・映り方の案内が出ている間は、30秒が来てもお知らせが出ない</div><div class="chips"></div></div>
+      <div class="card" data-keys="CAM,4,1"><div class="ttl"><i class="dot ok"></i>失敗の表示が消えて待ちに戻ると、そこから30秒でお知らせが出る</div><div class="chips"></div></div>
       <div class="card" data-keys="CAM,4,1"><div class="ttl"><i class="dot ng"></i>画面に触れただけでは数え直さない（実機で確認）</div><div class="chips"></div></div>
     </div>
   </div>
 
   <div class="group">
-    <h3>ルール⑤ お知らせ中もかざせる</h3>
+    <h3>ルール⑤ お知らせ中もかざせる（顔が判定されればお知らせは消える）</h3>
     <div class="cards">
-      <div class="card" data-keys="D,5,CAM"><div class="ttl"><i class="dot ok"></i>お知らせが出ている間にかざすと、お知らせが消えて認証に進む</div><div class="chips"></div></div>
+      <div class="card" data-keys="D,5,CAM"><div class="ttl"><i class="dot ok"></i>お知らせが出ている間にかざすと、お知らせは消える（きちんと映れば認証に進み、映り方の案内が出るだけのときも消える）</div><div class="chips"></div></div>
     </div>
   </div>
 
@@ -348,7 +349,7 @@ td.msg { font-weight: 500; }
 <section>
   <div style="display:grid;gap:10px">
   <h2>何秒で、何が起きる？</h2>
-  <p class="hint">時間はすべてカメラの画面に入ってからの経過です。かざす・触れるたびに0秒に戻ります。「認証を続ける」を押したあとだけは、数えるのを再開しません（議題にしています）。</p>
+  <p class="hint">時間はすべてカメラの画面に入ってからの経過です。かざす・触れるたびに0秒に戻ります。「認証を続ける」を押したあとも、そこから数え直します。</p>
   <div class="tbl-wrap">
   <table>
     <tr><th>経過</th><th>起きること</th></tr>
