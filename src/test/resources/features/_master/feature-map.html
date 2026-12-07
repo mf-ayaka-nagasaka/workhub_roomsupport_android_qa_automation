@@ -492,7 +492,7 @@ td.path code { background: none; padding: 0; font-size: 11.5px; white-space: nor
     <tr data-keys="CAM"><td class="no">⑰</td><td class="nm">なりすまし防止を行える</td><td><span class="scr">カメラ認証</span><br><span class="hint">この画面の上に<b>動作の指示</b>（ハイセキュリティ）と<b>なりすまし検知の案内</b>（カメラの枠の下の帯）が出る（独立した画面としては登録していない）</span></td><td><span class="pill p-done">成果物あり</span></td><td>AntiSpoofing</td></tr>
     <tr data-keys="CAM"><td class="no">⑯</td><td class="nm">オペレーターを呼び出せる</td><td><span class="scr">カメラ認証</span></td><td><span class="pill p-todo">未着手</span></td><td>—</td></tr>
     <tr data-keys="CAM"><td class="no">⑮</td><td class="nm">無操作でカメラ画面から自動復帰できる</td><td><span class="scr">カメラ認証</span></td><td><span class="pill p-todo">未着手</span></td><td>—</td></tr>
-    <tr data-keys="PREP,CAM"><td class="no">⑱</td><td class="nm">顔の特徴量を同期できる</td><td><span class="scr">起動準備</span><span class="scr">カメラ認証</span><br><span class="hint">取り込み中は<b>カメラ認証画面の右下に進捗表示</b>（文言とバー）が出る。起動準備画面には出ない（iOS基準。赤カード⑧）</span></td><td><span class="pill p-done">成果物あり</span></td><td>FaceSync</td></tr>
+    <tr data-keys="PREP,CAM"><td class="no">⑱</td><td class="nm">顔の特徴量を同期できる</td><td><span class="scr">起動準備</span><span class="scr">カメラ認証</span><br><span class="hint">取り込み中は<b>カメラ認証画面の右下に進捗表示</b>（文言とバー）が出る。起動準備画面には出ない（受け入れ条件①の「利用者／準備画面」はカメラ認証画面を指す。2026-12-07 決定）</span></td><td><span class="pill p-done">成果物あり</span></td><td>FaceSync</td></tr>
 
     <tr class="grp"><td colspan="5">D. 予約の操作</td></tr>
     <tr data-keys="HOME,CAM,BG5"><td class="no">⑳</td><td class="nm">作成済みの予約に入室(チェックイン)して解錠できる</td><td><span class="scr">ホーム</span><span class="scr">カメラ認証</span></td><td><span class="pill p-todo">未着手</span></td><td>—</td></tr>
@@ -1298,6 +1298,14 @@ td.path code { background: none; padding: 0; font-size: 11.5px; white-space: nor
       <td><span class="pill p-open">赤カード（未確定）</span></td>
       <td>判定は画面（リカバリの間隔が過ぎたあとに認証できるか）で行い、端末とサーバーのずれは開発用の手段で準備する方針。iOSは開発用デバッグメニュー（<code>FacePropertiesDebugView</code>）に「LocalDB削除」「FaceMEキャッシュ削除」があるが、Android版（develop）には相当する画面が無い（仮の画面のみ）。手段の有無を開発に確認し、無ければシナリオは作らず赤カードとして残す。<br>成果物（2026-12-07）：実機の手段が決まるまで、食い違いが直ること・実行のタイミング・設定変更の反映は ApplicationUnit のシナリオで担保する（<code>FaceSync/scenarios.md</code> ルール⑧）。有効→無効にしたときの扱いは赤カード⑮。</td>
       <td class="no">—</td>
+    </tr>
+    <tr>
+      <td class="no">83</td>
+      <td class="nm">端末がスリープしないこと（どの画面でも）をどこで見るか</td>
+      <td>⑮ ⑱</td>
+      <td><span class="pill p-done">⑮（どの画面でもスリープしないことを確認する）。⑱ではスリープからの復帰を扱わない</span></td>
+      <td>アプリはどの画面でも端末をスリープさせない（Android版 <code>MainActivity.kt:35</code> の <code>FLAG_KEEP_SCREEN_ON</code>）ため、⑱の「長く動かし続けたあとの反映」ではスリープ復帰の例を外した。⑮で全画面を確認する方針は 2026-12-07 に決定済みだが、<code>IdleTimeout/rules.md</code> ルール⑦はカメラ認証画面のみのままで、⑮側の反映は後日マージの予定（それまでは食い違う）。</td>
+      <td class="no">2026-12-07</td>
     </tr>
   </table>
   </div>
