@@ -492,7 +492,7 @@ td.path code { background: none; padding: 0; font-size: 11.5px; white-space: nor
     <tr data-keys="CAM"><td class="no">⑰</td><td class="nm">なりすまし防止を行える</td><td><span class="scr">カメラ認証</span><br><span class="hint">この画面の上に<b>動作の指示</b>（ハイセキュリティ）と<b>なりすまし検知の案内</b>（カメラの枠の下の帯）が出る（独立した画面としては登録していない）</span></td><td><span class="pill p-done">成果物あり</span></td><td>AntiSpoofing</td></tr>
     <tr data-keys="CAM"><td class="no">⑯</td><td class="nm">オペレーターを呼び出せる</td><td><span class="scr">カメラ認証</span></td><td><span class="pill p-todo">未着手</span></td><td>—</td></tr>
     <tr data-keys="CAM"><td class="no">⑮</td><td class="nm">無操作でカメラ画面から自動復帰できる</td><td><span class="scr">カメラ認証</span></td><td><span class="pill p-todo">未着手</span></td><td>—</td></tr>
-    <tr data-keys="PREP,CAM"><td class="no">⑱</td><td class="nm">顔の特徴量を同期できる</td><td><span class="scr">起動準備</span><span class="scr">カメラ認証</span></td><td><span class="pill p-todo">未着手</span></td><td>—</td></tr>
+    <tr data-keys="PREP,CAM"><td class="no">⑱</td><td class="nm">顔の特徴量を同期できる</td><td><span class="scr">起動準備</span><span class="scr">カメラ認証</span><br><span class="hint">取り込み中は<b>カメラ認証画面の右下に進捗表示</b>（文言とバー）が出る。起動準備画面には出ない（iOS基準。赤カード⑧）</span></td><td><span class="pill p-done">成果物あり</span></td><td>FaceSync</td></tr>
 
     <tr class="grp"><td colspan="5">D. 予約の操作</td></tr>
     <tr data-keys="HOME,CAM,BG5"><td class="no">⑳</td><td class="nm">作成済みの予約に入室(チェックイン)して解錠できる</td><td><span class="scr">ホーム</span><span class="scr">カメラ認証</span></td><td><span class="pill p-todo">未着手</span></td><td>—</td></tr>
@@ -549,7 +549,7 @@ td.path code { background: none; padding: 0; font-size: 11.5px; white-space: nor
     <tr><th>処理</th><th>いつ動くか</th><th>実装（iOS）</th><th>担当チケット</th></tr>
     <tr class="grp"><td colspan="4">ブート画面</td></tr>
     <tr data-keys="BOOT"><td class="nm">アプリ固有情報の初期化</td><td>画面表示時</td><td class="path"><code>setUnchangeApplicationUniqueValueOnBootUseCase.execute()</code></td><td>要確認 <span class="pill p-open">要確認</span></td></tr>
-    <tr data-keys="BOOT"><td class="nm">端末内の顔情報の有無の確認</td><td>画面表示時</td><td class="path"><code>checkLocalFaceExistsUseCase.execute()</code></td><td>⑱（要確認） <span class="pill p-open">要確認</span></td></tr>
+    <tr data-keys="BOOT"><td class="nm">端末内の顔情報の有無の確認</td><td>画面表示時</td><td class="path"><code>checkLocalFaceExistsUseCase.execute()</code></td><td>⑱</td></tr>
     <tr data-keys="BOOT"><td class="nm">保存済みログイン状態の確認</td><td>画面表示時</td><td class="path"><code>loginUtil.isLoggingIn()</code></td><td>⑥</td></tr>
     <tr data-keys="BOOT"><td class="nm">認証情報の更新</td><td>画面表示時</td><td class="path"><code>refreshAuthUseCase.execute()</code></td><td>⑥（要確認） <span class="pill p-open">要確認</span></td></tr>
     <tr data-keys="BOOT"><td class="nm">ネットワーク接続の確認</td><td>画面表示時</td><td class="path"><code>NetworkReachabilityService.shared.isNetworkConnected</code></td><td>⑥</td></tr>
@@ -1023,9 +1023,9 @@ td.path code { background: none; padding: 0; font-size: 11.5px; white-space: nor
       <td class="no">48</td>
       <td class="nm">顔情報の同期の進捗・件数はどこで観測するか</td>
       <td>⑱ ⑤</td>
-      <td><span class="pill p-open">赤カード（未確定）</span></td>
-      <td>管理メニューの「顔認識機能のデバッグ」から開くのは <code>FaceRecognitionDebugView</code> で、映した顔の検出結果・類似度・該当メンバーを表示する画面。端末内の顔情報の件数・ダウンロードの進捗・削除の操作を持つ <code>FacePropertiesDebugView</code> は開発用デバッグメニュー（<code>DebugView</code>）配下であり、QAが通常の運用で到達できるかが未確認のため。⑱の着手時に観測手段を決める。</td>
-      <td class="no">—</td>
+      <td><span class="pill p-done">⑱。カメラ認証画面右下の進捗表示（文言とバー）が出て消えることで見て、件数は見ない。同期できたかは「登録した人が認証できる」で判定する。開発用デバッグ画面は判定に使わない</span></td>
+      <td>管理メニューの「顔認識機能のデバッグ」から開くのは <code>FaceRecognitionDebugView</code> で、映した顔の検出結果・類似度・該当メンバーを表示する画面。端末内の顔情報の件数・ダウンロードの進捗・削除の操作を持つ <code>FacePropertiesDebugView</code> は開発用デバッグメニュー（<code>DebugView</code>）配下であり、QAが通常の運用で到達できるかが未確認のため。⑱の着手時に観測手段を決める。期待値の基準とするiOSの進捗表示（<code>FacePropertyProgressView</code>）は「顔情報をダウンロードしています」とバーのみで件数を出さないため、件数は観測対象にしない（Androidの「顔データ取得中: n / m」との違いは⑱の赤カードで確認する）。⑱の責務の確定で決定（2026-12-07）。</td>
+      <td class="no">2026-12-07</td>
     </tr>
     <tr>
       <td class="no">49</td>
@@ -1267,13 +1267,45 @@ td.path code { background: none; padding: 0; font-size: 11.5px; white-space: nor
       <td>参照元では、なりすまし防止の有効は「設定が有効 かつ 現在時刻が期間内」で決まる（<code>FaceAuthentication.swift:137-142</code>）。⑰のチケット本文には期間の記述が無く、Android版では期間の設定値が判定に使われていない（2026-12-04 時点）。どのチケットにも載らないと実装されないまま完了扱いになるおそれがある（⑰ 赤カード⑤）。レビュー指摘により⑰の受け入れ条件に加える方向で決定（2026-12-07）。</td>
       <td class="no">2026-12-07</td>
     </tr>
+    <tr>
+      <td class="no">79</td>
+      <td class="nm">ログアウト時の顔情報の破棄はどこで見るか</td>
+      <td>⑱ ① ⑤</td>
+      <td><span class="pill p-done">⑱</span></td>
+      <td>①ログイン（<code>Login/rules.md</code>）・⑤管理メニューのログアウト（<code>AdminMenu/rules.md</code> ルール⑧）のどちらにも顔情報の扱いが含まれていないため。⑱の責務の確定で決定（2026-12-07）。</td>
+      <td class="no">2026-12-07</td>
+    </tr>
+    <tr>
+      <td class="no">80</td>
+      <td class="nm">管理メニュー「顔情報の再取得」の責務をどう分けるか</td>
+      <td>⑤ ⑱</td>
+      <td><span class="pill p-done">ボタンを押して画面が変わらないところまでは⑤。そのあと再同期されて認証できることは⑱</span></td>
+      <td>⑤のルールでは「顔認証キャッシュがリセットされる（画面遷移なし）」までを扱っており、再同期の結果は同期の責務であるため。⑱の責務の確定で決定（2026-12-07）。</td>
+      <td class="no">2026-12-07</td>
+    </tr>
+    <tr>
+      <td class="no">81</td>
+      <td class="nm">アプリのバージョン変更時の顔情報の再取得はどこで見るか</td>
+      <td>⑥ ⑱</td>
+      <td><span class="pill p-done">⑱</span></td>
+      <td>⑥設定値の読み込み（<code>SettingLoader/rules.md</code>）では、アプリのバージョンによる顔情報の再取得を別機能として外しているため。⑱の責務の確定で決定（2026-12-07）。</td>
+      <td class="no">2026-12-07</td>
+    </tr>
+    <tr>
+      <td class="no">82</td>
+      <td class="nm">定期リカバリ（⑱の受け入れ条件③）をどう検証するか</td>
+      <td>⑱</td>
+      <td><span class="pill p-open">赤カード（未確定）</span></td>
+      <td>判定は画面（リカバリの間隔が過ぎたあとに認証できるか）で行い、端末とサーバーのずれは開発用の手段で準備する方針。iOSは開発用デバッグメニュー（<code>FacePropertiesDebugView</code>）に「LocalDB削除」「FaceMEキャッシュ削除」があるが、Android版（develop）には相当する画面が無い（仮の画面のみ）。手段の有無を開発に確認し、無ければシナリオは作らず赤カードとして残す。<br>成果物（2026-12-07）：実機の手段が決まるまで、食い違いが直ること・実行のタイミング・設定変更の反映は ApplicationUnit のシナリオで担保する（<code>FaceSync/scenarios.md</code> ルール⑧）。有効→無効にしたときの扱いは赤カード⑮。</td>
+      <td class="no">—</td>
+    </tr>
   </table>
   </div>
 </section>
 
 <section>
   <h2>カバレッジ</h2>
-  <div class="cov"><b>15 / 31</b><span class="hint">チケット（48%）に成果物あり。</span></div>
+  <div class="cov"><b>17 / 31</b><span class="hint">チケット（55%）に成果物あり。</span></div>
   <div class="tbl-wrap">
   <table>
     <tr><th>チケット</th><th>成果物</th><th>ルール</th><th>シナリオ</th><th>状態</th></tr>
@@ -1293,7 +1325,8 @@ td.path code { background: none; padding: 0; font-size: 11.5px; white-space: nor
     <tr><td class="nm">⑭ 認証失敗・顔未登録をハンドリングできる</td><td>AuthFailure</td><td>5本</td><td>20件</td><td><span class="pill p-done">成果物あり</span></td></tr>
     <tr><td class="nm">⑮ 無操作でカメラ画面から自動復帰できる</td><td>IdleTimeout</td><td>8本</td><td>19件</td><td><span class="pill p-done">成果物あり</span></td></tr>
     <tr><td class="nm">⑰ なりすまし防止を行える</td><td>AntiSpoofing</td><td>7本</td><td>20件</td><td><span class="pill p-done">成果物あり</span></td></tr>
-    <tr><td class="nm">残り15チケット</td><td>—</td><td>—</td><td>—</td><td><span class="pill p-todo">未着手</span></td></tr>
+    <tr><td class="nm">⑱ 顔の特徴量を同期できる</td><td>FaceSync</td><td>8本</td><td>27件</td><td><span class="pill p-done">成果物あり</span></td></tr>
+    <tr><td class="nm">残り14チケット</td><td>—</td><td>—</td><td>—</td><td><span class="pill p-todo">未着手</span></td></tr>
   </table>
   </div>
 </section>

@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>顔の特徴量を同期できる</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: light;
+  --bg: #F4F6F9;
+  --lane: #EAEEF3;
+  --surface: #FFFFFF;
+  --ink: #1B2430;
+  --muted: #5E6B7A;
+  --line: #D3DAE3;
+  --flow: #0F7C7B;
+  --flow-soft: #DCF0EE;
+  --save: #3B57C4;
+  --save-soft: #E4E9FA;
+  --err: #C43C3C;
+  --err-soft: #FBE5E5;
+  --hot: #D98E04;
+  --hot-ink: #7E5300;
+  --hot-soft: #FCEFD3;
+  --ok: #2E8B57;
+  --font-display: "Zen Kaku Gothic New", "Noto Sans JP", "Hiragino Sans", "Yu Gothic", sans-serif;
+  --font-body: "Noto Sans JP", "Hiragino Sans", "Yu Gothic", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #11161D; --lane: #181F28; --surface: #1F2732; --ink: #E7ECF2; --muted: #9DA9B7; --line: #2E3843;
+    --flow: #4FC3C0; --flow-soft: #163A39; --save: #93A6F5; --save-soft: #232D52;
+    --err: #F08080; --err-soft: #4A2424; --hot: #F2B441; --hot-ink: #F2B441; --hot-soft: #4A3A14; --ok: #6CCB8C;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #11161D; --lane: #181F28; --surface: #1F2732; --ink: #E7ECF2; --muted: #9DA9B7; --line: #2E3843;
+  --flow: #4FC3C0; --flow-soft: #163A39; --save: #93A6F5; --save-soft: #232D52;
+  --err: #F08080; --err-soft: #4A2424; --hot: #F2B441; --hot-ink: #F2B441; --hot-soft: #4A3A14; --ok: #6CCB8C;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.6;
+  padding-inline: 16px;
+  padding-block: 24px 48px;
+}
+.wrap { max-width: 1400px; margin: 0 auto; display: grid; gap: 28px; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; line-height: 1.3; }
+h1 { font-size: 26px; font-weight: 700; }
+h2 { font-size: 18px; font-weight: 700; }
+h3 { font-size: 14px; font-weight: 700; }
+p { margin: 0; }
+.eyebrow { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+.lead { color: var(--muted); max-width: 60ch; }
+
+header { display: grid; gap: 8px; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 6px; }
+.controls label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-size: 13px; }
+.controls input { accent-color: var(--flow); width: 16px; height: 16px; }
+#status { font-size: 13px; color: var(--muted); }
+button.link {
+  font: inherit; font-size: 13px; color: var(--flow); background: none; border: 1px solid var(--flow);
+  border-radius: 999px; padding: 3px 12px; cursor: pointer;
+}
+button.link:hover { background: var(--flow-soft); }
+button.link:focus-visible, .hit:focus-visible, .card:focus-visible { outline: 2px solid var(--hot); outline-offset: 2px; }
+
+/* ---- map ---- */
+figure { margin: 0; display: grid; gap: 10px; }
+.scroll { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px; }
+svg.map { display: block; min-width: 1100px; width: 100%; height: auto; }
+figcaption { color: var(--muted); font-size: 13px; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 12px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 26px; height: 0; border-top: 3px solid; border-radius: 2px; }
+.sw.flow { border-color: var(--flow); }
+.sw.save { border-color: var(--save); border-top-style: dashed; }
+.sw.err { border-color: var(--err); }
+
+.lane { fill: var(--lane); stroke: var(--line); }
+.lane-label { font: 700 12px var(--font-display); fill: var(--muted); }
+.screen { fill: var(--surface); stroke: var(--ink); stroke-width: 1.5; }
+.screen-bar { fill: var(--ink); opacity: .85; }
+.step { fill: var(--surface); stroke: var(--flow); stroke-width: 1.6; }
+.step-diamond { fill: var(--flow-soft); stroke: var(--flow); stroke-width: 1.6; }
+.t-name { font: 700 13px var(--font-body); fill: var(--ink); }
+.t-sub { font: 400 11px var(--font-body); fill: var(--muted); }
+.t-screen { font: 700 13px var(--font-display); fill: var(--ink); }
+.flow { fill: none; stroke: var(--flow); stroke-width: 2; }
+.lbl { font: 500 11px var(--font-body); fill: var(--flow); }
+.save { fill: none; stroke: var(--save); stroke-width: 1.6; stroke-dasharray: 5 4; }
+.save-box { fill: var(--save-soft); stroke: var(--save); stroke-width: 1.5; }
+.t-save { font: 700 12px var(--font-body); fill: var(--ink); }
+.t-save-note { font: 500 11px var(--font-body); fill: var(--save); }
+.err { font: 500 11px var(--font-body); fill: var(--err); }
+.err-line { fill: none; stroke: var(--err); stroke-width: 1.6; }
+.arw-flow { fill: var(--flow); }
+.arw-save { fill: var(--save); }
+.arw-err { fill: var(--err); }
+
+.hit { cursor: pointer; transition: opacity .15s; }
+.hit:hover .step, .hit:hover .screen, .hit:hover .step-diamond, .hit:hover .save-box { stroke-width: 2.5; }
+.hit.active .step, .hit.active .screen, .hit.active .step-diamond, .hit.active .save-box { stroke: var(--hot); stroke-width: 3.5; }
+.has-sel .hit:not(.active) { opacity: .38; }
+@media (prefers-reduced-motion: reduce) { .hit, .card { transition: none; } }
+
+/* ---- test index ---- */
+.index { display: grid; gap: 14px; }
+.hint { font-size: 13px; color: var(--muted); }
+.group { display: grid; gap: 8px; }
+.group h3 { color: var(--muted); font-size: 12px; letter-spacing: .06em; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
+.card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px;
+  display: grid; gap: 6px; cursor: pointer; transition: opacity .15s, border-color .15s;
+}
+.card:hover { border-color: var(--flow); }
+.card .ttl { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; font-weight: 500; line-height: 1.4; }
+.dot { flex: 0 0 auto; width: 10px; height: 10px; border-radius: 50%; margin-top: 5px; }
+.dot.ok { background: var(--ok); }
+.dot.ng { background: var(--err); }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; align-items: flex-start; align-content: flex-start; }
+.card { align-content: start; }
+.chip { font-size: 11px; padding: 1px 8px; border-radius: 999px; background: var(--flow-soft); color: var(--flow); font-weight: 500; white-space: nowrap; }
+.chip[data-k="A"], .chip[data-k="B"], .chip[data-k="C"] { background: var(--save-soft); color: var(--save); }
+.chip[data-k="BOOT"], .chip[data-k="ADM"], .chip[data-k="WH"], .chip[data-k="CAM"], .chip[data-k="Q"] { background: var(--lane); color: var(--ink); border: 1px solid var(--line); }
+.has-sel .card:not(.match) { opacity: .3; }
+.has-sel .card.match { border-color: var(--hot); box-shadow: 0 0 0 2px var(--hot-soft); }
+
+/* ---- message table ---- */
+table { border-collapse: collapse; width: 100%; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; font-size: 13px; }
+th, td { text-align: left; padding: 8px 12px; border-top: 1px solid var(--line); vertical-align: top; }
+th { background: var(--lane); color: var(--muted); font-size: 12px; font-weight: 700; }
+tr:first-child th { border-top: 0; }
+td.msg { font-weight: 500; }
+.tbl-wrap { overflow-x: auto; }
+
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <p class="eyebrow">FaceSync ／ 全体マップ</p>
+  <h1>顔の特徴量を同期できる</h1>
+  <p class="lead">workhub に登録された顔情報が端末に取り込まれ、その後の追加・変更・削除も端末に反映され続けて、カメラ認証の結果（照会中に進むか、「顔情報が未登録です」になるか）に表れるまでを1枚にしたもの。図の箱やテストケースをクリックすると、対応する場所が光ります。</p>
+  <div class="controls">
+    <button class="link" id="clearBtn" type="button">選択を解除</button>
+    <span id="status">箱をクリックすると、その場所に関係するテストだけが残ります</span>
+  </div>
+</header>
+
+<section>
+<figure>
+  <div class="scroll">
+  <svg class="map" viewBox="0 0 1440 560" role="img" aria-label="顔情報の同期の流れ。上段は画面、中段は裏側の処理、下段は端末に残るもの。起動・ログインすると、顔認証を使う端末かを見て、使うなら端末に顔情報があるかを見る。無ければ全部を取り込み、あれば前回の続きから取り込む。そのあとは workhub での変更を待ち受けて反映し、定期的にサーバーと突き合わせる。管理メニューの再取得とログアウトでは端末の顔情報を消して取り込み直す。">
+    <defs>
+      <marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arw-flow"/></marker>
+      <marker id="arwS" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arw-save"/></marker>
+      <marker id="arwE" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arw-err"/></marker>
+    </defs>
+
+    <!-- lanes -->
+    <rect class="lane" x="0" y="16" width="1440" height="128" rx="12"/>
+    <rect class="lane" x="0" y="156" width="1440" height="252" rx="12"/>
+    <rect class="lane" x="0" y="418" width="1440" height="126" rx="12"/>
+    <text class="lane-label" x="1424" y="38" text-anchor="end">画面（利用者・管理者が見るもの）</text>
+    <text class="lane-label" x="1424" y="178" text-anchor="end">裏側で起きていること</text>
+    <text class="lane-label" x="1424" y="440" text-anchor="end">端末に残るもの（止めたあとの続き）</text>
+
+    <!-- flow arrows -->
+    <path class="flow" marker-end="url(#arw)" d="M100 116 V188"/>
+    <text class="lbl" x="108" y="160">起動・ログイン</text>
+    <path class="flow" marker-end="url(#arw)" d="M175 232 H243"/>
+    <text class="lbl" x="226" y="222" text-anchor="middle">使う</text>
+    <path class="flow" marker-end="url(#arw)" d="M395 232 H443"/>
+    <text class="lbl" x="419" y="222" text-anchor="middle">無い</text>
+    <path class="flow" marker-end="url(#arw)" d="M320 274 V372 H443"/>
+    <text class="lbl" x="328" y="330">ある</text>
+    <path class="flow" marker-end="url(#arw)" d="M595 232 H658"/>
+    <text class="lbl" x="627" y="222" text-anchor="middle">終わったら</text>
+    <path class="flow" marker-end="url(#arw)" d="M595 360 H625 V252 H658"/>
+    <path class="flow" marker-end="url(#arw)" d="M745 116 V198"/>
+    <text class="lbl" x="753" y="160">登録・変更・削除</text>
+    <path class="flow" marker-end="url(#arw)" d="M830 232 H1090 V118"/>
+    <text class="lbl" x="960" y="222" text-anchor="middle">取り込み済みの顔で照合</text>
+    <path class="flow" marker-end="url(#arw)" d="M1180 84 H1248"/>
+    <text class="lbl" x="1214" y="76" text-anchor="middle">登録済み</text>
+    <path class="flow" marker-end="url(#arw)" d="M245 100 H205 V320 H100 V338"/>
+    <text class="lbl" x="110" y="332">再取得・ログアウト</text>
+    <path class="flow" marker-end="url(#arw)" d="M175 372 H262 V248"/>
+    <text class="lbl" x="182" y="364">消したあと</text>
+
+    <!-- save links -->
+    <path class="save" marker-end="url(#arwS)" d="M520 443 V406"/>
+    <text class="t-save-note" x="528" y="428">続きの位置</text>
+    <path class="save" marker-end="url(#arwS)" d="M745 404 V443"/>
+    <text class="t-save-note" x="753" y="428">食い違いを直す</text>
+    <path class="save" marker-end="url(#arwS)" d="M830 250 H850 V465 H832"/>
+    <text class="t-save-note" x="858" y="440">反映</text>
+    <path class="save" marker-end="url(#arwS)" d="M90 404 V465 H443"/>
+    <path class="save" marker-end="url(#arwS)" d="M130 404 V528 H745 V487"/>
+    <text class="t-save-note" x="140" y="458">消す</text>
+
+    <!-- lane A: screens -->
+    <g class="hit" data-key="BOOT" tabindex="0" role="button" aria-label="起動・ログイン">
+      <rect class="screen" x="25" y="52" width="150" height="64" rx="10"/>
+      <rect class="screen-bar" x="85" y="58" width="30" height="3" rx="1.5"/>
+      <text class="t-screen" x="100" y="82" text-anchor="middle">起動・ログイン</text>
+      <text class="t-sub" x="100" y="102" text-anchor="middle">認証方法の保存も</text>
+    </g>
+    <g class="hit" data-key="ADM" tabindex="0" role="button" aria-label="管理メニュー">
+      <rect class="screen" x="245" y="52" width="150" height="64" rx="10"/>
+      <rect class="screen-bar" x="305" y="58" width="30" height="3" rx="1.5"/>
+      <text class="t-screen" x="320" y="82" text-anchor="middle">管理メニュー</text>
+      <text class="t-sub" x="320" y="102" text-anchor="middle">顔情報の再取得・ログアウト</text>
+    </g>
+    <g class="hit" data-key="WH" tabindex="0" role="button" aria-label="workhub">
+      <rect class="screen" x="660" y="52" width="170" height="64" rx="10"/>
+      <rect class="screen-bar" x="730" y="58" width="30" height="3" rx="1.5"/>
+      <text class="t-screen" x="745" y="82" text-anchor="middle">workhub</text>
+      <text class="t-sub" x="745" y="102" text-anchor="middle">メンバーの顔を登録・削除</text>
+    </g>
+    <g class="hit" data-key="CAM" tabindex="0" role="button" aria-label="カメラ認証画面">
+      <rect class="screen" x="1000" y="52" width="180" height="64" rx="10"/>
+      <rect class="screen-bar" x="1075" y="58" width="30" height="3" rx="1.5"/>
+      <text class="t-screen" x="1090" y="82" text-anchor="middle">カメラ認証画面</text>
+      <text class="t-sub" x="1090" y="102" text-anchor="middle">右下に進捗表示（③④の間）</text>
+      <text class="err" x="1000" y="292">✕ まだ取り込まれていない人</text>
+      <text class="err" x="1000" y="308">✕ 削除済み・前の組織の人</text>
+      <text class="err" x="1000" y="324">→ 顔情報が未登録です</text>
+    </g>
+    <g class="hit" data-key="Q" tabindex="0" role="button" aria-label="照会中です">
+      <rect class="screen" x="1250" y="52" width="170" height="64" rx="10"/>
+      <rect class="screen-bar" x="1320" y="58" width="30" height="3" rx="1.5"/>
+      <text class="t-screen" x="1335" y="82" text-anchor="middle">照会中です...</text>
+      <text class="t-sub" x="1335" y="102" text-anchor="middle">＝ 本人と特定された</text>
+    </g>
+
+    <!-- lane B: steps -->
+    <g class="hit" data-key="1" tabindex="0" role="button" aria-label="顔認証を使うか">
+      <polygon class="step-diamond" points="100,190 175,232 100,274 25,232"/>
+      <text class="t-name" x="100" y="229" text-anchor="middle">① 顔認証を</text>
+      <text class="t-name" x="100" y="245" text-anchor="middle">使う？</text>
+      <text class="t-sub" x="25" y="292">使わない（QRのみ）</text>
+      <text class="t-sub" x="25" y="308">→ 取り込まない</text>
+    </g>
+    <g class="hit" data-key="2" tabindex="0" role="button" aria-label="端末に顔情報はあるか">
+      <polygon class="step-diamond" points="320,190 395,232 320,274 245,232"/>
+      <text class="t-name" x="320" y="229" text-anchor="middle">② 端末に</text>
+      <text class="t-name" x="320" y="245" text-anchor="middle">顔情報は？</text>
+    </g>
+    <g class="hit" data-key="3" tabindex="0" role="button" aria-label="全部を取り込む">
+      <rect class="step" x="445" y="200" width="150" height="64" rx="8"/>
+      <text class="t-name" x="520" y="224" text-anchor="middle">③ 全部を取り込む</text>
+      <text class="t-sub" x="520" y="242" text-anchor="middle">進捗表示を出す</text>
+      <text class="err" x="445" y="292">✕ 通信が切れた</text>
+      <text class="err" x="445" y="308">→ 戻ると残りを取り込む</text>
+    </g>
+    <g class="hit" data-key="4" tabindex="0" role="button" aria-label="続きから取り込む">
+      <rect class="step" x="445" y="340" width="150" height="64" rx="8"/>
+      <text class="t-name" x="520" y="364" text-anchor="middle">④ 続きから取り込む</text>
+      <text class="t-sub" x="520" y="382" text-anchor="middle">変わった分があれば進捗</text>
+    </g>
+    <g class="hit" data-key="5" tabindex="0" role="button" aria-label="変更を待ち受ける">
+      <rect class="step" x="660" y="200" width="170" height="64" rx="8"/>
+      <text class="t-name" x="745" y="224" text-anchor="middle">⑤ 変更を待ち受ける</text>
+      <text class="t-sub" x="745" y="242" text-anchor="middle">すぐ反映・進捗は出ない</text>
+      <text class="err" x="660" y="292">✕ 通信が切れた</text>
+      <text class="err" x="660" y="308">→ 戻ると追いつく</text>
+    </g>
+    <g class="hit" data-key="6" tabindex="0" role="button" aria-label="定期の突き合わせ">
+      <rect class="step" x="660" y="340" width="170" height="64" rx="8"/>
+      <text class="t-name" x="745" y="364" text-anchor="middle">⑥ 定期の突き合わせ</text>
+      <text class="t-sub" x="745" y="382" text-anchor="middle">起動5分後・設定の間隔ごと</text>
+    </g>
+    <g class="hit" data-key="7" tabindex="0" role="button" aria-label="端末の顔情報を消す">
+      <rect class="step" x="25" y="340" width="150" height="64" rx="8"/>
+      <text class="t-name" x="100" y="364" text-anchor="middle">⑦ 端末の顔情報を消す</text>
+      <text class="t-sub" x="100" y="382" text-anchor="middle">どこまで取り込んだかも</text>
+    </g>
+
+    <!-- lane C: saved -->
+    <g class="hit" data-key="B" tabindex="0" role="button" aria-label="どこまで取り込んだか">
+      <rect class="save-box" x="445" y="445" width="150" height="40" rx="6"/>
+      <text class="t-save" x="520" y="470" text-anchor="middle">どこまで取り込んだか</text>
+      <text class="t-save-note" x="445" y="508">再起動 → ④ 続きから</text>
+    </g>
+    <g class="hit" data-key="A" tabindex="0" role="button" aria-label="端末の顔情報">
+      <rect class="save-box" x="660" y="445" width="170" height="40" rx="6"/>
+      <text class="t-save" x="745" y="470" text-anchor="middle">端末の顔情報</text>
+      <text class="t-save-note" x="760" y="508">空なら → ③ 全部を取り込む</text>
+    </g>
+  </svg>
+  </div>
+  <figcaption>緑の線が「うまくいく道」。赤の ✕ は「ここで止まると、どうなるか」。青の点線は端末に残るものとのやりとりで、アプリを止めても残り、次の起動で続きに使われます。</figcaption>
+  <div class="legend">
+    <span><i class="sw flow"></i>うまくいく道</span>
+    <span><i class="sw save"></i>端末に残るもの</span>
+    <span><i class="sw err"></i>止まる場所とその理由</span>
+  </div>
+</figure>
+</section>
+
+
+<section class="index">
+  <h2>テストケースは、図のどこの話？</h2>
+  <p class="hint">カードをクリックすると図の該当箇所が光ります。図の箱をクリックすると、その箱に関係するカードだけが残ります。● 緑＝うまくいく確認、● 赤＝止まったときの確認。</p>
+
+  <div class="group">
+    <h3>ルール① 端末に顔情報が無いと全部を取り込み、その間は進捗が出る</h3>
+    <div class="cards">
+      <div class="card" data-keys="BOOT,1,2,3,CAM"><div class="ttl"><i class="dot ok"></i>取り込み中にカメラ認証画面に入る → 右下に進捗表示とバー</div><div class="chips"></div></div>
+      <div class="card" data-keys="3,CAM"><div class="ttl"><i class="dot ok"></i>取り込みが終わる → 約1秒で進捗表示が消える</div><div class="chips"></div></div>
+      <div class="card" data-keys="BOOT,1,2,3,A,5,CAM,Q"><div class="ttl"><i class="dot ok"></i>初めてのログイン・再インストール・顔を加えて保存（顔認証を使ったことが無い端末） → 取り込み後に照会中</div><div class="chips"></div></div>
+      <div class="card" data-keys="BOOT,1,2,3"><div class="ttl"><i class="dot ok"></i>QRのみの端末で顔を加えて保存（顔認証を使ったことが無い端末） → 取り込みが始まる</div><div class="chips"></div></div>
+      <div class="card" data-keys="BOOT,3"><div class="ttl"><i class="dot ok"></i>取り込み中でも、起動準備画面には進捗表示は出ない</div><div class="chips"></div></div>
+      <div class="card" data-keys="BOOT,1,CAM"><div class="ttl"><i class="dot ok"></i>QRのみ／顔が1件も無い組織 → 進捗表示は出ない</div><div class="chips"></div></div>
+    </div>
+  </div>
+
+  <div class="group">
+    <h3>ルール② workhub での変更は、端末を操作しなくても反映される</h3>
+    <div class="cards">
+      <div class="card" data-keys="WH,5,A,CAM,Q"><div class="ttl"><i class="dot ok"></i>顔の追加 → 照会中</div><div class="chips"></div></div>
+      <div class="card" data-keys="WH,5,A,CAM,Q"><div class="ttl"><i class="dot ng"></i>別の顔に差し替え → 差し替え後の顔は照会中／元の顔は顔情報が未登録です</div><div class="chips"></div></div>
+      <div class="card" data-keys="WH,3,A,CAM"><div class="ttl"><i class="dot ng"></i>全部の取り込み中に削除 → 終わったあと顔情報が未登録です</div><div class="chips"></div></div>
+      <div class="card" data-keys="WH,5,A,CAM,Q"><div class="ttl"><i class="dot ng"></i>長く動かしたあと・スリープから戻ったあとに追加 → 照会中</div><div class="chips"></div></div>
+      <div class="card" data-keys="WH,5,A,CAM"><div class="ttl"><i class="dot ng"></i>長く動かしたあと・スリープから戻ったあとに削除 → 顔情報が未登録です</div><div class="chips"></div></div>
+      <div class="card" data-keys="WH,5,A,CAM"><div class="ttl"><i class="dot ng"></i>顔だけ削除・メンバー削除 → 顔情報が未登録です</div><div class="chips"></div></div>
+      <div class="card" data-keys="WH,5,CAM,Q"><div class="ttl"><i class="dot ok"></i>ほかの人を削除 → 削除していない人は照会中のまま</div><div class="chips"></div></div>
+      <div class="card" data-keys="WH,5,CAM,Q"><div class="ttl"><i class="dot ok"></i>カメラ認証画面を開いたまま追加 → 画面を出ずに照会中</div><div class="chips"></div></div>
+    </div>
+  </div>
+
+  <div class="group">
+    <h3>ルール③ アプリを止めている間の変更は、再起動後に反映される</h3>
+    <div class="cards">
+      <div class="card" data-keys="BOOT,1,2,B,4,5,CAM,Q"><div class="ttl"><i class="dot ok"></i>止めている間に追加（タスクキル・端末の再起動） → 再起動後に照会中</div><div class="chips"></div></div>
+      <div class="card" data-keys="BOOT,1,2,B,4,CAM"><div class="ttl"><i class="dot ng"></i>止めている間に削除 → 再起動後に顔情報が未登録です</div><div class="chips"></div></div>
+      <div class="card" data-keys="BOOT,1,2,B,4,CAM"><div class="ttl"><i class="dot ok"></i>止めている間に変更なし → 進捗表示は出ない（取り込み直さない）</div><div class="chips"></div></div>
+    </div>
+  </div>
+
+  <div class="group">
+    <h3>ルール④ 通信が切れている間の変更は、戻ったあとに反映される</h3>
+    <div class="cards">
+      <div class="card" data-keys="5,CAM,Q"><div class="ttl"><i class="dot ng"></i>通信が切れている間に追加・削除 → 戻ったあとに反映</div><div class="chips"></div></div>
+      <div class="card" data-keys="3,CAM"><div class="ttl"><i class="dot ng"></i>全部の取り込み中に通信が切れる → 戻ると残りについて進捗表示が出直す</div><div class="chips"></div></div>
+    </div>
+  </div>
+
+  <div class="group">
+    <h3>ルール⑤ 取り込みの途中でも、取り込み済みの人は認証できる</h3>
+    <div class="cards">
+      <div class="card" data-keys="B,4,A,CAM,Q"><div class="ttl"><i class="dot ok"></i>差分の取り込み中 → 前から登録済みの人は照会中</div><div class="chips"></div></div>
+      <div class="card" data-keys="3,CAM,Q"><div class="ttl"><i class="dot ok"></i>全部の取り込み中に未登録と出た人 → 終わったあとは照会中</div><div class="chips"></div></div>
+    </div>
+  </div>
+
+  <div class="group">
+    <h3>ルール⑥ ログアウトすると端末の顔情報が消える</h3>
+    <div class="cards">
+      <div class="card" data-keys="ADM,7,A,BOOT,1,2,3,CAM"><div class="ttl"><i class="dot ng"></i>別の組織でログインし直す → 前の組織だけの人は顔情報が未登録です</div><div class="chips"></div></div>
+      <div class="card" data-keys="ADM,7,BOOT,2,3,CAM,Q"><div class="ttl"><i class="dot ok"></i>別の組織でログインし直す → 新しい組織の人は照会中</div><div class="chips"></div></div>
+      <div class="card" data-keys="ADM,7,B,2,3,CAM"><div class="ttl"><i class="dot ok"></i>同じ組織でログインし直す → 全部を取り込み直し、進捗表示が出る</div><div class="chips"></div></div>
+    </div>
+  </div>
+
+  <div class="group">
+    <h3>ルール⑦ 管理メニューの「顔情報の再取得」で全部を取り込み直す</h3>
+    <div class="cards">
+      <div class="card" data-keys="ADM,7,2,3,CAM"><div class="ttl"><i class="dot ok"></i>再取得 → 全部の取り込みが始まり、進捗表示が出る</div><div class="chips"></div></div>
+      <div class="card" data-keys="ADM,7,3,CAM,Q"><div class="ttl"><i class="dot ok"></i>再取得のあと → 登録済みは照会中／削除済みは顔情報が未登録です</div><div class="chips"></div></div>
+    </div>
+  </div>
+
+  <div class="group">
+    <h3>ルール⑧ 定期の突き合わせで、端末とサーバーの食い違いが直る</h3>
+    <div class="cards">
+      <div class="card" data-keys="6,A"><div class="ttl"><i class="dot ok"></i>端末から欠けた人は戻り、削除済みで残った人は消える（進捗表示は出ない）</div><div class="chips"></div></div>
+      <div class="card" data-keys="6"><div class="ttl"><i class="dot ok"></i>起動5分後に1回目、以降は設定の間隔ごと（2回目の直前はまだ走らない）／無効なら走らない</div><div class="chips"></div></div>
+      <div class="card" data-keys="6"><div class="ttl"><i class="dot ok"></i>動かしたまま間隔を変える・無効→有効にする → 再起動しなくても新しい設定で走る</div><div class="chips"></div></div>
+    </div>
+  </div>
+
+  <div class="group">
+    <h3>通し（実機で最後まで）</h3>
+    <div class="cards">
+      <div class="card" data-keys="WH,5,A,CAM,Q"><div class="ttl"><i class="dot ok"></i>workhub で新しく顔を登録した人 → 端末を操作せずに照会中</div><div class="chips"></div></div>
+    </div>
+  </div>
+
+</section>
+
+<section>
+  <div style="display:grid;gap:10px">
+  <h2>画面の言葉で、どこの話かがわかる</h2>
+  <div class="tbl-wrap">
+  <table>
+    <tr><th>画面に出る言葉</th><th>止まった場所</th></tr>
+    <tr><td class="msg">顔情報をダウンロードしています</td><td>③ 全部を取り込んでいる間 ／ ④ 続きの取り込みで変わった分があるとき（カメラ認証画面の右下。終わると約1秒で消える）</td></tr>
+    <tr><td class="msg">顔情報が未登録です</td><td>③④ まだ取り込まれていない人 ／ ⑤⑥ workhub で削除された人 ／ ⑦ ログアウト前の組織だけの人</td></tr>
+  </table>
+  </div>
+  </div>
+</section>
+
+
+</div>
+
+<script>
+(function () {
+  var LABEL = {
+    BOOT: "起動・ログイン", ADM: "管理メニュー", WH: "workhub", CAM: "カメラ認証画面", Q: "照会中です...",
+    1: "① 顔認証を使う？", 2: "② 端末に顔情報は？", 3: "③ 全部を取り込む", 4: "④ 続きから取り込む",
+    5: "⑤ 変更を待ち受ける", 6: "⑥ 定期の突き合わせ", 7: "⑦ 端末の顔情報を消す",
+    A: "端末の顔情報", B: "どこまで取り込んだか"
+  };
+  var root = document.documentElement;
+  var hits = Array.prototype.slice.call(document.querySelectorAll(".hit"));
+  var cards = Array.prototype.slice.call(document.querySelectorAll(".card"));
+  var status = document.getElementById("status");
+
+  cards.forEach(function (c) {
+    var keys = c.getAttribute("data-keys").split(",");
+    var box = c.querySelector(".chips");
+    keys.forEach(function (k) {
+      var s = document.createElement("span");
+      s.className = "chip"; s.setAttribute("data-k", k); s.textContent = LABEL[k] || k;
+      box.appendChild(s);
+    });
+    c.setAttribute("tabindex", "0");
+    c.addEventListener("click", function () { selectCard(c, keys); });
+    c.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectCard(c, keys); } });
+  });
+
+  hits.forEach(function (h) {
+    var k = h.getAttribute("data-key");
+    h.addEventListener("click", function () { selectKey(k); });
+    h.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectKey(k); } });
+  });
+
+  function clear() {
+    root.classList.remove("has-sel");
+    hits.forEach(function (h) { h.classList.remove("active"); });
+    cards.forEach(function (c) { c.classList.remove("match"); });
+    status.textContent = "箱をクリックすると、その場所に関係するテストだけが残ります";
+  }
+  var lastKey = null, lastCard = null;
+  function selectKey(k) {
+    if (lastKey === k && !lastCard) { clear(); lastKey = null; return; }
+    clear(); lastKey = k; lastCard = null;
+    root.classList.add("has-sel");
+    var n = 0;
+    hits.forEach(function (h) { if (h.getAttribute("data-key") === k) h.classList.add("active"); });
+    cards.forEach(function (c) {
+      if (c.getAttribute("data-keys").split(",").indexOf(k) >= 0) { c.classList.add("match"); n++; }
+    });
+    status.textContent = "「" + (LABEL[k] || k) + "」に関係するテスト：" + n + " 件";
+  }
+  function selectCard(c, keys) {
+    if (lastCard === c) { clear(); lastCard = null; lastKey = null; return; }
+    clear(); lastCard = c; lastKey = null;
+    root.classList.add("has-sel");
+    c.classList.add("match");
+    hits.forEach(function (h) { if (keys.indexOf(h.getAttribute("data-key")) >= 0) h.classList.add("active"); });
+    status.textContent = "このテストが通る場所：" + keys.map(function (k) { return LABEL[k] || k; }).join(" → ");
+    var fig = document.querySelector("figure");
+    if (fig && fig.getBoundingClientRect().top < 0) fig.scrollIntoView({ block: "start" });
+  }
+  document.getElementById("clearBtn").addEventListener("click", function () { clear(); lastKey = null; lastCard = null; });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") { clear(); lastKey = null; lastCard = null; } });
+
+})();
+</script>
+</body>
+</html>
