@@ -274,8 +274,8 @@ td.msg { font-weight: 500; }
   <div class="group">
     <h3>ルール① ハイセキュリティは、指示どおりに2回動くと照会中へ</h3>
     <div class="cards">
-      <div class="card" data-keys="CAM,1,2,3,G"><div class="ttl"><i class="dot ok"></i>顔を映す → 検出中の枠のあと1回目の指示</div><div class="chips"></div></div>
-      <div class="card" data-keys="G,4"><div class="ttl"><i class="dot ok"></i>1回目の指示どおりに動く → 2回目の指示（上部のバー1本目が白く）</div><div class="chips"></div></div>
+      <div class="card" data-keys="CAM,1,2,3,G"><div class="ttl"><i class="dot ok"></i>顔を映す → 1回目の指示と上部のバー2本（どちらもグレー）</div><div class="chips"></div></div>
+      <div class="card" data-keys="G,4"><div class="ttl"><i class="dot ok"></i>1回目の指示どおりに動く → 2回目の指示（上部のバーの左が白く、右はグレーのまま）</div><div class="chips"></div></div>
       <div class="card" data-keys="G,4,Q"><div class="ttl"><i class="dot ok"></i>2回目の指示どおりに動く → 照会中</div><div class="chips"></div></div>
     </div>
   </div>
@@ -319,6 +319,14 @@ td.msg { font-weight: 500; }
     <h3>ルール⑥ 映り方の案内は、邪魔にならない場面でだけ出る</h3>
     <div class="cards">
       <div class="card" data-keys="3,4,5"><div class="ttl"><i class="dot ok"></i>指示の前・スムーズでは出る ／ 指示中は出ない</div><div class="chips"></div></div>
+    </div>
+  </div>
+
+  <div class="group">
+    <h3>ルール⑦ 設定を変えて保存すると、次から変更後の設定で判定する</h3>
+    <div class="cards">
+      <div class="card" data-keys="CAM,1,2,G,Q"><div class="ttl"><i class="dot ok"></i>モード・有効/無効・期間を変えて保存 → 次に顔を映すと変更後の流れ</div><div class="chips"></div></div>
+      <div class="card" data-keys="CAM,1,5"><div class="ttl"><i class="dot ng"></i>スムーズから無効・期間外に変えて保存 → 写真でも案内が出ない</div><div class="chips"></div></div>
     </div>
   </div>
 
