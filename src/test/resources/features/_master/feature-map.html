@@ -1255,17 +1255,17 @@ td.path code { background: none; padding: 0; font-size: 11.5px; white-space: nor
       <td class="no">77</td>
       <td class="nm">設定画面でなりすまし防止の設定（有効・モード・期間）を変えて保存したあと、カメラ認証画面に反映されることをどこで見るか</td>
       <td>⑰ ④</td>
-      <td><span class="pill p-open">未確定：⑰（反映後の振る舞い）で見るか、④ルール②（保存後に各画面へ反映される）の実例に1行足すかを決める</span></td>
-      <td>#69・#70 で決まっているのは「設定画面での表示・入力＝④」まで。④ルール②（<code>ReservationAuthSettings/rules.md</code>）の反映の実例は予約作成・予約情報の表示・認証方法などで、なりすまし防止の行が無い。⑰はモードを前提で決め打ちしている。⑰のセルフレビュー（R1-3-2）で検出。</td>
-      <td class="no">—</td>
+      <td><span class="pill p-done">⑰（設定を変えて保存したあと、カメラ認証画面の振る舞いが変わることを⑰で見る）。④ルール②には行を足さない</span></td>
+      <td>#69・#70 で決まっているのは「設定画面での表示・入力＝④」まで。④ルール②（<code>ReservationAuthSettings/rules.md</code>）の反映の実例は予約作成・予約情報の表示・認証方法などで、なりすまし防止の行が無い。⑰はモードを前提で決め打ちしている。⑰のセルフレビュー（R1-3-2）で検出。レビュー指摘により⑰で見ることに決定（2026-12-07）。</td>
+      <td class="no">2026-12-07</td>
     </tr>
     <tr>
       <td class="no">78</td>
       <td class="nm">なりすまし防止期間（期間外は判定しない）の実装を、どのチケットの受け入れ条件で担保するか</td>
       <td>⑰ ④</td>
-      <td><span class="pill p-open">未確定（赤カード）：⑰の受け入れ条件に加えるか、別チケットに切り出すかを開発チームに確認する。⑰の成果物（ルール⑤）は実装される前提で作成済み</span></td>
-      <td>参照元では、なりすまし防止の有効は「設定が有効 かつ 現在時刻が期間内」で決まる（<code>FaceAuthentication.swift:137-142</code>）。⑰のチケット本文には期間の記述が無く、Android版では期間の設定値が判定に使われていない（2026-12-04 時点）。どのチケットにも載らないと実装されないまま完了扱いになるおそれがある（⑰ 赤カード⑤）。</td>
-      <td class="no">—</td>
+      <td><span class="pill p-done">⑰の受け入れ条件に加える方向（チケット本文への追記を依頼する）。⑰の成果物（ルール⑤）は今のまま</span></td>
+      <td>参照元では、なりすまし防止の有効は「設定が有効 かつ 現在時刻が期間内」で決まる（<code>FaceAuthentication.swift:137-142</code>）。⑰のチケット本文には期間の記述が無く、Android版では期間の設定値が判定に使われていない（2026-12-04 時点）。どのチケットにも載らないと実装されないまま完了扱いになるおそれがある（⑰ 赤カード⑤）。レビュー指摘により⑰の受け入れ条件に加える方向で決定（2026-12-07）。</td>
+      <td class="no">2026-12-07</td>
     </tr>
   </table>
   </div>
@@ -1292,7 +1292,7 @@ td.path code { background: none; padding: 0; font-size: 11.5px; white-space: nor
     <tr><td class="nm">⑬ 個人コードで本人確認できる</td><td>PersonalCode</td><td>7本</td><td>15件</td><td><span class="pill p-done">成果物あり</span></td></tr>
     <tr><td class="nm">⑭ 認証失敗・顔未登録をハンドリングできる</td><td>AuthFailure</td><td>5本</td><td>20件</td><td><span class="pill p-done">成果物あり</span></td></tr>
     <tr><td class="nm">⑮ 無操作でカメラ画面から自動復帰できる</td><td>IdleTimeout</td><td>8本</td><td>19件</td><td><span class="pill p-done">成果物あり</span></td></tr>
-    <tr><td class="nm">⑰ なりすまし防止を行える</td><td>AntiSpoofing</td><td>6本</td><td>18件</td><td><span class="pill p-done">成果物あり</span></td></tr>
+    <tr><td class="nm">⑰ なりすまし防止を行える</td><td>AntiSpoofing</td><td>7本</td><td>20件</td><td><span class="pill p-done">成果物あり</span></td></tr>
     <tr><td class="nm">残り15チケット</td><td>—</td><td>—</td><td>—</td><td><span class="pill p-todo">未着手</span></td></tr>
   </table>
   </div>
