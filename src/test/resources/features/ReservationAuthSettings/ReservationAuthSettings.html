@@ -164,7 +164,7 @@ td.msg { font-weight: 500; }
 <section>
 <figure>
   <div class="scroll">
-  <svg class="map" viewBox="0 0 1440 640" role="img" aria-label="設定変更の流れ。上段は管理者が見る画面、中段は裏側で起きる処理、下段はタブレットに残るもの。管理者メニューから設定の画面を開き、今の設定を読み込み、入力を点検し、常時接続をすすめるか判定し、保存してコピーを残すか決め、元の画面に戻る。">
+  <svg class="map" viewBox="0 0 1440 640" role="img" aria-label="設定変更の流れ。上段は管理者が見る画面、中段は裏側で起きる処理、下段はタブレットに残るもの。管理者メニューから設定の画面を開き、今の設定を読み込み、入力を点検し、常時接続をすすめるか判定し、保存し、指定があればコピーを登録して、元の画面に戻る。">
     <defs>
       <marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arw-flow"/></marker>
       <marker id="arwS" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arw-save"/></marker>
@@ -194,16 +194,8 @@ td.msg { font-weight: 500; }
     <path class="flow" marker-end="url(#arw)" d="M640 312 H676"/>
     <path class="flow" marker-end="url(#arw)" d="M840 312 H876"/>
     <text class="lbl" x="858" y="304" text-anchor="middle">確認後</text>
-    <path class="flow" marker-end="url(#arw)" d="M1000 280 V124"/>
-    <text class="lbl" x="1008" y="210">保存できたら</text>
-    <path class="flow" marker-end="url(#arw)" d="M1050 124 V250 H1180 V276"/>
-    <text class="lbl" x="1058" y="244">名前を付けて残す</text>
+    <path class="flow" marker-end="url(#arw)" d="M1040 312 H1096"/>
     <path class="flow" marker-end="url(#arw)" d="M1260 312 H1290 V124"/>
-    <path class="flow" marker-end="url(#arw)" d="M1090 88 H1176"/>
-    <text class="lbl" x="1133" y="80" text-anchor="middle">残さない</text>
-    <path class="flow" marker-end="url(#arw)" d="M300 120 V128"/>
-    <path class="flow" marker-end="url(#arw)" d="M380 132 V124"/>
-    <text class="lbl" x="450" y="190">コピーして入れ替える</text>
 
     <!-- save links -->
     <path class="save" d="M960 344 V512"/>
@@ -222,20 +214,6 @@ td.msg { font-weight: 500; }
       <rect class="screen-bar" x="325" y="62" width="30" height="3" rx="1.5"/>
       <text class="t-screen" x="340" y="86" text-anchor="middle">設定の画面</text>
       <text class="t-sub" x="340" y="106" text-anchor="middle">各項目を入れ替える</text>
-    </g>
-    <g class="hit" data-key="copy" tabindex="0" role="button" aria-label="ほかの設定をまるごと持ってくる">
-      <rect class="screen" x="240" y="132" width="200" height="64" rx="10"/>
-      <rect class="screen-bar" x="325" y="138" width="30" height="3" rx="1.5"/>
-      <text class="t-screen" x="340" y="162" text-anchor="middle">ほかの設定を持ってくる</text>
-      <text class="t-sub" x="340" y="182" text-anchor="middle">ひな形／コピーした端末</text>
-      <text class="err" x="240" y="212">✕ 元にできる設定が0件 → 選べない</text>
-    </g>
-    <g class="hit" data-key="confirm" tabindex="0" role="button" aria-label="コピーとして残すかの確認">
-      <rect class="screen" x="900" y="56" width="190" height="64" rx="10"/>
-      <rect class="screen-bar" x="980" y="62" width="30" height="3" rx="1.5"/>
-      <text class="t-screen" x="995" y="86" text-anchor="middle">コピーとして残す？</text>
-      <text class="t-sub" x="995" y="106" text-anchor="middle">名前を付けるか、残さないか</text>
-      <text class="err" x="900" y="140">✕ 名前が空だと残せない</text>
     </g>
     <g class="hit" data-key="back" tabindex="0" role="button" aria-label="戻り先（管理者メニュー／ホーム画面）">
       <rect class="screen" x="1180" y="56" width="200" height="64" rx="10"/>
@@ -386,9 +364,9 @@ td.msg { font-weight: 500; }
   <div class="group">
     <h3>ルール⑨ コピーとして残す</h3>
     <div class="cards">
-      <div class="card" data-keys="confirm,5,back"><div class="ttl"><i class="dot ok"></i>コピー設定をONにして名前を入れて保存 → 設定といっしょに残る</div><div class="chips"></div></div>
-      <div class="card" data-keys="confirm,back"><div class="ttl"><i class="dot ok"></i>コピー設定をOFFのまま保存 → 残らない</div><div class="chips"></div></div>
-      <div class="card" data-keys="confirm"><div class="ttl"><i class="dot ng"></i>コピー設定ONで名前が空 → 保存できない</div><div class="chips"></div></div>
+      <div class="card" data-keys="4,5,back"><div class="ttl"><i class="dot ok"></i>コピー設定をONにして名前を入れて保存 → 設定といっしょに残る</div><div class="chips"></div></div>
+      <div class="card" data-keys="4,back"><div class="ttl"><i class="dot ok"></i>コピー設定をOFFのまま保存 → 残らない</div><div class="chips"></div></div>
+      <div class="card" data-keys="2"><div class="ttl"><i class="dot ng"></i>コピー設定ONで名前が空 → 保存できない</div><div class="chips"></div></div>
       <div class="card" data-keys="5"><div class="ttl"><i class="dot ok"></i>※残すときの細かい決まり（失敗したときの扱いなど）は別チケットで決める</div><div class="chips"></div></div>
     </div>
   </div>
@@ -403,18 +381,7 @@ td.msg { font-weight: 500; }
   </div>
 
   <div class="group">
-    <h3>ルール⑪ ほかの設定を持ってくる</h3>
-    <div class="cards">
-      <div class="card" data-keys="set,copy"><div class="ttl"><i class="dot ok"></i>ひな形／別の端末の設定で中身を入れ替える</div><div class="chips"></div></div>
-      <div class="card" data-keys="set,copy"><div class="ttl"><i class="dot ok"></i>確認でやめる → 今の入力はそのまま</div><div class="chips"></div></div>
-      <div class="card" data-keys="set,copy"><div class="ttl"><i class="dot ok"></i>入れ替えても名前と空間はそのまま</div><div class="chips"></div></div>
-      <div class="card" data-keys="copy"><div class="ttl"><i class="dot ng"></i>元にできる設定が0件 → 選べない</div><div class="chips"></div></div>
-      <div class="card" data-keys="copy"><div class="ttl"><i class="dot ok"></i>元にする設定の一覧（並び・検索・絞り込み・削除）は「予約認証モードで初期設定できる」で見る</div><div class="chips"></div></div>
-    </div>
-  </div>
-
-  <div class="group">
-    <h3>ルール⑫ 空間を変えたときの巻き添え</h3>
+    <h3>ルール⑪ 空間を変えたときの巻き添え</h3>
     <div class="cards">
       <div class="card" data-keys="set"><div class="ttl"><i class="dot ok"></i>空間を変える → 開ける機器の選択が外れる</div><div class="chips"></div></div>
       <div class="card" data-keys="set"><div class="ttl"><i class="dot ok"></i>つなぎっぱなしの対象からも外れる</div><div class="chips"></div></div>
@@ -424,7 +391,7 @@ td.msg { font-weight: 500; }
   </div>
 
   <div class="group">
-    <h3>ルール⑬ 各項目を入れ替える</h3>
+    <h3>ルール⑫ 各項目を入れ替える</h3>
     <div class="cards">
       <div class="card" data-keys="set"><div class="ttl"><i class="dot ok"></i>親をONにすると、ぶら下がる項目が出る</div><div class="chips"></div></div>
       <div class="card" data-keys="set"><div class="ttl"><i class="dot ok"></i>親をOFFにすると隠れる</div><div class="chips"></div></div>
@@ -444,7 +411,7 @@ td.msg { font-weight: 500; }
   </div>
 
   <div class="group">
-    <h3>ルール⑭ 数と文字数の決まり</h3>
+    <h3>ルール⑬ 数と文字数の決まり</h3>
     <div class="cards">
       <div class="card" data-keys="set,2,4"><div class="ttl"><i class="dot ok"></i>いちばん小さい値ちょうど → 保存できる</div><div class="chips"></div></div>
       <div class="card" data-keys="set,2"><div class="ttl"><i class="dot ng"></i>0・マイナス・空 → 項目ごとの言葉で止まる</div><div class="chips"></div></div>
@@ -460,15 +427,15 @@ td.msg { font-weight: 500; }
   </div>
 
   <div class="group">
-    <h3>ルール⑮ 途中で止めたとき</h3>
+    <h3>ルール⑭ 途中で止めたとき</h3>
     <div class="cards">
       <div class="card" data-keys="set,A"><div class="ttl"><i class="dot ng"></i>保存せずに止める → 入れかけは残らない</div><div class="chips"></div></div>
-      <div class="card" data-keys="confirm,A"><div class="ttl"><i class="dot ng"></i>残すかの確認で止める → 保存した分は消えない</div><div class="chips"></div></div>
+      <div class="card" data-keys="set,A"><div class="ttl"><i class="dot ng"></i>コピー設定を入れかけて止める → 入れかけは残らない</div><div class="chips"></div></div>
     </div>
   </div>
 
   <div class="group">
-    <h3>ルール⑯ 使えない時間帯を足すとき</h3>
+    <h3>ルール⑮ 使えない時間帯を足すとき</h3>
     <div class="cards">
       <div class="card" data-keys="set,A"><div class="ttl"><i class="dot ok"></i>開いたときの初めの値のまま → そのまま足せる</div><div class="chips"></div></div>
       <div class="card" data-keys="set,A"><div class="ttl"><i class="dot ng"></i>始まりを今より前にする → 足すボタンが押せなくなる</div><div class="chips"></div></div>
@@ -482,7 +449,7 @@ td.msg { font-weight: 500; }
   </div>
 
   <div class="group">
-    <h3>ルール⑰ 開いている間は画面が消えない</h3>
+    <h3>ルール⑯ 開いている間は画面が消えない</h3>
     <div class="cards">
       <div class="card" data-keys="set"><div class="ttl"><i class="dot ok"></i>自動ロックを最短にしても、設定の画面を開いている間は消えない</div><div class="chips"></div></div>
     </div>
@@ -491,9 +458,9 @@ td.msg { font-weight: 500; }
   <div class="group">
     <h3>通し（実機で最後まで）</h3>
     <div class="cards">
-      <div class="card" data-keys="menu,set,2,3,4,confirm,back,A"><div class="ttl"><i class="dot ok"></i>変えて保存 → ホーム画面に効いている</div><div class="chips"></div></div>
-      <div class="card" data-keys="menu,set,2,3,4,confirm,back,A"><div class="ttl"><i class="dot ok"></i>顔を足して保存 → 認証の画面で顔が使える</div><div class="chips"></div></div>
-      <div class="card" data-keys="menu,set,2,3,4,confirm,5,back"><div class="ttl"><i class="dot ok"></i>変えて保存 → 名前を付けてコピーを残す</div><div class="chips"></div></div>
+      <div class="card" data-keys="menu,set,2,3,4,back,A"><div class="ttl"><i class="dot ok"></i>変えて保存 → ホーム画面に効いている</div><div class="chips"></div></div>
+      <div class="card" data-keys="menu,set,2,3,4,back,A"><div class="ttl"><i class="dot ok"></i>顔を足して保存 → 認証の画面で顔が使える</div><div class="chips"></div></div>
+      <div class="card" data-keys="menu,set,2,3,4,5,back"><div class="ttl"><i class="dot ok"></i>変えて保存 → 名前を付けてコピーを残す</div><div class="chips"></div></div>
     </div>
   </div>
 </section>
@@ -537,8 +504,7 @@ td.msg { font-weight: 500; }
 <script>
 (function () {
   var LABEL = {
-    menu: "管理者メニュー", set: "設定の画面", copy: "ほかの設定を持ってくる",
-    confirm: "コピーとして残す？", back: "元の画面に戻る",
+    menu: "管理者メニュー", set: "設定の画面", back: "元の画面に戻る",
     "1": "① 今の設定を読み込む", "2": "② 入力を点検する",
     "3": "③ つなぎっぱなしをすすめる？", "4": "④ 設定を保存する", "5": "⑤ コピーを登録する",
     A: "残る：保存した設定"
