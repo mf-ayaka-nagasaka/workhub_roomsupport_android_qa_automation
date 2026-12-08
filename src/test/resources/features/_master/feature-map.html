@@ -1304,7 +1304,7 @@ td.path code { background: none; padding: 0; font-size: 11.5px; white-space: nor
       <td class="nm">端末がスリープしないこと（どの画面でも）をどこで見るか</td>
       <td>⑮ ⑱</td>
       <td><span class="pill p-done">⑮（どの画面でもスリープしないことを確認する）。⑱ではスリープからの復帰を扱わない</span></td>
-      <td>アプリはどの画面でも端末をスリープさせない（Android版 <code>MainActivity.kt:35</code> の <code>FLAG_KEEP_SCREEN_ON</code>）ため、⑱の「長く動かし続けたあとの反映」ではスリープ復帰の例を外した。⑮で全画面を確認する方針は 2026-12-07 に決定済みだが、<code>IdleTimeout/rules.md</code> ルール⑦はカメラ認証画面のみのままで、⑮側の反映は後日マージの予定（それまでは食い違う）。</td>
+      <td>アプリはどの画面でも端末をスリープさせない（Android版 <code>MainActivity.kt:35</code> の <code>FLAG_KEEP_SCREEN_ON</code>）ため、⑱ではスリープからの復帰を扱わない（⑱の「長く動かし続けたあとの反映」は、2026-12-08 に連続稼働の時間を前提にできないためシナリオから外し、品質判定基準 RE-03 の測定に委ねた）。⑮で全画面を確認する方針は 2026-12-07 に決定済みだが、<code>IdleTimeout/rules.md</code> ルール⑦はカメラ認証画面のみのままで、⑮側の反映は後日マージの予定（それまでは食い違う）。</td>
       <td class="no">2026-12-07</td>
     </tr>
   </table>
@@ -1333,7 +1333,7 @@ td.path code { background: none; padding: 0; font-size: 11.5px; white-space: nor
     <tr><td class="nm">⑭ 認証失敗・顔未登録をハンドリングできる</td><td>AuthFailure</td><td>5本</td><td>20件</td><td><span class="pill p-done">成果物あり</span></td></tr>
     <tr><td class="nm">⑮ 無操作でカメラ画面から自動復帰できる</td><td>IdleTimeout</td><td>8本</td><td>19件</td><td><span class="pill p-done">成果物あり</span></td></tr>
     <tr><td class="nm">⑰ なりすまし防止を行える</td><td>AntiSpoofing</td><td>7本</td><td>20件</td><td><span class="pill p-done">成果物あり</span></td></tr>
-    <tr><td class="nm">⑱ 顔の特徴量を同期できる</td><td>FaceSync</td><td>8本</td><td>27件</td><td><span class="pill p-done">成果物あり</span></td></tr>
+    <tr><td class="nm">⑱ 顔の特徴量を同期できる</td><td>FaceSync</td><td>8本</td><td>25件</td><td><span class="pill p-done">成果物あり</span></td></tr>
     <tr><td class="nm">残り14チケット</td><td>—</td><td>—</td><td>—</td><td><span class="pill p-todo">未着手</span></td></tr>
   </table>
   </div>
