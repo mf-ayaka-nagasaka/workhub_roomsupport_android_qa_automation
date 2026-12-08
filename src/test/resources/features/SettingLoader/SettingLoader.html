@@ -193,7 +193,7 @@ td.msg { font-weight: 500; }
     <path class="flow" marker-end="url(#arw)" d="M535 200 V120"/>
     <text class="lbl" x="543" y="170">復旧を待つ失敗</text>
     <path class="flow" marker-end="url(#arw)" d="M450 84 H384"/>
-    <text class="lbl" x="417" y="74" text-anchor="middle">10回超過でログアウト</text>
+    <text class="lbl" x="417" y="74" text-anchor="middle">3回でログアウト</text>
     <path class="flow" marker-end="url(#arw)" d="M600 116 V196"/>
     <text class="lbl" x="608" y="160">復旧したらやり直す</text>
     <path class="flow" marker-end="url(#arw)" d="M615 232 H796"/>
@@ -279,7 +279,6 @@ td.msg { font-weight: 500; }
       <rect class="step" x="60" y="200" width="150" height="64" rx="8"/>
       <text class="t-name" x="135" y="220" text-anchor="middle">① 権限を確かめる</text>
       <text class="t-sub" x="135" y="238" text-anchor="middle">カメラ・Bluetooth</text>
-      <text class="t-sub" x="135" y="253" text-anchor="middle">位置情報</text>
       <text class="err" x="60" y="292">✕ 権限が足りない</text>
       <text class="err" x="60" y="308">→ 揃うまで先へ進まない</text>
       <text class="err" x="60" y="324">→ 案内から端末の設定画面へ行ける</text>
@@ -372,7 +371,7 @@ td.msg { font-weight: 500; }
   <div class="group">
     <h3>ルール① 権限が揃うまで先へ進まない</h3>
     <div class="cards">
-      <div class="card" data-keys="1,PERM"><div class="ttl"><i class="dot ng"></i>権限が足りない → 案内が出続け、先へ進まない（7通りの組み合わせ）</div><div class="chips"></div></div>
+      <div class="card" data-keys="1,PERM"><div class="ttl"><i class="dot ng"></i>権限が足りない → 案内が出続け、先へ進まない（3通りの組み合わせ）</div><div class="chips"></div></div>
       <div class="card" data-keys="1,PERM"><div class="ttl"><i class="dot ok"></i>OSの確認が権限ごとに出たあと、不足があればアプリの案内が出る</div><div class="chips"></div></div>
       <div class="card" data-keys="1,2"><div class="ttl"><i class="dot ok"></i>OSの確認で全部許可 → アプリの案内は出ずに続きが始まる</div><div class="chips"></div></div>
       <div class="card" data-keys="PERM,1,2"><div class="ttl"><i class="dot ok"></i>権限を許可する → 案内が閉じて続きが始まる</div><div class="chips"></div></div>
@@ -409,10 +408,10 @@ td.msg { font-weight: 500; }
   </div>
 
   <div class="group">
-    <h3>ルール⑤ 復旧待ちの見せ方と、10回を超えてから出る動線</h3>
+    <h3>ルール⑤ 復旧待ちの見せ方と、3回に達すると出る動線</h3>
     <div class="cards">
       <div class="card" data-keys="WAIT"><div class="ttl"><i class="dot ok"></i>なぜ待っているかと、やり直しまでの秒数が出る</div><div class="chips"></div></div>
-      <div class="card" data-keys="WAIT,LOGIN"><div class="ttl"><i class="dot ok"></i>やり直しが10回までは動線なし／11回目から出る</div><div class="chips"></div></div>
+      <div class="card" data-keys="WAIT,LOGIN"><div class="ttl"><i class="dot ok"></i>やり直しが2回までは動線なし／3回目で出る</div><div class="chips"></div></div>
       <div class="card" data-keys="WAIT,3,LD,LOGIN"><div class="ttl"><i class="dot ok"></i>復旧すれば本人確認をやり直して読み込みへ／選べばログイン画面へ</div><div class="chips"></div></div>
     </div>
   </div>
@@ -436,7 +435,7 @@ td.msg { font-weight: 500; }
   <div class="group">
     <h3>ルール⑧ 設定が無ければ設置方法を選ぶ</h3>
     <div class="cards">
-      <div class="card" data-keys="5,DLG"><div class="ttl"><i class="dot ok"></i>設定が無い → 設置方法の選択が「画面」で出る（ログアウト動線つき）</div><div class="chips"></div></div>
+      <div class="card" data-keys="5,DLG"><div class="ttl"><i class="dot ok"></i>設定が無い → 設置方法の選択が「画面」で出る（ログアウト動線つき。外のタップ・戻るキーでも閉じない）</div><div class="chips"></div></div>
       <div class="card" data-keys="DLG,REINS,6,INIT"><div class="ttl"><i class="dot ok"></i>再設置 → 再設置へ／新規設置 → 設定を作ってテンプレートの選択へ</div><div class="chips"></div></div>
       <div class="card" data-keys="DLG,6"><div class="ttl"><i class="dot ok"></i>新規設置を押した直後 → ボタンが止まり、案内とインジケータが出る</div><div class="chips"></div></div>
       <div class="card" data-keys="6,DLG"><div class="ttl"><i class="dot ng"></i>新しい設定を作れない → 失敗の種類がわかる言葉が出て、設置方法の選択に留まる（ログインはやり直さない）</div><div class="chips"></div></div>
@@ -488,7 +487,7 @@ td.msg { font-weight: 500; }
     <tr><td class="msg">組織情報の取得に失敗しました(1)</td><td>④ 組織の情報を取る（取り直しなし・すぐログイン画面へ）</td></tr>
     <tr><td class="msg">端末情報の取得に失敗しました(1)</td><td>⑤ 取れた設定が中身を持たないとき ／ ⑧ 設定のIDや鍵の保管庫が整わないとき（いずれも復旧不可）</td></tr>
     <tr><td class="msg">端末情報の取得に失敗しました(2)</td><td>⑤ 設定の取得が権限で拒まれたとき ／ ⑧ 権限がないとき(401・403)（いずれも復旧不可）</td></tr>
-    <tr><td class="msg">（失敗の種類がわかる言葉。文言は未確定）</td><td>⑥ 新しい設定を作れないとき。組織の情報が取れない／通信／サーバー／権限／リクエストの5種類で出し分ける。ログインはやり直さず設置方法の選択に留まる</td></tr>
+    <tr><td class="msg">（失敗の種類がわかる言葉）</td><td>⑥ 新しい設定を作れないとき。組織の情報が取れない／通信／サーバー／権限／リクエストの5種類で出し分ける。ログインはやり直さず設置方法の選択に留まる</td></tr>
     <tr><td class="msg">（何も出さない）</td><td>③⑤⑧ 復旧不可でない失敗。言葉を出さず、ログインも求めず、30秒おきに復旧を待つ</td></tr>
   </table>
   </div>

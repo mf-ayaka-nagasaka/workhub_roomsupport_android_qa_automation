@@ -489,7 +489,7 @@ td.path code { background: none; padding: 0; font-size: 11.5px; white-space: nor
     <tr data-keys="CAM"><td class="no">⑬</td><td class="nm">個人コードで本人確認できる</td><td><span class="scr">カメラ認証</span><br><span class="hint">この画面の上に<b>個人コードの入力画面</b>と<b>登録案内</b>が出る（独立した画面としては登録していない）。入力画面で「トップに戻る」と<b>ホーム画面</b>へ、確認が済むと<b>操作ごとの画面</b>（予約作成・延長など）へ進む</span></td><td><span class="pill p-done">成果物あり</span></td><td>PersonalCode</td></tr>
     <tr data-keys="CAM"><td class="no">⑲</td><td class="nm">カード認証で利用者を特定できる</td><td><span class="scr">カメラ認証</span></td><td><span class="pill p-todo">未着手</span></td><td>—</td></tr>
     <tr data-keys="CAM"><td class="no">⑭</td><td class="nm">認証失敗・顔未登録をハンドリングできる</td><td><span class="scr">カメラ認証</span><br><span class="hint">この画面の上に<b>失敗の表示</b>・<b>受付の案内</b>・<b>デバイス未連携の案内</b>が出る（独立した画面としては登録していない）。顔SDKのエラーのときだけ<b>ホーム画面</b>へ戻る</span></td><td><span class="pill p-done">成果物あり</span></td><td>AuthFailure</td></tr>
-    <tr data-keys="CAM"><td class="no">⑰</td><td class="nm">なりすまし防止を行える</td><td><span class="scr">カメラ認証</span></td><td><span class="pill p-todo">未着手</span></td><td>—</td></tr>
+    <tr data-keys="CAM"><td class="no">⑰</td><td class="nm">なりすまし防止を行える</td><td><span class="scr">カメラ認証</span><br><span class="hint">この画面の上に<b>動作の指示</b>（ハイセキュリティ）と<b>なりすまし検知の案内</b>（カメラの枠の下の帯）が出る（独立した画面としては登録していない）</span></td><td><span class="pill p-done">成果物あり</span></td><td>AntiSpoofing</td></tr>
     <tr data-keys="CAM"><td class="no">⑯</td><td class="nm">オペレーターを呼び出せる</td><td><span class="scr">カメラ認証</span></td><td><span class="pill p-todo">未着手</span></td><td>—</td></tr>
     <tr data-keys="CAM"><td class="no">⑮</td><td class="nm">無操作でカメラ画面から自動復帰できる</td><td><span class="scr">カメラ認証</span></td><td><span class="pill p-todo">未着手</span></td><td>—</td></tr>
     <tr data-keys="PREP,CAM"><td class="no">⑱</td><td class="nm">顔の特徴量を同期できる</td><td><span class="scr">起動準備</span><span class="scr">カメラ認証</span></td><td><span class="pill p-todo">未着手</span></td><td>—</td></tr>
@@ -1176,7 +1176,7 @@ td.path code { background: none; padding: 0; font-size: 11.5px; white-space: nor
       <td class="nm">カメラ認証画面の無操作による自動復帰を、どこまで⑮で見るか</td>
       <td>⑮ ⑪ ⑦ ㉒</td>
       <td><span class="pill p-done">①無操作タイマー（30秒→確認ダイアログ→10秒→ホーム）＝⑮ ／ ②確認ダイアログの2ボタン＝⑮ ／ ③ホーム画面上の3ページの60秒タイマー＝各チケット ／ ④復帰時のスリープ無効化の解除＝対象外（観測できない） ／ ⑤カメラ・タイマーの停止そのもの＝対象外（ホワイトボックス）</span></td>
-      <td>①②は <code>ReservationCameraAuthenticationViewModel.refreshIdlingTimer()</code>（<code>:525-551</code>）が1つの無操作タイマーとして抱えており、ダイアログのボタン（「トップページに戻る」<code>:533-536</code>／「認証を続ける」<code>:538-540</code>）もその一部。台帳 #43 の「戻るボタン＝⑪」は<b>認証待ちのときだけ出る別の導線</b>（<code>:521-523</code>）で、事象が異なる。③は <code>MainMenuView.swift:139 / :163 / :177</code> の <code>IdlingTimerModifier</code>（60秒）で、画面・秒数・タイムアウト後の挙動（ページ更新／画面を閉じる）がいずれも異なるため各チケットで見る（予約延長・予約作成・⑪の顔認証の準備ページ）。④は <code>terminate()</code> で <code>isIdleTimerDisabled = false</code> に戻すが、戻り先のホームが <code>MainMenuViewModel:228</code> で再び無効化するため<b>実行の有無で画面の挙動が変わらない</b>。⑤は <code>.onDisappear</code>（<code>ReservationCameraAuthenticationView.swift:166</code>）から画面を離れる理由を問わず走るので⑮固有ではなく、カメラが止まったこと自体もアプリの画面では判定できない（OSのカメラ使用中インジケータに依存するため対象外）。<b>タイマーが停止したことは「ホームへ戻った後、ホーム画面にタイムアウトのダイアログが出ない」という観測可能な形で見る</b>（止め忘れればホームの上にダイアログが出るため失敗が目に見える）。<b>品質判定基準</b>：⑮は担保先なし。消費電力・発熱は非機能テストの別計画（CLAUDE.md のスコープ外規定）であり、チケットの責務配分の問題ではない。<b>2026-12-07 更新：④は台帳 #76 で差し替えた。</b>アプリの全画面でスリープを抑制すると決めたため、画面を離れるときに解除する処理そのものが不要になり、「観測できないから対象外」ではなく「仕様として無い」に変わる。</td>
+      <td>①②は <code>ReservationCameraAuthenticationViewModel.refreshIdlingTimer()</code>（<code>:525-551</code>）が1つの無操作タイマーとして抱えており、ダイアログのボタン（「トップページに戻る」<code>:533-536</code>／「認証を続ける」<code>:538-540</code>）もその一部。台帳 #43 の「戻るボタン＝⑪」は<b>認証待ちのときだけ出る別の導線</b>（<code>:521-523</code>）で、事象が異なる。③は <code>MainMenuView.swift:139 / :163 / :177</code> の <code>IdlingTimerModifier</code>（60秒）で、画面・秒数・タイムアウト後の挙動（ページ更新／画面を閉じる）がいずれも異なるため各チケットで見る（予約延長・予約作成・⑪の顔認証の準備ページ）。④は <code>terminate()</code> で <code>isIdleTimerDisabled = false</code> に戻すが、戻り先のホームが <code>MainMenuViewModel:228</code> で再び無効化するため<b>実行の有無で画面の挙動が変わらない</b>。⑤は <code>.onDisappear</code>（<code>ReservationCameraAuthenticationView.swift:166</code>）から画面を離れる理由を問わず走るので⑮固有ではなく、カメラが止まったこと自体もアプリの画面では判定できない（OSのカメラ使用中インジケータに依存するため対象外）。<b>タイマーが停止したことは「ホームへ戻った後、ホーム画面にタイムアウトのダイアログが出ない」という観測可能な形で見る</b>（止め忘れればホームの上にダイアログが出るため失敗が目に見える）。<b>品質判定基準</b>：⑮は担保先なし。消費電力・発熱は非機能テストの別計画（CLAUDE.md のスコープ外規定）であり、チケットの責務配分の問題ではない。<b>2026-12-07 更新：④は台帳 #80 で差し替えた。</b>アプリの全画面でスリープを抑制すると決めたため、画面を離れるときに解除する処理そのものが不要になり、「観測できないから対象外」ではなく「仕様として無い」に変わる。</td>
       <td class="no">2026-12-01</td>
     </tr>
     <tr>
@@ -1237,6 +1237,38 @@ td.path code { background: none; padding: 0; font-size: 11.5px; white-space: nor
     </tr>
     <tr>
       <td class="no">75</td>
+      <td class="nm">⑰の受け入れ条件⑤（QRのみ運用では無効化できる）をどこで見るか</td>
+      <td>⑰ ⑪</td>
+      <td><span class="pill p-done">⑪（ルール⑧で担保済み）。⑰では再掲しない</span></td>
+      <td>「無効なら画面の指示なしで照会中へ／有効なら手順を経てから照会中へ」は、<code>FaceAuth/rules.md</code> ルール⑧で検証済み（台帳 #45 の但し書きと同じ）。QRのみの運用は、なりすまし防止が無効になる状況の一例にすぎないため、⑰で別ルールを立てると二重管理になる。</td>
+      <td class="no">2026-12-04</td>
+    </tr>
+    <tr>
+      <td class="no">76</td>
+      <td class="nm">なりすまし防止の判定は通過したが顔が未登録だったときを⑰⑭のどちらで見るか</td>
+      <td>⑰ ⑭</td>
+      <td><span class="pill p-done">照合が一致しない（未登録の人物）＝⑪ ／ データのずれによる失敗の表示＝⑭ ／ ⑰は判定を通過したあとこれらに合流することだけを持つ</span></td>
+      <td>参照元では、なりすましの判定が終わるまで照合結果を返さない（<code>FaceExtractService.swift</code> の「なりすまし検証が完了するまではfeatureIdは返却しない」）。そのため照合の結果による扱いは、判定を通過したあとに、なりすまし防止が無効のときと同じ経路へ合流する。未登録の人物は照合が一致せず、照会中に進まないまま案内が出る（⑪）。失敗の表示（「顔情報が未登録です」）になるのは端末内の顔情報と顔SDKの登録がずれているときだけで、これは⑭の範囲（<code>AuthFailure/rules.md</code> ルール①の注記）。</td>
+      <td class="no">2026-12-04</td>
+    </tr>
+    <tr>
+      <td class="no">77</td>
+      <td class="nm">設定画面でなりすまし防止の設定（有効・モード・期間）を変えて保存したあと、カメラ認証画面に反映されることをどこで見るか</td>
+      <td>⑰ ④</td>
+      <td><span class="pill p-open">未確定：⑰（反映後の振る舞い）で見るか、④ルール②（保存後に各画面へ反映される）の実例に1行足すかを決める</span></td>
+      <td>#69・#70 で決まっているのは「設定画面での表示・入力＝④」まで。④ルール②（<code>ReservationAuthSettings/rules.md</code>）の反映の実例は予約作成・予約情報の表示・認証方法などで、なりすまし防止の行が無い。⑰はモードを前提で決め打ちしている。⑰のセルフレビュー（R1-3-2）で検出。</td>
+      <td class="no">—</td>
+    </tr>
+    <tr>
+      <td class="no">78</td>
+      <td class="nm">なりすまし防止期間（期間外は判定しない）の実装を、どのチケットの受け入れ条件で担保するか</td>
+      <td>⑰ ④</td>
+      <td><span class="pill p-open">未確定（赤カード）：⑰の受け入れ条件に加えるか、別チケットに切り出すかを開発チームに確認する。⑰の成果物（ルール⑤）は実装される前提で作成済み</span></td>
+      <td>参照元では、なりすまし防止の有効は「設定が有効 かつ 現在時刻が期間内」で決まる（<code>FaceAuthentication.swift:137-142</code>）。⑰のチケット本文には期間の記述が無く、Android版では期間の設定値が判定に使われていない（2026-12-04 時点）。どのチケットにも載らないと実装されないまま完了扱いになるおそれがある（⑰ 赤カード⑤）。</td>
+      <td class="no">—</td>
+    </tr>
+    <tr>
+      <td class="no">79</td>
       <td class="nm">確認ダイアログが出る前にカメラ認証画面を離れたとき、無操作タイマーが持ち越されないことはどこで見るか</td>
       <td>⑮ ⑪</td>
       <td><span class="pill p-done">戻るボタンそのもの（認証待ちのときだけ表示される・押すとホーム画面へ戻る）＝⑪ ／ 離れ方によらず無操作タイマーが持ち越されないこと＝⑮</span></td>
@@ -1244,7 +1276,7 @@ td.path code { background: none; padding: 0; font-size: 11.5px; white-space: nor
       <td class="no">2026-12-07</td>
     </tr>
     <tr>
-      <td class="no">76</td>
+      <td class="no">80</td>
       <td class="nm">端末のスリープ抑制を、どの画面で行い、どのチケットが見るか</td>
       <td>⑮ ② ③ ④ ⑤ ⑥ ⑦ ⑩</td>
       <td><span class="pill p-done">アプリの全画面でスリープを抑制する（参照元と異なる Android版の決め）。担当：ブート・設定読み込み＝⑥ ／ 起動準備＝③ ／ ホーム＝⑦（<b>利用不可・利用時間外の表示中も同じホーム画面のため⑩は対象外</b>） ／ 設定＝④ ／ 管理者メニュー＝⑤ ／ カメラ認証＝⑮。あわせて、画面を離れるときに抑制を解除する処理は不要とする（台帳 #67 ④を差し替え）</span></td>
@@ -1276,7 +1308,8 @@ td.path code { background: none; padding: 0; font-size: 11.5px; white-space: nor
     <tr><td class="nm">⑬ 個人コードで本人確認できる</td><td>PersonalCode</td><td>7本</td><td>15件</td><td><span class="pill p-done">成果物あり</span></td></tr>
     <tr><td class="nm">⑭ 認証失敗・顔未登録をハンドリングできる</td><td>AuthFailure</td><td>5本</td><td>20件</td><td><span class="pill p-done">成果物あり</span></td></tr>
     <tr><td class="nm">⑮ 無操作でカメラ画面から自動復帰できる</td><td>IdleTimeout</td><td>8本</td><td>19件</td><td><span class="pill p-done">成果物あり</span></td></tr>
-    <tr><td class="nm">残り16チケット</td><td>—</td><td>—</td><td>—</td><td><span class="pill p-todo">未着手</span></td></tr>
+    <tr><td class="nm">⑰ なりすまし防止を行える</td><td>AntiSpoofing</td><td>6本</td><td>18件</td><td><span class="pill p-done">成果物あり</span></td></tr>
+    <tr><td class="nm">残り15チケット</td><td>—</td><td>—</td><td>—</td><td><span class="pill p-todo">未着手</span></td></tr>
   </table>
   </div>
 </section>
