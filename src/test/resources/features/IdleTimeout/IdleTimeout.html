@@ -222,7 +222,7 @@ td.msg { font-weight: 500; }
       <rect class="screen" x="1200" y="52" width="200" height="64" rx="10"/>
       <rect class="screen-bar" x="1285" y="58" width="30" height="3" rx="1.5"/>
       <text class="t-screen" x="1300" y="82" text-anchor="middle">画面は消えない</text>
-      <text class="t-sub" x="1300" y="102" text-anchor="middle">開いている間はスリープしない</text>
+      <text class="t-sub" x="1300" y="102" text-anchor="middle">どの画面でもスリープしない</text>
     </g>
 
     <!-- 裏側 -->
@@ -259,8 +259,8 @@ td.msg { font-weight: 500; }
     <g class="hit" data-key="SL" tabindex="0" role="button" aria-label="⑥ 画面を消させない">
       <rect class="step" x="1200" y="194" width="200" height="70" rx="10"/>
       <text class="t-step" x="1220" y="220">⑥ 画面を消させない</text>
-      <text class="t-sub" x="1220" y="240">開いている間だけ</text>
-      <text class="t-sub" x="1220" y="256">戻したかどうかは見えない</text>
+      <text class="t-sub" x="1220" y="240">どの画面でも消させない</text>
+      <text class="t-sub" x="1220" y="256">⑮が見るのはカメラ画面</text>
     </g>
   </svg>
   </div>
@@ -319,12 +319,13 @@ td.msg { font-weight: 500; }
     <div class="cards">
       <div class="card" data-keys="4,H"><div class="ttl"><i class="dot ok"></i>自動で戻ったあと、ホーム画面にお知らせは出てこない</div><div class="chips"></div></div>
       <div class="card" data-keys="3,4,H"><div class="ttl"><i class="dot ok"></i>自分で戻ったあとも、ホーム画面にお知らせは出てこない</div><div class="chips"></div></div>
+      <div class="card" data-keys="CAM,4,H"><div class="ttl"><i class="dot ok"></i>お知らせが出る前に戻るボタンで戻ったあとも、ホーム画面にお知らせは出てこない</div><div class="chips"></div></div>
       <div class="card" data-keys="CAM,1,4"><div class="ttl"><i class="dot ok"></i>入り直すと、戻り方によらずまた30秒から数え始める</div><div class="chips"></div></div>
     </div>
   </div>
 
   <div class="group">
-    <h3>ルール⑦ 開いている間は画面が消えない</h3>
+    <h3>ルール⑦ アプリを使っている間はどの画面でも消えない（⑮が見るのはカメラ画面）</h3>
     <div class="cards">
       <div class="card" data-keys="CAM,SL"><div class="ttl"><i class="dot ok"></i>自動ロックを30秒より短くしても、カメラの画面を開いている間は消えない</div><div class="chips"></div></div>
     </div>
