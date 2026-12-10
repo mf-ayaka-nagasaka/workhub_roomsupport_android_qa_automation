@@ -245,7 +245,7 @@ td.msg { font-weight: 500; }
       <polygon class="step-diamond" points="850,190 930,232 850,274 770,232"/>
       <text class="t-name" x="850" y="229" text-anchor="middle">④ 指示どおり</text>
       <text class="t-name" x="850" y="245" text-anchor="middle">動けた？</text>
-      <text class="err" x="770" y="308">✕ 違う動作 ／ 外れたまま5秒</text>
+      <text class="err" x="770" y="308">✕ 10秒動けない ／ 外れたまま5秒 ／ 人が入れ替わる</text>
       <text class="err" x="770" y="324">→ 案内のあと③からやり直し</text>
       <text class="t-sub" x="770" y="342">5秒より前に戻れば続きから ／ 映り方の案内は出ない</text>
     </g>
@@ -277,13 +277,16 @@ td.msg { font-weight: 500; }
       <div class="card" data-keys="CAM,1,2,3,G"><div class="ttl"><i class="dot ok"></i>顔を映す → 1回目の指示と上部のバー2本（どちらもグレー）</div><div class="chips"></div></div>
       <div class="card" data-keys="G,4"><div class="ttl"><i class="dot ok"></i>1回目の指示どおりに動く → 2回目の指示（上部のバーの左が白く、右はグレーのまま）</div><div class="chips"></div></div>
       <div class="card" data-keys="G,4,Q"><div class="ttl"><i class="dot ok"></i>2回目の指示どおりに動く → 照会中</div><div class="chips"></div></div>
+      <div class="card" data-keys="G,4,3"><div class="ttl"><i class="dot ng"></i>1回目と2回目の間に別の人に入れ替わる → 案内なしで1回目の指示から（上部のバーが2本ともグレーに戻る）</div><div class="chips"></div></div>
     </div>
   </div>
 
   <div class="group">
     <h3>ルール② 指示どおりに動けないと最初からやり直し</h3>
     <div class="cards">
-      <div class="card" data-keys="G,4,3"><div class="ttl"><i class="dot ng"></i>指示と違う動作（1回目・2回目） → 最初からやり直し</div><div class="chips"></div></div>
+      <div class="card" data-keys="G,4"><div class="ttl"><i class="dot ng"></i>指示と違う動作 → 案内は出ず、同じ指示のまま続く</div><div class="chips"></div></div>
+      <div class="card" data-keys="G,4"><div class="ttl"><i class="dot ok"></i>違う動作のあと、10秒経つ前に正しい動作をし直す → 2回目の指示へ</div><div class="chips"></div></div>
+      <div class="card" data-keys="G,4,3"><div class="ttl"><i class="dot ng"></i>指示どおりに動かないまま10秒（1回目・2回目） → 最初からやり直し</div><div class="chips"></div></div>
       <div class="card" data-keys="G,4"><div class="ttl"><i class="dot ok"></i>指示中に外れても5秒より前に戻る → 同じ指示のまま続く</div><div class="chips"></div></div>
       <div class="card" data-keys="G,4,3"><div class="ttl"><i class="dot ng"></i>指示中に外れたまま5秒 → 最初からやり直し</div><div class="chips"></div></div>
     </div>
@@ -345,7 +348,7 @@ td.msg { font-weight: 500; }
   <div class="tbl-wrap">
   <table>
     <tr><th>画面に出る言葉</th><th>止まった場所</th></tr>
-    <tr><td class="msg">顔の動きが正しくなかったため もう一度最初からやりなおしてください</td><td>④ 指示と違う動作をしたとき（③からやり直し）</td></tr>
+    <tr><td class="msg">顔の動きが正しくなかったため もう一度最初からやりなおしてください</td><td>④ 指示どおりに動かないまま10秒経ったとき（③からやり直し）</td></tr>
     <tr><td class="msg">顔が認識できませんでした。もう一度最初からやりなおしてください</td><td>④ 指示中に外れたまま5秒経ったとき（③からやり直し）</td></tr>
     <tr><td class="msg">もう一度画面に顔を映してください</td><td>③ ハイセキュリティで写真・画面・マスクを映したとき（カメラの枠の下の帯）</td></tr>
     <tr><td class="msg">画面に少し近づいてください</td><td>⑤ スムーズで写真などを離してかざしたとき（カメラの枠の下の帯） ／ ③⑤ 本人が遠くに映っているとき（映り方の案内。出る場所が違う）</td></tr>
