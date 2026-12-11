@@ -378,6 +378,7 @@ td.msg { font-weight: 500; }
     <h3>ルール⑥ コピー元を選ぶ</h3>
     <div class="cards">
       <div class="card" data-keys="copy,2,set"><div class="ttl"><i class="dot ok"></i>コピー元を選ぶ → その値が入った入力画面へ</div><div class="chips"></div></div>
+      <div class="card" data-keys="copy,2"><div class="ttl"><i class="dot ng"></i>顔を使う準備がまだの端末で顔を使う設定を選ぶ → 値は入らず、準備が要ると出る</div><div class="chips"></div></div>
       <div class="card" data-keys="copy,2"><div class="ttl"><i class="dot ok"></i>予約のしかたで使っている端末だけが出る</div><div class="chips"></div></div>
       <div class="card" data-keys="copy,2"><div class="ttl"><i class="dot ok"></i>該当する端末が0件 → 出せるものがない</div><div class="chips"></div></div>
       <div class="card" data-keys="copy"><div class="ttl"><i class="dot ok"></i>名前の順（あいうえお順）で並ぶ</div><div class="chips"></div></div>
@@ -485,10 +486,10 @@ td.msg { font-weight: 500; }
   </div>
 
   <div class="group">
-    <h3>ルール⑭ 終わったあとの起動</h3>
+    <h3>ルール⑭ 設定している間は画面が消えない</h3>
     <div class="cards">
-      <div class="card" data-keys="C,done"><div class="ttl"><i class="dot ok"></i>終わった端末を起動 → この画面は出ない</div><div class="chips"></div></div>
-      <div class="card" data-keys="A,B,auth"><div class="ttl"><i class="dot ok"></i>終わっていない端末を起動 → 続きから</div><div class="chips"></div></div>
+      <div class="card" data-keys="auth"><div class="ttl"><i class="dot ok"></i>自動ロックを最短にしても、認証のしかたを選ぶ画面は消えない</div><div class="chips"></div></div>
+      <div class="card" data-keys="set"><div class="ttl"><i class="dot ok"></i>自動ロックを最短にしても、各項目を入れている間は消えない</div><div class="chips"></div></div>
     </div>
   </div>
 
@@ -524,6 +525,7 @@ td.msg { font-weight: 500; }
     <tr><td class="msg">利用時間外メッセージは100文字以内で入力してください</td><td>③ 入力を点検する</td></tr>
     <tr><td class="msg">不正な入力値が存在します。入力値を修正してから再度保存してください。</td><td>③ 入力を点検する（足りない項目が複数のとき）</td></tr>
     <tr><td class="msg">表示できるテンプレートがありません</td><td>コピー元を選ぶ（0件・絞り込みで該当なし）</td></tr>
+    <tr><td class="msg">選択した設定を反映するには顔認証のアクティベーションが必要です</td><td>コピー元を選ぶ（顔を使う準備がまだの端末で、顔を使う設定を選んだとき）</td></tr>
   </table>
   </div>
   </div>

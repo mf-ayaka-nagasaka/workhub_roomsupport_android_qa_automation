@@ -1072,7 +1072,7 @@ td.path code { background: none; padding: 0; font-size: 11.5px; white-space: nor
       <td class="nm">一時停止スケジュールの追加・削除の操作（追加できる条件、一覧の表示）はどこで見るか</td>
       <td>④ ② ⑩</td>
       <td><span class="pill p-done">④ 管理者が予約認証の設定を変更できる</span></td>
-      <td>設定画面の「利用時間」セクションの操作であり、④の機能概要が同セクションを対象に含めているため。⑩は登録済みスケジュールによるホームの表示だけを扱う（⑩の対象外表で④へ移管済み）。設定画面は初期設定（②）と設定変更（④）で共通だが（④ルール⑬の注記）、②の成果物は利用時間セクションを扱っておらず一時停止スケジュールの実例も0件のため、②で同じ項目を扱うかは別途判断とする。追加できる条件は <code>DownTimeSetupSheetView.swift:18-20</code>。</td>
+      <td>設定画面の「利用時間」セクションの操作であり、④の機能概要が同セクションを対象に含めているため。⑩は登録済みスケジュールによるホームの表示だけを扱う（⑩の対象外表で④へ移管済み）。設定画面は初期設定（②）と設定変更（④）で共通だが（④ルール⑫の注記）、②の成果物は利用時間セクションを扱っておらず一時停止スケジュールの実例も0件のため、②で同じ項目を扱うかは別途判断とする。追加できる条件は <code>DownTimeSetupSheetView.swift:18-20</code>。</td>
       <td class="no">2026-11-20</td>
     </tr>
     <tr>
@@ -1176,7 +1176,7 @@ td.path code { background: none; padding: 0; font-size: 11.5px; white-space: nor
       <td class="nm">カメラ認証画面の無操作による自動復帰を、どこまで⑮で見るか</td>
       <td>⑮ ⑪ ⑦ ㉒</td>
       <td><span class="pill p-done">①無操作タイマー（30秒→確認ダイアログ→10秒→ホーム）＝⑮ ／ ②確認ダイアログの2ボタン＝⑮ ／ ③ホーム画面上の3ページの60秒タイマー＝各チケット ／ ④復帰時のスリープ無効化の解除＝対象外（観測できない） ／ ⑤カメラ・タイマーの停止そのもの＝対象外（ホワイトボックス）</span></td>
-      <td>①②は <code>ReservationCameraAuthenticationViewModel.refreshIdlingTimer()</code>（<code>:525-551</code>）が1つの無操作タイマーとして抱えており、ダイアログのボタン（「トップページに戻る」<code>:533-536</code>／「認証を続ける」<code>:538-540</code>）もその一部。台帳 #43 の「戻るボタン＝⑪」は<b>認証待ちのときだけ出る別の導線</b>（<code>:521-523</code>）で、事象が異なる。③は <code>MainMenuView.swift:139 / :163 / :177</code> の <code>IdlingTimerModifier</code>（60秒）で、画面・秒数・タイムアウト後の挙動（ページ更新／画面を閉じる）がいずれも異なるため各チケットで見る（予約延長・予約作成・⑪の顔認証の準備ページ）。④は <code>terminate()</code> で <code>isIdleTimerDisabled = false</code> に戻すが、戻り先のホームが <code>MainMenuViewModel:228</code> で再び無効化するため<b>実行の有無で画面の挙動が変わらない</b>。⑤は <code>.onDisappear</code>（<code>ReservationCameraAuthenticationView.swift:166</code>）から画面を離れる理由を問わず走るので⑮固有ではなく、カメラが止まったこと自体もアプリの画面では判定できない（OSのカメラ使用中インジケータに依存するため対象外）。<b>タイマーが停止したことは「ホームへ戻った後、ホーム画面にタイムアウトのダイアログが出ない」という観測可能な形で見る</b>（止め忘れればホームの上にダイアログが出るため失敗が目に見える）。<b>品質判定基準</b>：⑮は担保先なし。消費電力・発熱は非機能テストの別計画（CLAUDE.md のスコープ外規定）であり、チケットの責務配分の問題ではない。</td>
+      <td>①②は <code>ReservationCameraAuthenticationViewModel.refreshIdlingTimer()</code>（<code>:525-551</code>）が1つの無操作タイマーとして抱えており、ダイアログのボタン（「トップページに戻る」<code>:533-536</code>／「認証を続ける」<code>:538-540</code>）もその一部。台帳 #43 の「戻るボタン＝⑪」は<b>認証待ちのときだけ出る別の導線</b>（<code>:521-523</code>）で、事象が異なる。③は <code>MainMenuView.swift:139 / :163 / :177</code> の <code>IdlingTimerModifier</code>（60秒）で、画面・秒数・タイムアウト後の挙動（ページ更新／画面を閉じる）がいずれも異なるため各チケットで見る（予約延長・予約作成・⑪の顔認証の準備ページ）。④は <code>terminate()</code> で <code>isIdleTimerDisabled = false</code> に戻すが、戻り先のホームが <code>MainMenuViewModel:228</code> で再び無効化するため<b>実行の有無で画面の挙動が変わらない</b>。⑤は <code>.onDisappear</code>（<code>ReservationCameraAuthenticationView.swift:166</code>）から画面を離れる理由を問わず走るので⑮固有ではなく、カメラが止まったこと自体もアプリの画面では判定できない（OSのカメラ使用中インジケータに依存するため対象外）。<b>タイマーが停止したことは「ホームへ戻った後、ホーム画面にタイムアウトのダイアログが出ない」という観測可能な形で見る</b>（止め忘れればホームの上にダイアログが出るため失敗が目に見える）。<b>品質判定基準</b>：⑮は担保先なし。消費電力・発熱は非機能テストの別計画（CLAUDE.md のスコープ外規定）であり、チケットの責務配分の問題ではない。<b>2026-12-07 更新：④は台帳 #80 で差し替えた。</b>アプリの全画面でスリープを抑制すると決めたため、画面を離れるときに解除する処理そのものが不要になり、「観測できないから対象外」ではなく「仕様として無い」に変わる。</td>
       <td class="no">2026-12-01</td>
     </tr>
     <tr>
@@ -1269,6 +1269,30 @@ td.path code { background: none; padding: 0; font-size: 11.5px; white-space: nor
     </tr>
     <tr>
       <td class="no">79</td>
+      <td class="nm">確認ダイアログが出る前にカメラ認証画面を離れたとき、無操作タイマーが持ち越されないことはどこで見るか</td>
+      <td>⑮ ⑪</td>
+      <td><span class="pill p-done">戻るボタンそのもの（認証待ちのときだけ表示される・押すとホーム画面へ戻る）＝⑪ ／ 離れ方によらず無操作タイマーが持ち越されないこと＝⑮</span></td>
+      <td>台帳 #43 の補足。#43 は「カメラ認証画面から出る導線」の割り付けで、⑮は<b>無操作による自動復帰</b>を担当すると決めた。一方 ⑮のルール⑥が見ているのは<b>画面を離れた後にタイマーが残らないこと</b>であり、離れ方そのものは問わない。戻るボタンは<b>確認ダイアログが出る前</b>に離れる唯一の導線で、このとき無操作タイマーは<b>最長30秒ぶん残った状態</b>で離脱するため、持ち越しの検証としては既存の2経路（無操作で戻る／「トップページに戻る」）より強い。⑪は戻るボタンの表示条件と遷移だけを見る（<code>ReservationCameraAuthenticationViewModel.swift:521-523</code>）。</td>
+      <td class="no">2026-12-07</td>
+    </tr>
+    <tr>
+      <td class="no">80</td>
+      <td class="nm">端末のスリープ抑制を、どの画面で行い、どのチケットが見るか</td>
+      <td>⑮ ① ② ③ ④ ⑤ ⑥ ⑦ ⑩</td>
+      <td><span class="pill p-done">アプリの全画面でスリープを抑制する（参照元と異なる Android版の決め）。担当：ログイン・組織選択＝① ／ ブート・設定読み込み＝⑥ ／ 起動準備＝③ ／ ホーム＝⑦（<b>利用不可・利用時間外の表示中も同じホーム画面のため⑩は対象外</b>） ／ 初期設定＝②（初期設定モードの設定画面を含む） ／ 設定＝④ ／ 管理者メニュー＝⑤ ／ カメラ認証＝⑮。あわせて、画面を離れるときに抑制を解除する処理は不要とする（台帳 #67 ④を差し替え）</span></td>
+      <td>参照元(iOS)で抑制しているのは <code>MainMenuViewModel.swift:228</code>（ホーム）と <code>ReservationCameraAuthenticationViewModel.swift:350</code>（カメラ認証・権限／利用時間外のガードを通過した後）の<b>2画面のみ</b>で、いずれも <code>terminate()</code> で解除する（<code>:634</code> / <code>:364</code>）。そのため起動系・設定系の画面ではスリープする。Android では<b>消えた画面をアプリから点け直せない</b>（画面点灯の維持は「消さない」だけ）ため、起動中や作業画面でスリープすると、ホーム画面へ到達しても<b>誰かが端末に触るまで掲示が復活しない</b>。「作業を終えたらホーム画面まで戻す」運用が存在しないことから、全画面で抑制すると決定した。<b>2026-12-07 反映：⑥④⑤⑦にルールを追加済み。</b><b>2026-12-09 反映：①②にルールを追加済み。</b>③は未着手。<b>⑩は対象外</b>：⑩が扱う利用不可・利用時間外はホーム画面の中身の差し替えで、独立した画面（常時認証モード専用の利用時間外画面）はAndroid版では実装しない（⑩のスコープ外の表 #10）ため、⑦のルールで担保される。<b>①②は 2026-12-09 に割り付けを確定した</b>：実装完了済みのため別チケットへ切り出すかを確認していたが、それぞれのチケットで持つことにした。②は<b>初期設定モードの設定画面</b>も②側で見る（画面としては④の設定画面と同じだが、④の責務は既存設定の編集フローのため）。<b>割り付けから外したもの</b>：<span class="pill p-open">赤カード</span><b>再インストール画面</b>はチケット一覧に紐づく行が無く、担当が未定。<b>㉚への申し送り</b>：全画面でスリープを抑制する決定は画面の点灯時間を増やすため、PE-05（発熱）・PE-12（バッテリー消費）の前提条件として㉚の着手時に確認すること。</td>
+      <td class="no">2026-12-07</td>
+    </tr>
+    <tr>
+      <td class="no">81</td>
+      <td class="nm">設定コピーを画面として持つか、設定画面の設定項目として持つか（既存設定コピーの扱いを含む）</td>
+      <td>④ ②</td>
+      <td><span class="pill p-done">設定項目として持つ。保存後の登録確認画面と、既存設定のコピー元選択画面はいずれも<b>廃止</b>。④は旧ルール⑨を設定項目方式へ作り替え済み（2026-10-23）、旧ルール⑪（既存設定コピー）を削除して採番を詰めた（⑰→⑯）。②からも設定コピーの画面は無くなるが、別チケットの成果物のため未反映（申し送り）</span></td>
+      <td>設定コピーの登録は設定画面の「コピー設定」セクションの<b>設定項目</b>として指定し、設定の保存とあわせて登録される（④ルール⑨）。項目の構成・登録のタイミング・登録に失敗した場合の扱いは別チケットで確定するため、④は方針が確定している範囲に限る。なお全体図（<code>ReservationAuthSettings.html</code>）には廃止済みの確認画面のノードが残っていたため、本対応で併せて削除した。</td>
+      <td class="no">2026-12-08</td>
+    </tr>
+    <tr>
+      <td class="no">82</td>
       <td class="nm">ログアウト時の顔情報の破棄はどこで見るか</td>
       <td>⑱ ① ⑤</td>
       <td><span class="pill p-done">⑱</span></td>
@@ -1276,7 +1300,7 @@ td.path code { background: none; padding: 0; font-size: 11.5px; white-space: nor
       <td class="no">2026-12-07</td>
     </tr>
     <tr>
-      <td class="no">80</td>
+      <td class="no">83</td>
       <td class="nm">管理メニュー「顔情報の再取得」の責務をどう分けるか</td>
       <td>⑤ ⑱</td>
       <td><span class="pill p-done">ボタンを押して画面が変わらないところまでは⑤。そのあと再同期されて認証できることは⑱</span></td>
@@ -1284,7 +1308,7 @@ td.path code { background: none; padding: 0; font-size: 11.5px; white-space: nor
       <td class="no">2026-12-07</td>
     </tr>
     <tr>
-      <td class="no">81</td>
+      <td class="no">84</td>
       <td class="nm">アプリのバージョン変更時の顔情報の再取得はどこで見るか</td>
       <td>⑥ ⑱</td>
       <td><span class="pill p-done">⑱</span></td>
@@ -1292,7 +1316,7 @@ td.path code { background: none; padding: 0; font-size: 11.5px; white-space: nor
       <td class="no">2026-12-07</td>
     </tr>
     <tr>
-      <td class="no">82</td>
+      <td class="no">85</td>
       <td class="nm">定期リカバリ（⑱の受け入れ条件③）をどう検証するか</td>
       <td>⑱</td>
       <td><span class="pill p-open">赤カード（未確定）</span></td>
@@ -1300,7 +1324,7 @@ td.path code { background: none; padding: 0; font-size: 11.5px; white-space: nor
       <td class="no">—</td>
     </tr>
     <tr>
-      <td class="no">83</td>
+      <td class="no">86</td>
       <td class="nm">端末がスリープしないこと（どの画面でも）をどこで見るか</td>
       <td>⑮ ⑱</td>
       <td><span class="pill p-done">⑮（どの画面でもスリープしないことを確認する）。⑱ではスリープからの復帰を扱わない</span></td>
@@ -1308,7 +1332,7 @@ td.path code { background: none; padding: 0; font-size: 11.5px; white-space: nor
       <td class="no">2026-12-07</td>
     </tr>
     <tr>
-      <td class="no">84</td>
+      <td class="no">87</td>
       <td class="nm">動作の指示の途中で、顔が未登録の人に入れ替わったときの扱いを⑰で見るか</td>
       <td>⑰ ⑪</td>
       <td><span class="pill p-done">⑪（未登録の人物の扱い）。⑰には追加しない</span></td>
@@ -1326,7 +1350,7 @@ td.path code { background: none; padding: 0; font-size: 11.5px; white-space: nor
   <table>
     <tr><th>チケット</th><th>成果物</th><th>ルール</th><th>シナリオ</th><th>状態</th></tr>
     <tr><td class="nm">② 予約認証モードで初期設定できる</td><td>InitialSetup</td><td>14本</td><td>89件</td><td><span class="pill p-done">成果物あり</span></td></tr>
-    <tr><td class="nm">④ 管理者が予約認証の設定を変更できる</td><td>ReservationAuthSettings</td><td>15本</td><td>78件</td><td><span class="pill p-done">成果物あり</span></td></tr>
+    <tr><td class="nm">④ 管理者が予約認証の設定を変更できる</td><td>ReservationAuthSettings</td><td>16本</td><td>84件</td><td><span class="pill p-done">成果物あり</span></td></tr>
     <tr><td class="nm">⑥ 設定値の読み込みが行える</td><td>SettingLoader</td><td>10本</td><td>33件</td><td><span class="pill p-done">成果物あり</span></td></tr>
     <tr><td class="nm">⑤ 管理メニューを開いて端末を管理できる</td><td>AdminMenu</td><td>8本</td><td>43件</td><td><span class="pill p-done">成果物あり</span></td></tr>
     <tr><td class="nm">① タブレットにログインして組織を選択できる</td><td>Login</td><td>2本</td><td>24件</td><td><span class="pill p-done">成果物あり</span></td></tr>
