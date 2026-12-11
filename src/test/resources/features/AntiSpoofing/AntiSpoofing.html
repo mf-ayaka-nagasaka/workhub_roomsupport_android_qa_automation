@@ -164,7 +164,7 @@ td.msg { font-weight: 500; }
 <section>
 <figure>
   <div class="scroll">
-  <svg class="map" viewBox="0 0 1440 510" role="img" aria-label="なりすまし防止の流れ。上段は利用者が見る画面、下段は裏側で起きる処理。顔を映すと、まずなりすまし防止期間の内かを見て、期間外なら確かめずに照会中へ進む。期間内ならモードで分かれ、ハイセキュリティは顔を検出してから動作の指示を2回出し、どちらも指示どおりなら照会中へ進む。スムーズは顔を映すだけで確かめて照会中へ進む。写真・画面・マスクでは案内を出して待ち続ける。">
+  <svg class="map" viewBox="0 0 1440 510" role="img" aria-label="なりすまし防止の流れ。上段は利用者が見る画面、下段は裏側で起きる処理。顔を映すと、まずなりすまし防止期間の内かを見て、期間外なら確かめずに照会中へ進む。期間内ならモードで分かれ、ハイセキュリティは顔を検出してから動作の指示を2回出し、どちらも指示どおりなら照会中へ進む。スムーズは顔を映すだけで確かめて照会中へ進む。写真・画面では案内を出して待ち続ける。">
     <defs>
       <marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arw-flow"/></marker>
       <marker id="arwS" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="arw-save"/></marker>
@@ -197,7 +197,7 @@ td.msg { font-weight: 500; }
     <path class="flow" marker-end="url(#arw)" d="M740 402 H1355 V120"/>
     <text class="lbl" x="1048" y="392" text-anchor="middle">生きた顔</text>
     <path class="flow" marker-end="url(#arw)" d="M230 274 V478 H1405 V120"/>
-    <text class="lbl" x="240" y="472">期間外 → 確かめずに照会中へ</text>
+    <text class="lbl" x="240" y="472">期間外（指示の途中で期間が終わったときも）→ 確かめずに照会中へ</text>
 
     <!-- error exits -->
     <path class="err-line" marker-end="url(#arwE)" d="M850 274 V288 H680 V268"/>
@@ -237,7 +237,7 @@ td.msg { font-weight: 500; }
       <rect class="step" x="590" y="200" width="150" height="64" rx="8"/>
       <text class="t-name" x="665" y="224" text-anchor="middle">③ 顔を検出する</text>
       <text class="t-sub" x="665" y="242" text-anchor="middle">検出中の枠を出す</text>
-      <text class="err" x="590" y="308">✕ 写真・画面・マスク</text>
+      <text class="err" x="590" y="308">✕ 写真・画面</text>
       <text class="err" x="590" y="324">→ 案内を出して待ち続ける</text>
       <text class="t-sub" x="590" y="342">映り方の案内は出る</text>
     </g>
@@ -253,7 +253,7 @@ td.msg { font-weight: 500; }
       <rect class="step" x="590" y="370" width="150" height="64" rx="8"/>
       <text class="t-name" x="665" y="394" text-anchor="middle">⑤ 映すだけで確かめる</text>
       <text class="t-sub" x="665" y="412" text-anchor="middle">動作の指示は出ない</text>
-      <text class="err" x="760" y="428">✕ 写真・画面・マスク → 遠いと「近づいて」／近いと「静止して」の案内を出して待ち続ける</text>
+      <text class="err" x="760" y="428">✕ 写真・画面 → 遠いと「近づいて」／近いと「静止して」の案内を出して待ち続ける</text>
       <text class="t-sub" x="760" y="444">映り方の案内は出る</text>
     </g>
   </svg>
@@ -285,6 +285,7 @@ td.msg { font-weight: 500; }
     <h3>ルール② 指示どおりに動けないと最初からやり直し</h3>
     <div class="cards">
       <div class="card" data-keys="G,4"><div class="ttl"><i class="dot ng"></i>指示と違う動作 → 案内は出ず、同じ指示のまま続く</div><div class="chips"></div></div>
+      <div class="card" data-keys="G,4"><div class="ttl"><i class="dot ng"></i>2回目の指示で違う動作 → 案内は出ず、同じ指示のまま（上部のバーの左は白のまま）</div><div class="chips"></div></div>
       <div class="card" data-keys="G,4"><div class="ttl"><i class="dot ok"></i>違う動作のあと、10秒経つ前に正しい動作をし直す → 2回目の指示へ</div><div class="chips"></div></div>
       <div class="card" data-keys="G,4,3"><div class="ttl"><i class="dot ng"></i>指示どおりに動かないまま10秒（1回目・2回目） → 最初からやり直し</div><div class="chips"></div></div>
       <div class="card" data-keys="G,4"><div class="ttl"><i class="dot ok"></i>指示中に外れても5秒より前に戻る → 同じ指示のまま続く</div><div class="chips"></div></div>
@@ -300,10 +301,10 @@ td.msg { font-weight: 500; }
   </div>
 
   <div class="group">
-    <h3>ルール④ 写真・画面・マスクでは照会中に進まず、待ち続ける</h3>
+    <h3>ルール④ 写真・画面では照会中に進まず、待ち続ける</h3>
     <div class="cards">
-      <div class="card" data-keys="CAM,2,3"><div class="ttl"><i class="dot ng"></i>ハイセキュリティで写真・画面・マスク → 案内が出て待ち続ける</div><div class="chips"></div></div>
-      <div class="card" data-keys="CAM,2,5"><div class="ttl"><i class="dot ng"></i>スムーズで写真・画面・マスク → 大きさに応じた案内が出て待ち続ける</div><div class="chips"></div></div>
+      <div class="card" data-keys="CAM,2,3"><div class="ttl"><i class="dot ng"></i>ハイセキュリティで写真・画面 → 案内が出て待ち続ける</div><div class="chips"></div></div>
+      <div class="card" data-keys="CAM,2,5"><div class="ttl"><i class="dot ng"></i>スムーズで写真・画面 → 大きさに応じた案内が出て待ち続ける</div><div class="chips"></div></div>
       <div class="card" data-keys="3,5"><div class="ttl"><i class="dot ng"></i>かざし続ける → 案内が繰り返し出るだけで進まない</div><div class="chips"></div></div>
       <div class="card" data-keys="3,5,G,Q"><div class="ttl"><i class="dot ok"></i>案内が出たあと本人が映し直す → そのまま先へ進める</div><div class="chips"></div></div>
     </div>
@@ -315,13 +316,15 @@ td.msg { font-weight: 500; }
       <div class="card" data-keys="1,G,Q"><div class="ttl"><i class="dot ok"></i>期間の開始・終了の前後 → 内なら指示が出る／外なら照会中</div><div class="chips"></div></div>
       <div class="card" data-keys="1,G,Q"><div class="ttl"><i class="dot ok"></i>日付が変わる → その曜日の期間で決まる</div><div class="chips"></div></div>
       <div class="card" data-keys="CAM,1,Q"><div class="ttl"><i class="dot ok"></i>期間外に顔を映す → 指示なしで照会中（写真でも案内は出ない）</div><div class="chips"></div></div>
+      <div class="card" data-keys="G,1,Q"><div class="ttl"><i class="dot ok"></i>画面を開いたまま、指示の途中で期間が終わる（終了時刻・日付の変わり目） → 指示が消えて、動作なしで照会中</div><div class="chips"></div></div>
+      <div class="card" data-keys="CAM,1,G"><div class="ttl"><i class="dot ok"></i>画面を開いたまま期間が始まる → そのあと顔を映すと指示が出る</div><div class="chips"></div></div>
     </div>
   </div>
 
   <div class="group">
     <h3>ルール⑥ 映り方の案内は、邪魔にならない場面でだけ出る</h3>
     <div class="cards">
-      <div class="card" data-keys="3,4,5"><div class="ttl"><i class="dot ok"></i>指示の前・スムーズでは出る ／ 指示中は出ない</div><div class="chips"></div></div>
+      <div class="card" data-keys="3,4,5"><div class="ttl"><i class="dot ok"></i>指示の前・スムーズでは出る ／ 指示中は離れても・中心からずれても出ない</div><div class="chips"></div></div>
     </div>
   </div>
 
@@ -350,7 +353,7 @@ td.msg { font-weight: 500; }
     <tr><th>画面に出る言葉</th><th>止まった場所</th></tr>
     <tr><td class="msg">顔の動きが正しくなかったため もう一度最初からやりなおしてください</td><td>④ 指示どおりに動かないまま10秒経ったとき（③からやり直し）</td></tr>
     <tr><td class="msg">顔が認識できませんでした。もう一度最初からやりなおしてください</td><td>④ 指示中に外れたまま5秒経ったとき（③からやり直し）</td></tr>
-    <tr><td class="msg">もう一度画面に顔を映してください</td><td>③ ハイセキュリティで写真・画面・マスクを映したとき（カメラの枠の下の帯）</td></tr>
+    <tr><td class="msg">もう一度画面に顔を映してください</td><td>③ ハイセキュリティで写真・画面を映したとき（カメラの枠の下の帯）</td></tr>
     <tr><td class="msg">画面に少し近づいてください</td><td>⑤ スムーズで写真などを離してかざしたとき（カメラの枠の下の帯） ／ ③⑤ 本人が遠くに映っているとき（映り方の案内。出る場所が違う）</td></tr>
     <tr><td class="msg">静止してください</td><td>⑤ スムーズで写真などを近づけてかざしたとき（カメラの枠の下の帯）</td></tr>
   </table>
